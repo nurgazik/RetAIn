@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D74); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D75); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-16 (D75): See it in action** — a Practice card opens a reel of your learning words (swipe up for the next); **Watch clips** opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
 **2026-11-16: word stats on the card + practice polish.** Every word stat is listed at the end of the word card (for the founder to review before stats screens are designed), now incl. hangman games and hint requests (new `hint` event: when asked and what it showed). Practice: the user's note shows with hangman's Hint and under fill-in's meaning (word blanked until solved); hangman's button says "Hint"; the sentence field + Check stay above the keyboard; Polished/Try mark what changed (added highlighted, removed struck through). **Needs a fresh install from Xcode.** Fill-in's note sits inside the sentence card (founder 11-16), so the keyboard doesn't cover it; "shown in practice" is not backfilled (founder: no).
 **2026-11-15 (D74): streaks and stats — data built, no screens yet.** Daily streak = a day with a practice
 answer or a read; no protection until points exist; "shown" only in the reader (≥ half the word for 1 s) and practice.
@@ -271,6 +272,24 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-16 (later) — See it in action: words in film and TV clips (D75)
+
+- Founder floated a Shorts/Reels feed of film and cartoon clips, one word each. Research: PlayPhrase.me (which the
+  founder tried with their own words and loved) indexes subtitle lines with timestamps (~2M phrases); its policy
+  claims US fair use for ≤8 s clips, names no licence or film source, and offers **no API, free or paid**; a paid
+  tier runs through Patreon ($42/yr, founder's screenshot) despite the policy's "voluntary contributions" wording.
+  Building our own library = film files + rights we don't have. YouGlish (embed needs permission for apps) gives
+  one YouTube video per word; founder prefers PlayPhrase's many titles. **Founder chose link-out.**
+- **Built:** Practice card "See it in action" (below the exercises, always available) → `App/SeeItInActionView.swift`:
+  a paging reel of learning words (today's practice words first, then the rest A–Z; word, meaning, note) →
+  **Watch clips** opens `playphrase.me/#/search?q=<word>&language=en` (founder's link from a real search) in
+  SFSafariViewController. Server: `watch` event kind (a look-up like `card`), never shown/streak.
+- Tests: service 117 pass (new: watch kept, unknown word rejected, no streak/shown). iOS unit: 84 run, only TD-24
+  fails; new `SeeItInActionTests` pass. UI: `SeeItInActionScreenTests` passes (swipe moves to the next word,
+  PlayPhrase loads inside the app: "Found 56 phrases" for *affable*, Close returns); `PracticeScreenTests` and
+  `SwipeBackScreenTests` still pass. Not yet on the founder's phone.
+- Open: PlayPhrase's free tier limits results; their link format can change without notice (one line to update).
 
 ### 2026-11-16 — Word stats on the card; hints recorded; practice polish
 

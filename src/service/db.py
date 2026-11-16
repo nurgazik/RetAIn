@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS events (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id     TEXT NOT NULL,
     client_id   TEXT UNIQUE,         -- NULL for rows before D74 and the old taps route
-    kind        TEXT NOT NULL,       -- tap | open | shown | card | listen | hint
+    kind        TEXT NOT NULL,       -- tap | open | shown | card | listen | hint | watch
     surface     TEXT NOT NULL DEFAULT 'reader',   -- reader | practice | words
     piece_id    TEXT,                -- reader events
     exercise    TEXT,                -- practice: fill | write | hangman

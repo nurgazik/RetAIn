@@ -229,3 +229,18 @@ def test_hint_requests_are_recorded_with_what_they_showed(client, stubs):
     assert [r[0] for r in con.execute("SELECT detail FROM events WHERE kind='hint' ORDER BY at")] == \
         ['["bolster", "bluster"]', "sentence+note"]
     con.close()
+
+
+def test_watching_clips_is_logged_but_never_counts(client, stubs):
+    """D75: opening a word's clips on PlayPhrase is a look-up fact, kept by word id; it isn't "shown", doesn't
+    make a streak day and doesn't touch the word's practice."""
+    wid = today(client)["items"][0]["word_id"]
+    r = client.post("/v1/events", json={"events": [
+        ev("watch", surface="practice", word_id=wid),
+        ev("watch", surface="practice", word_id=999999)]}).json()        # not the user's word
+    assert r["kept"] == 1 and [x["reason"] for x in r["rejected"]] == ["word"]
+    u = client.get("/v1/stats").json()
+    assert u["streak"]["today_counts"] is False and u["streak"]["total_days"] == 0
+    assert u["today"]["words_shown"] == 0 and u["today"]["answers"] == 0
+    s = client.get(f"/v1/words/{wid}/stats").json()
+    assert s["shown"] == {"reader": 0, "practice": 0} and s["answers"] == {}

@@ -9,8 +9,9 @@ from statistics import median
 from . import db
 from .config import TZ
 
-KINDS = {"tap", "open", "shown", "card", "listen", "hint"}  # card: its card opened; listen: pronunciation played;
-                                                            # hint: a practice hint asked for (with what it showed)
+KINDS = {"tap", "open", "shown", "card", "listen", "hint", "watch"}  # card: its card opened; listen: pronunciation
+                                                            # played; hint: a practice hint asked for (with what it
+                                                            # showed); watch: its clips opened on PlayPhrase (D75)
 HINTED = {"fill", "hangman"}                                # the exercises that have a hint
 SURFACES = {"reader", "practice", "words"}          # where it happened (words = the Words tab or a widget link)
 EXERCISES = {"fill", "write", "hangman"}
@@ -54,7 +55,7 @@ def _check(con, user: dict, e: dict, now: datetime, owned_pieces: dict, words: l
         return None, "too old"
     word, word_id, piece_id, exercise = None, None, None, None
     detail = str(e["detail"])[:500] if kind == "hint" and e.get("detail") else None
-    if kind in ("card", "listen"):  # looked the word up (not "shown", D74): any surface, by the word's id
+    if kind in ("card", "listen", "watch"):  # looked the word up (not "shown", D74; D75): any surface, by the word's id
         word_id = e.get("word_id")
         if not any(w[0] == word_id for w in words):
             return None, "word"
