@@ -193,9 +193,10 @@ hand). RetAIn already judges every answer on the server and re-checks hangman's 
 1. **Answers have no phone-made id.** `practice_attempts` has none (`db.py:113-134`), unlike
    `events.client_id UNIQUE`. A retried request after a timeout stores a second row, and a score would
    count it twice.
-2. **Write-a-sentence accepts repeats.** The route doesn't stop a second sentence for the same word
-   (`app.py:295-307`). The schedule only judges the first one, but a score paid per sentence could be
-   farmed.
+2. **The server would accept a second sentence for the same word.** The write route doesn't refuse
+   one (`app.py:295-307`); hangman's route does (`app.py:287-289`). The app never offers it: a word with
+   a sentence drops out of the exercise (`PracticeView.swift:15`). A second one only arrives from a lost
+   reply the user re-sends (gap 1) or a request sent outside the app. Only the first should score.
 3. **Whether a word was answered before the schedule wanted it** (the internal `part`, ahead vs today)
    sits only in the day's set JSON (`db.py:109`), not on the answer. It can probably be rebuilt from the
    previous answer's `due_after` (inferred).
@@ -216,8 +217,7 @@ Everything here is a proposal built from §1–4. The numbers are placeholders.
    - Each exercise pays a base amount for an honest attempt, plus a bonus for a clean answer.
    - Weighted by difficulty: write a sentence > fill-in > hangman.
    - A hint halves the bonus (Clozemaster).
-   - Only the first attempt of each exercise per word per day pays, which closes the write-a-sentence
-     repeat.
+   - Only the first attempt of each exercise per word per day pays (the schedule already works this way).
 3. **Pay for progress.**
    - A bonus when a word moves up a box, read from `box_after > box_before`.
    - Possibly a bonus when a word you missed comes back right.

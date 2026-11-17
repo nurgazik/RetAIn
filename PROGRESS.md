@@ -290,8 +290,8 @@ itself via the fetchers.
   Clozemaster halves early review); rewards that need only engagement do the most harm (d = −0.40) and feedback helps
   (+0.33); wrong attempts help learning, so errors should withhold a bonus, never subtract; score derived on read (D74),
   currency later as an append-only ledger.
-- Found in the code: answers have no phone-made id (a retried request would be scored twice); write-a-sentence accepts
-  repeat sentences for the same word.
+- Found in the code: answers have no phone-made id (a retried request would be scored twice); the server would accept a
+  second sentence for a word, though the app never offers one (corrected after the founder asked how).
 - **Next:** founder reacts to §5 (draft) and answers §6 → PRD D76 → build. No code changed.
 
 ### 2026-11-17 — See it in action moves onto the word card (D75 amended)
