@@ -285,6 +285,9 @@ itself via the fetchers.
   solved-word sheet, the Reader's sheet incl. inside the share extension — SFSafariViewController runs out of process,
   so the extension's memory budget isn't at risk; not on the capture screen). `watch` events now carry the card's
   surface. Link + browser moved to `Shared/UI/PlayPhrase.swift`; `SeeItInActionView` and its Practice wiring removed.
+- **Autoplay spike, scrapped** (branch deleted): our own web view with autoplay allowed still didn't start the clip —
+  PlayPhrase's free page never plays it itself; pressing play by script worked on the simulator, but on the phone it was
+  slower and glitchier than Apple's browser. Founder: keep Apple's in-app browser; the tap on play stays (PRD H3 note).
 - Tests: iOS unit 83 run, only TD-24 fails (`PlayPhraseTests` pass). UI: new `WatchClipsScreenTests` passes (button above
   the row, Mark retained and Delete equal width, PlayPhrase loads "Found 87 phrases" for *abdicate*, Close returns);
   `RetainedWordScreenTests` and `PracticeScreenTests` pass with the new label. Server untouched. Not yet on the phone.
