@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-17: points: research done, nothing decided.** docs/points-research.md (UX-27): no product pays for opening the app; evidence favours paying for attempts and progress over perfection, half for practice the schedule didn't ask for, and a score kept separate from a spendable currency. Draft design + open questions for the founder in §5–6. No code.
 **2026-11-17 (D75 amended): See it in action is a button on the word card** (Words, Practice, Reader), above **Mark retained | Delete** (renamed from "Got it — mark retained"; now 50/50). It opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). The 11-16 Practice card + reel of words is gone. Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
 **2026-11-16: word stats on the card + practice polish.** Every word stat is listed at the end of the word card (for the founder to review before stats screens are designed), now incl. hangman games and hint requests (new `hint` event: when asked and what it showed). Practice: the user's note shows with hangman's Hint and under fill-in's meaning (word blanked until solved); hangman's button says "Hint"; the sentence field + Check stay above the keyboard; Polished/Try mark what changed (added highlighted, removed struck through). **Needs a fresh install from Xcode.** Fill-in's note sits inside the sentence card (founder 11-16), so the keyboard doesn't cover it; "shown in practice" is not backfilled (founder: no).
 **2026-11-15 (D74): streaks and stats — data built, no screens yet.** Daily streak = a day with a practice
@@ -272,6 +273,26 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-17 (later) — Points: research (UX-27)
+
+- Founder: points for the day's first open and for each completed exercise, more for fewer errors (all exercise types);
+  spending (streak saves, unlocks, monetization) and competing (personal best, weekly leaderboard, friend challenge) later.
+- Assistant first explained how the practice list is prioritised (`practice.queue()`: overdue, then never practised,
+  then not yet due; rounds of 5; the schedule's boxes). It flagged three concerns from the existing streaks research and the
+  code: no product counts merely opening; a big accuracy reward punishes the words the list puts first; one number can't be
+  both score and currency.
+- Research: three parallel passes (products, evidence, economy and storage). Five sources re-checked at the source
+  (Clozemaster formula: the hint halving applies to typed answers only; Duolingo 2024 XP-farming quote; Memrise removing
+  points; Deci 1999 effect sizes from the PDF; App Store 3.1.1). Repo claims checked against `db.py` and `app.py`.
+  → **docs/points-research.md**.
+- Headlines: no product pays for opening the app; when points get farmed, products change what pays (Duolingo re-weighted XP,
+  Clozemaster halves early review); rewards that need only engagement do the most harm (d = −0.40) and feedback helps
+  (+0.33); wrong attempts help learning, so errors should withhold a bonus, never subtract; score derived on read (D74),
+  currency later as an append-only ledger.
+- Found in the code: answers have no phone-made id (a retried request would be scored twice); write-a-sentence accepts
+  repeat sentences for the same word.
+- **Next:** founder reacts to §5 (draft) and answers §6 → PRD D76 → build. No code changed.
 
 ### 2026-11-17 — See it in action moves onto the word card (D75 amended)
 
