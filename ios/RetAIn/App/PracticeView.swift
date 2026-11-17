@@ -70,7 +70,6 @@ struct PracticeView: View {
     @State private var inputError: String?
     @State private var appearedAt = Date()          // when the exercise on screen appeared: answers carry the time (D74)
     @State private var askReminder = false
-    @State private var watching = false              // "See it in action" (D75): a pushed reel, not an exercise
     @FocusState private var typing: Bool
     private static let writeInput = "write-input"   // the sentence field + Check, kept above the keyboard
     @Environment(\.scenePhase) private var scenePhase
@@ -92,13 +91,6 @@ struct PracticeView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.paper.ignoresSafeArea())
                     .navigationTitle("Practice")
-            }
-            .navigationDestination(isPresented: $watching) {
-                SeeItInActionView(practice: set?.items ?? [])
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.paper.ignoresSafeArea())
-                    .navigationTitle("See it in action")
-                    .navigationBarTitleDisplayMode(.inline)
             }
             .onChange(of: exercise) { _, now in if now == nil { reset() } }   // back by button, swipe or code
             .task { await load() }
@@ -348,7 +340,6 @@ struct PracticeView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            watchCard   // D75: outside the exercises, so it stays after every word is practised
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
             if !set.items.isEmpty {
                 Text("WORDS SO FAR TODAY").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 8)
@@ -417,24 +408,6 @@ struct PracticeView: View {
             .paperCard()
         }
         .buttonStyle(.plain).disabled(left == 0 || preparing)
-    }
-
-    /// "See it in action" (D75): entertainment, so no done/left count and never disabled.
-    private var watchCard: some View {
-        Button { watching = true } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("See it in action").font(.headline)
-                    Text("Hear your words in films and shows").font(.callout).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "film").foregroundStyle(.secondary)
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-            }
-            .padding().frame(maxWidth: .infinity, alignment: .leading)
-            .paperCard()
-        }
-        .buttonStyle(.plain).accessibilityIdentifier("see-it-in-action")
     }
 
     private func outcome(_ item: PracticeItem) -> String {

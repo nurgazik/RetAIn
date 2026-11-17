@@ -6,7 +6,8 @@ import SwiftUI
 /// Used by the word list, the capture screen and the reader's bottom sheet.
 struct WordCardView: View {
     let word: Word
-    /// Status buttons ("Got it — mark retained", "Delete" → "deleted", D62); nil hides them (capture screen).
+    /// Status buttons ("Mark retained", "Delete" → "deleted", D62) and "See it in action" (D75); nil hides them
+    /// (capture screen).
     var onStatus: ((String) -> Void)?
     /// Saves the note and returns the saved word; nil makes the note read-only.
     var onNote: ((String) async throws -> Word)?
@@ -19,6 +20,7 @@ struct WordCardView: View {
     @State private var editing = false
     @State private var saving = false
     @State private var noteError: String?
+    @State private var watching = false   // PlayPhrase's clips in the in-app browser (D75)
     @FocusState private var focused: Bool
     static let noteLimit = 1000   // the service's limit
 
@@ -152,16 +154,24 @@ struct WordCardView: View {
 
     @ViewBuilder private var actions: some View {
         if let onStatus {
-            HStack {
+            Button {   // D75: entertainment, counted nowhere; only logged as a "watch" look-up
+                if let surface { EventQueue.shared.lookedUp("watch", wordId: word.id, surface: surface) }
+                watching = true
+            } label: { Label("See it in action", systemImage: "play.rectangle.fill") }
+                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 48))
+                .accessibilityIdentifier("see-it-in-action")
+                .fullScreenCover(isPresented: $watching) {
+                    SafariView(url: PlayPhrase.searchURL(word.card?.headword ?? word.word)) { watching = false }.ignoresSafeArea()
+                }
+            HStack {   // the status buttons split the width
                 if !word.isUnverified, word.status == "learning" {
-                    Button("Got it — mark retained") { onStatus("retained") }.buttonStyle(ChunkyButtonStyle(height: 48))
+                    Button("Mark retained") { onStatus("retained") }.buttonStyle(ChunkyButtonStyle(height: 48))
                 }
                 if word.status == "retained" {  // D71: back into practice, starting over like a new word
                     Button("Learn again") { onStatus("learning") }.buttonStyle(ChunkyButtonStyle(height: 48))
                         .accessibilityIdentifier("learn-again")
                 }
                 Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(ChunkyButtonStyle(kind: .destructive, height: 48))
-                    .frame(maxWidth: 110)
                     .accessibilityIdentifier("delete-word")
             }
         }

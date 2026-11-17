@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D75); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-11-16)
+## NOW (as of 2026-11-17)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-11-16 (D75): See it in action** — a Practice card opens a reel of your learning words (swipe up for the next); **Watch clips** opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
+**2026-11-17 (D75 amended): See it in action is a button on the word card** (Words, Practice, Reader), above **Mark retained | Delete** (renamed from "Got it — mark retained"; now 50/50). It opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). The 11-16 Practice card + reel of words is gone. Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
 **2026-11-16: word stats on the card + practice polish.** Every word stat is listed at the end of the word card (for the founder to review before stats screens are designed), now incl. hangman games and hint requests (new `hint` event: when asked and what it showed). Practice: the user's note shows with hangman's Hint and under fill-in's meaning (word blanked until solved); hangman's button says "Hint"; the sentence field + Check stay above the keyboard; Polished/Try mark what changed (added highlighted, removed struck through). **Needs a fresh install from Xcode.** Fill-in's note sits inside the sentence card (founder 11-16), so the keyboard doesn't cover it; "shown in practice" is not backfilled (founder: no).
 **2026-11-15 (D74): streaks and stats — data built, no screens yet.** Daily streak = a day with a practice
 answer or a read; no protection until points exist; "shown" only in the reader (≥ half the word for 1 s) and practice.
@@ -272,6 +272,22 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-17 — See it in action moves onto the word card (D75 amended)
+
+- Founder on the 11-16 build: tapping out to the browser and back for each word isn't the reel they pictured (pre-loaded
+  clips scrolling in the app). Assistant: a native clip reel is ordinary iOS work; the blocker is the clip list itself —
+  PlayPhrase has no API, taking their video files is scraping their paid product, our own library needs film rights,
+  YouTube can't be searched by captions. Options left: a web-view-per-page spike, or asking PlayPhrase for a licence.
+- **Founder's call:** drop the Practice card and reel; put **See it in action** on every word card, above the status
+  buttons; rename "Got it — mark retained" to **Mark retained** and split it 50/50 with Delete.
+- **Built:** full-width secondary button on `WordCardView` (shown wherever the card has status buttons: Words, Practice's
+  solved-word sheet, the Reader's sheet incl. inside the share extension — SFSafariViewController runs out of process,
+  so the extension's memory budget isn't at risk; not on the capture screen). `watch` events now carry the card's
+  surface. Link + browser moved to `Shared/UI/PlayPhrase.swift`; `SeeItInActionView` and its Practice wiring removed.
+- Tests: iOS unit 83 run, only TD-24 fails (`PlayPhraseTests` pass). UI: new `WatchClipsScreenTests` passes (button above
+  the row, Mark retained and Delete equal width, PlayPhrase loads "Found 87 phrases" for *abdicate*, Close returns);
+  `RetainedWordScreenTests` and `PracticeScreenTests` pass with the new label. Server untouched. Not yet on the phone.
 
 ### 2026-11-16 (later) — See it in action: words in film and TV clips (D75)
 

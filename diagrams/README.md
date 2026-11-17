@@ -20,7 +20,7 @@ choosing (a live quality gate), dashed grey boxes plain code.
 | [flow-fill-in-the-word.md](flow-fill-in-the-word.md) | Fills the blank in a sentence | sentence writer (only when the user has answered every banked sentence for the word); the answer is checked by code | D53, D56, D60, D73 | built |
 | [flow-hangman.md](flow-hangman.md) | Guesses a word letter by letter from its meaning | none (code only) | D69 | built |
 | [flow-write-a-sentence.md](flow-write-a-sentence.md) | Writes a sentence with a word, gets a verdict | judge · feedback writer | D53 | designed |
-| [flow-see-it-in-action.md](flow-see-it-in-action.md) | Swipes through their words and watches each one in film and TV clips (PlayPhrase.me) | none (a link out) | D75 | built |
+| [flow-see-it-in-action.md](flow-see-it-in-action.md) | Opens a word's card and watches it in film and TV clips (PlayPhrase.me) | none (a link out) | D75 | built |
 
 ## Evals — tests we run while building, never on a user's request
 

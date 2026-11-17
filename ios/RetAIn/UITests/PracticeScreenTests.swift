@@ -84,7 +84,7 @@ final class PracticeScreenTests: XCTestCase {
                 shot("fill-result")
                 if steps == 1 {  // D65: the solved word opens its card
                     app.descendants(matching: .any)["solved-word"].tap()
-                    XCTAssertTrue(app.buttons["Got it — mark retained"].waitForExistence(timeout: 15), "word card didn't open")
+                    XCTAssertTrue(app.buttons["Mark retained"].waitForExistence(timeout: 15), "word card didn't open")
                     shot("word-card")
                     app.swipeDown(velocity: .fast)
                     XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 5))

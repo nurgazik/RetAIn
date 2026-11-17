@@ -23,8 +23,8 @@ final class RetainedWordScreenTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         let word = first.staticTexts.firstMatch.label
         first.tap()
-        XCTAssertTrue(app.buttons["Got it — mark retained"].waitForExistence(timeout: 10))
-        app.buttons["Got it — mark retained"].tap()
+        XCTAssertTrue(app.buttons["Mark retained"].waitForExistence(timeout: 10))
+        app.buttons["Mark retained"].tap()
 
         choose("Retained")
         menu.tap(); sleep(1); shot("1-menu"); app.tap()
