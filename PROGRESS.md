@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D76); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D77); this file is the narrative timeline.
 
 ---
 
@@ -293,6 +293,15 @@ itself via the fetchers.
 - Found in the code: answers have no phone-made id (a retried request would be scored twice); the server would accept a
   second sentence for a word, though the app never offers one (corrected after the founder asked how).
 - **Next:** founder reacts to §5 (draft) and answers §6 → PRD D76 → build. No code changed.
+
+### 2026-11-17 (later) — Clip sources explored; no library of our own (D77)
+
+- **YouTube API** (founder's friend's suggestion): the official player can play just the moment a word is said, but the API
+  can't find that moment (no caption search; others' captions can't be downloaded), and cutting or downloading is forbidden.
+- **YouGlish**: one full YouTube video per result, cued to the word, ⏭ for the next. Not continuous like PlayPhrase's
+  pre-cut clips. Its JS widget can auto-advance, but needs their permission for apps.
+- **Self-hosting a PlayPhrase-style library**: hardware is cheap (Mac mini + 8–16 TB drive for one user; cloud storage + CDN at
+  scale), the law isn't (fair use untested, copy protection, subtitle terms). **Founder: won't go in that direction (D77).**
 
 ### 2026-11-17 — See it in action moves onto the word card (D75 amended)
 
