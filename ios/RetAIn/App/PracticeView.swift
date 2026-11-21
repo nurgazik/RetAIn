@@ -53,6 +53,9 @@ enum PracticeExercise: String, Hashable {
 }
 
 struct PracticeView: View {
+    var openProfile: () -> Void = {}
+    @State private var points: Points?               // D76: today's XP against the best day, at the top
+    @State private var gained: Int?                  // what the last answer added, shown for a moment
     @State private var set: PracticeSet?
     @State private var error: String?
     @State private var loading = false
@@ -84,6 +87,7 @@ struct PracticeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.paper.ignoresSafeArea())   // D70: cream paper behind every screen
             .navigationTitle("Practice")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             // An exercise is a real pushed screen: the system back button and edge swipe come with it.
             // (Until 2026-11-16 it swapped in place behind a hand-made "<", which had no swipe.)
             .navigationDestination(item: $exercise) { kind in
@@ -91,6 +95,7 @@ struct PracticeView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.paper.ignoresSafeArea())
                     .navigationTitle("Practice")
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             }
             .onChange(of: exercise) { _, now in if now == nil { reset() } }   // back by button, swipe or code
             .task { await load() }
@@ -107,7 +112,7 @@ struct PracticeView: View {
             .alert("Remind you to practise each day?", isPresented: $askReminder) {
                 Button("Remind me at 7 pm") { Task { await PracticeReminder.enable() } }
                 Button("Not now", role: .cancel) {}
-            } message: { Text("A short daily nudge. You can turn it off in Settings.") }
+            } message: { Text("A short daily nudge. You can turn it off in Profile › Settings.") }
         }
     }
 
@@ -466,6 +471,7 @@ struct PracticeView: View {
         loading = true; defer { loading = false }
         do {
             let s = try await RetAInClient.shared.practiceToday()
+            if let p = try? await RetAInClient.shared.points() { points = p }
             if s.day != set?.day { exercise = nil; shown = nil; fillResult = nil; writeResult = nil; answer = "" }
             set = s; error = nil
         } catch { if set == nil { self.error = error.localizedDescription } }
@@ -476,7 +482,7 @@ struct PracticeView: View {
         do {
             let r = try await RetAInClient.shared.practiceFill(wordId: item.wordId, answer: answer,
                                                             seconds: Date().timeIntervalSince(appearedAt))
-            inputError = nil; shown = index(item)
+            inputError = nil; shown = index(item); took(r.points)
             if r.correct {  // done; ✓ in the summary only if right first time (D58)
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { fillResult = r }
                 let firstTry = item.fill?.wrong?.isEmpty ?? true
@@ -496,10 +502,27 @@ struct PracticeView: View {
         do {
             let r = try await RetAInClient.shared.practiceHangman(wordId: item.wordId, guesses: game.guesses, hint: hint,
                                                                   seconds: seconds)
-            inputError = nil
+            inputError = nil; took(r.points)
             update(item.wordId) { $0.attempts.hangman = .init(correct: r.won ? 1 : 0, verdict: nil, reason: nil, fix: nil,
                                                              answer: String(game.guesses)) }
         } catch { inputError = error.localizedDescription }
+    }
+
+    private var chip: some View {
+        PointsChip(points: points, gained: gained, action: openProfile)
+    }
+
+    /// An answer's reply carries the day's XP (D76): show what it added, then settle.
+    private func took(_ new: Points?) {
+        guard let new else { return }
+        let added = points.map { new.day == $0.day ? new.today - $0.today : new.today } ?? 0
+        points = new
+        guard added > 0 else { return }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { gained = added }
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            withAnimation(.easeOut(duration: 0.3)) { if gained == added { gained = nil } }
+        }
     }
 
     private func askHint(_ item: PracticeItem) async {
@@ -519,7 +542,7 @@ struct PracticeView: View {
         do {
             let r = try await RetAInClient.shared.practiceWrite(wordId: item.wordId, sentence: answer,
                                                              seconds: Date().timeIntervalSince(appearedAt))
-            writeResult = r; inputError = nil; shown = index(item)
+            writeResult = r; inputError = nil; shown = index(item); took(r.points)
             update(item.wordId) { $0.attempts.write = .init(correct: nil, verdict: r.verdict, reason: r.reason, fix: r.fix, answer: answer) }
         } catch APIError.http(422, let message) { inputError = message }
         catch { inputError = error.localizedDescription }

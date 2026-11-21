@@ -40,6 +40,13 @@ def stubs(client, monkeypatch):
     return state
 
 
+def answer(r) -> dict:
+    """An answer's reply without the points it carries (D76; tests/test_points.py checks those)."""
+    out = r.json() if hasattr(r, "json") else r
+    assert "points" in out
+    return {k: v for k, v in out.items() if k != "points"}
+
+
 def today(client):
     r = client.get("/v1/practice/today")
     assert r.status_code == 200
@@ -59,7 +66,7 @@ def test_set_is_built_once_per_day_with_answers_hidden(client, stubs):
 def test_fill_retries_until_right_without_revealing_the_word(client, stubs):
     item = today(client)["items"][0]
     wrong = client.post("/v1/practice/fill", json={"word_id": item["word_id"], "answer": "Zzz"}).json()
-    assert wrong == {"correct": False, "answer": "zzz", "meaning": "g"}  # its own meaning, not the word
+    assert answer(wrong) == {"correct": False, "answer": "zzz", "meaning": "g"}  # its own meaning, not the word
     after = today(client)["items"][0]
     assert "answer" not in after["fill"] and "fill" not in after["attempts"]  # not done, not revealed
     assert after["fill"]["wrong"] == [{"answer": "zzz", "meaning": "g"}]
@@ -93,14 +100,14 @@ def test_any_form_of_the_word_counts(client, stubs, monkeypatch):
 def test_confident_jev_gives_natural_without_an_llm_call(client, stubs):
     item = today(client)["items"][0]
     r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"They {item['word']} it well."})
-    assert r.json() == {"verdict": "natural", "reason": None, "fix": None} and stubs["llm"] == 0
+    assert answer(r) == {"verdict": "natural", "reason": None, "fix": None} and stubs["llm"] == 0
 
 
 def test_unsure_jev_hands_the_sentence_to_the_llm(client, stubs):
     stubs["p"] = 0.4
     item = today(client)["items"][0]
     r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"They {item['word']} it badly."})
-    assert r.json() == {"verdict": "wrong", "reason": "r", "fix": "f"} and stubs["llm"] == 1
+    assert answer(r) == {"verdict": "wrong", "reason": "r", "fix": "f"} and stubs["llm"] == 1
 
 
 def test_a_judged_sentence_keeps_the_whole_record(client, stubs):
@@ -447,7 +454,7 @@ def test_a_lost_game_is_a_miss_and_a_won_game_alone_never_moves_a_word_up(client
     before = boxes([won["word_id"], lost["word_id"]])
     r = client.post("/v1/practice/hangman", json={"word_id": won["word_id"], "guesses": list(dict.fromkeys(won["word"])),
                                                   "hint": True, "seconds": 31.5}).json()
-    assert r == {"won": True, "wrong": 0, "word": won["word"]}
+    assert answer(r) == {"won": True, "wrong": 0, "word": won["word"]}
     r = client.post("/v1/practice/hangman", json={"word_id": lost["word_id"], "guesses": list("qxzjvkw")}).json()
     assert r["won"] is False
     day = client.get("/v1/me").json()["day"]

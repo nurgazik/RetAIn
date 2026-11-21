@@ -28,8 +28,11 @@ final class AppTourScreenTests: XCTestCase {
             if app.buttons["Done"].exists { app.buttons["Done"].tap() }
         }
 
-        app.tabBars.buttons["Settings"].tap()
+        app.tabBars.buttons["Profile"].tap()   // D76: Settings lives inside Profile
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10))
+        sleep(1); shot("5-profile")
+        app.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
-        sleep(1); shot("5-settings")
+        sleep(1); shot("6-settings")
     }
 }

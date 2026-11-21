@@ -157,13 +157,27 @@ struct PracticeItem: Codable, Identifiable, Hashable {
     }
 }
 /// A finished hangman game as the server re-checked it (D69).
-struct HangmanResult: Codable, Hashable { let won: Bool; let wrong: Int; let word: String }
+struct HangmanResult: Codable, Hashable { let won: Bool; let wrong: Int; let word: String; var points: Points? = nil }
 /// Right: expected (+ note when another form was typed). Wrong: the answer and its meaning; the word stays hidden (D58).
 struct FillResult: Codable, Hashable {
     let correct: Bool; let expected: String?; let note: String?; let answer: String?; let meaning: String?
+    var points: Points? = nil
 }
 struct HintResult: Codable, Hashable { let options: [String] }
-struct WriteResult: Codable, Hashable { let verdict: String; let reason: String?; let fix: String? }
+struct WriteResult: Codable, Hashable { let verdict: String; let reason: String?; let fix: String?; var points: Points? = nil }
+
+/// XP (D76), worked out by the server from its logs: GET /v1/points, and carried by every answer so the app can
+/// show what that answer added. `best` is nil until anything has been earned.
+struct Points: Codable, Hashable {
+    struct Best: Codable, Hashable { let day: String; let xp: Int }
+    let day: String; let today: Int; let best: Best?; let week: Int; let total: Int
+}
+
+/// The streak and days practised (D74): GET /v1/stats (only the part the Profile shows).
+struct UserStats: Codable {
+    struct Streak: Codable { let current: Int; let best: Int; let todayCounts: Bool; let totalDays: Int }
+    let day: String; let streak: Streak
+}
 
 /// One word's stats (D74), worked out by the server from its logs: GET /v1/words/{id}/stats.
 struct WordStats: Codable {

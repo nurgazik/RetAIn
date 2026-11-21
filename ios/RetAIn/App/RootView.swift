@@ -9,10 +9,10 @@ struct RootView: View {
     var body: some View {
         if session.signedIn {
             TabView(selection: $tab) {
-                PracticeView().tabItem { Label("Practice", systemImage: "pencil.and.list.clipboard") }.tag("practice")
+                PracticeView(openProfile: { tab = "profile" }).tabItem { Label("Practice", systemImage: "pencil.and.list.clipboard") }.tag("practice")
                 WordsView(openWordId: $openWordId).tabItem { Label("Words", systemImage: "character.book.closed") }.tag("words")
                 ReadsView().tabItem { Label("My Reads", systemImage: "books.vertical") }.tag("reads")
-                SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }.tag("settings")
+                ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag("profile")  // D76: Settings lives inside
             }
             .fontDesign(.rounded)   // D70: SF Pro Rounded app-wide; the reader's serif and the handwriting set their own
             .tint(.brandText)

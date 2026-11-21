@@ -46,6 +46,8 @@ final class RetAInClient {
                                body: ["identity_token": identityToken, "nonce": nonce], auth: false), as: AuthResponse.self)
     }
     func me() async throws -> Me { try await send(request("v1/me"), as: Me.self) }
+    func points() async throws -> Points { try await send(request("v1/points"), as: Points.self) }   // D76
+    func stats() async throws -> UserStats { try await send(request("v1/stats"), as: UserStats.self) }  // D74
 
     // MARK: words
     private struct WordsEnvelope: Decodable { let words: [Word] }

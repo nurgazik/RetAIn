@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-21 (D76): XP built.** A counter on Practice (today · best day, +N after each answer, tap → Profile); **Profile replaces the Settings tab** (XP, streak, Settings inside). Worked out on read from answers, games and reads; your history counts (best day 170, all-time 1,283). **Needs a fresh install from Xcode.**
 **2026-11-17: points: research done, nothing decided.** docs/points-research.md (UX-27): no product pays for opening the app; evidence favours paying for attempts and progress over perfection, half for practice the schedule didn't ask for, and a score kept separate from a spendable currency. Draft design + open questions for the founder in §5–6. No code.
 **2026-11-17 (D75 amended): See it in action is a button on the word card** (Words, Practice, Reader), above **Mark retained | Delete** (renamed from "Got it — mark retained"; now 50/50). It opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). The 11-16 Practice card + reel of words is gone. Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
 **2026-11-16: word stats on the card + practice polish.** Every word stat is listed at the end of the word card (for the founder to review before stats screens are designed), now incl. hangman games and hint requests (new `hint` event: when asked and what it showed). Practice: the user's note shows with hangman's Hint and under fill-in's meaning (word blanked until solved); hangman's button says "Hint"; the sentence field + Check stay above the keyboard; Polished/Try mark what changed (added highlighted, removed struck through). **Needs a fresh install from Xcode.** Fill-in's note sits inside the sentence card (founder 11-16), so the keyboard doesn't cover it; "shown in practice" is not backfilled (founder: no).
@@ -273,6 +274,28 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-21 — XP built (D76)
+
+- Founder's decisions (logged as D76 on 2026-11-17): XP score only, no currency yet; sentence 12/7/2, fill-in 12 clean /
+  7 hint / 5 wrong first try / 3 both, hangman 6 − 1 per wrong letter − 2 for the hint; a read 5 once per piece (share
+  sheet counts); 10 for the day's first read or answer (not app open); from the 6th word in an exercise each day, half;
+  no comeback bonus, nothing for moving up a box; counter on Practice only; Profile tab replaces Settings; history counts.
+- **Server:** `src/service/points.py`: the whole table at the top, scored from `practice_attempts`, `hangman_games` and
+  read events when asked; each word scores once per exercise per day on its first try, so a re-sent answer adds nothing
+  (the phone-made id on answers is no longer a blocker for XP). `GET /v1/points`; fill / write / hangman replies carry the
+  day's points. Service restarted; `/v1/points` answers live.
+- **App:** `PointsChip` on Practice's bar (and inside exercises), "+N" for 2 s after an answer, tap → Profile;
+  `ProfileView` (XP: today, best day with its date, this week from Monday, all time; streak: current, longest, days
+  practised; Settings pushed from it). Bug caught by a screenshot: the best day showed Oct 31 for Nov 1 (a day key read as
+  UTC midnight, printed in Pacific): fixed by building and printing it in UTC, with a test in three time zones. TD-24 is
+  the same bug in the reader's header.
+- Tests: service 117 → 126 pass (`tests/test_points.py`: table, halving, daily bonus once, read once per piece, re-sent
+  answer, fill scored only once solved). iOS: `PointsTests` 3 pass; UI `PointsScreenTests`, `AppTourScreenTests` (now
+  Profile → Settings), `PracticeScreenTests` pass; the walk-through's day adds up by hand: 10 + 2 + 5×3 + 0 = 27.
+  Only TD-24 fails, as before.
+- Real data (read-only run): founder's account best day 170 (Oct 31), all-time 1,283; dev account best 96, all-time 483.
+- **Next:** founder installs from Xcode and practises; leaderboards (weekly + all-time) once other users exist.
 
 ### 2026-11-17 (later) — Points: research (UX-27)
 

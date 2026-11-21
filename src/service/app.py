@@ -8,7 +8,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
-from . import auth, db, dictionary, engine, practice, rarity, stats
+from . import auth, db, dictionary, engine, points, practice, rarity, stats
 from .config import DAILY_CAP, MAX_CHARS, MIN_WORDS
 
 
@@ -257,7 +257,7 @@ def practice_fill(body: FillIn, user=Depends(auth.current_user)):
             raise HTTPException(409, "no fill-in for this word today")
         result = practice.check_fill(item, body.answer)
         practice.record(con, user, item, "fill", body.answer.strip(), result, seconds=body.seconds)  # every try is a row (D58)
-        return result
+        return result | {"points": points.summary(con, user)}   # D76: the app shows what this answer added
     finally:
         con.close()
 
@@ -287,7 +287,8 @@ def practice_hangman(body: HangmanIn, user=Depends(auth.current_user)):
         if con.execute("SELECT 1 FROM practice_attempts WHERE user_id=? AND word_id=? AND day=? AND kind='hangman'",
                        (user["id"], body.word_id, user["day"])).fetchone():
             raise HTTPException(409, "this word's hangman is already played today")
-        return practice.play_hangman(con, user, item, body.guesses, body.hint, body.seconds)
+        return practice.play_hangman(con, user, item, body.guesses, body.hint, body.seconds) | {
+            "points": points.summary(con, user)}
     finally:
         con.close()
 
@@ -304,7 +305,7 @@ def practice_write(body: WriteIn, user=Depends(auth.current_user)):
                                                 practice.meanings(con, body.word_id, item["definition"]))
         attempt = practice.record(con, user, item, "write", sentence, result, seconds=body.seconds)
         db.record_calls(con, user["id"], None, calls, practice.prices(), day=user["day"], attempt_id=attempt)
-        return {k: result[k] for k in ("verdict", "reason", "fix")}
+        return {k: result[k] for k in ("verdict", "reason", "fix")} | {"points": points.summary(con, user)}
     finally:
         con.close()
 
@@ -460,6 +461,16 @@ def get_stats(user=Depends(auth.current_user)):
     con = db.connect()
     try:
         return stats.user_stats(con, user)
+    finally:
+        con.close()
+
+
+@app.get("/v1/points")
+def get_points(user=Depends(auth.current_user)):
+    """XP (D76): today, the best day, this week and all-time, worked out from the logs."""
+    con = db.connect()
+    try:
+        return points.summary(con, user)
     finally:
         con.close()
 

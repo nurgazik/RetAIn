@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 
 /// The daily practice nudge (D56): a local notification, offered once after the first finished
-/// session, switchable in Settings. Nothing leaves the phone.
+/// session, switchable in Profile › Settings. Nothing leaves the phone.
 enum PracticeReminder {
     static let id = "practice-daily"
     private static let defaults = UserDefaults.standard
