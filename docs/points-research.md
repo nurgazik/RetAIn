@@ -12,6 +12,8 @@ Founder's proposal going in:
 
 D74 already says points will buy a streak save.
 
+**Outcome (2026-11-17 → 2026-11-21):** the founder decided **D76** (PRD) and it was built 2026-11-21; how it works is in docs/architecture.md ("Points: XP") and diagrams/infra-points.md. §5 below is the draft as proposed, kept for the record. What changed from it: the founder replaced "half for practice the schedule didn't ask for" with **half from the 6th word per exercise per day**; dropped the bonus for moving up a box (the box isn't shown to users) and the comeback bonus; a hint costs XP in every exercise; a wrong sentence pays a little (2). The phone-made id (§5.7) turned out not to block XP, since each word scores once per exercise per day on its first try. §6's questions are all answered in D76.
+
 Evidence labels: **causal** = randomized study or A/B test; **meta-analysis**; **observational** =
 correlation; **opinion**; **inferred** = our reasoning, no direct source; **unverified** = secondary
 sources or search snippets only; **abstract only** = full text not read. **✔ checked** = the quote was

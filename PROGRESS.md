@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D77); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-11-17)
+## NOW (as of 2026-11-22)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-22: XP documented, ready for the phone.** How XP is worked out and the future currency ledger: docs/architecture.md ("Points: XP"), diagrams/infra-points.md; next steps parked in PRD Horizon 3. "Couldn't load practice" on the phone was a stale Tailscale tunnel, not the build: switch Tailscale off and on in its app.
 **2026-11-21 (D76): XP built.** A counter on Practice (today · best day, +N after each answer, tap → Profile); **Profile replaces the Settings tab** (XP, streak, Settings inside). Worked out on read from answers, games and reads; your history counts (best day 170, all-time 1,283). **Needs a fresh install from Xcode.**
 **2026-11-17: points: research done, nothing decided.** docs/points-research.md (UX-27): no product pays for opening the app; evidence favours paying for attempts and progress over perfection, half for practice the schedule didn't ask for, and a score kept separate from a spendable currency. Draft design + open questions for the founder in §5–6. No code.
 **2026-11-17 (D75 amended): See it in action is a button on the word card** (Words, Practice, Reader), above **Mark retained | Delete** (renamed from "Got it — mark retained"; now 50/50). It opens PlayPhrase.me's search for the word in the in-app browser (their film/TV clips; we host nothing; no API exists). The 11-16 Practice card + reel of words is gone. Entertainment: no schedule, streak or "shown"; logged as a `watch` event. **Needs a fresh install from Xcode.** A reel of the clips themselves is parked (PRD H3).
@@ -274,6 +275,20 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-22 — XP documented; the phone's stale Tailscale tunnel
+
+- **Phone: "Couldn't load practice"** (wifi icon) after installing the XP build. The server was healthy and answered
+  through Funnel, but nothing from the phone (100.104.61.11) had arrived since the restart; the Mac couldn't ping the phone
+  and had no handshake with it, though both showed green in Tailscale's admin. Cause: the phone's Tailscale tunnel had gone
+  stale (with Tailscale on, the server's name resolves to the Mac's tailnet address). **Fix: Tailscale off and on in its
+  app on the phone**; confirmed working. Note: that screen shows the wifi icon for every error, network or not.
+- **Docs for XP (D76) and the currency to come:** docs/architecture.md "Points: XP" (how each exercise, the halving,
+  reads and the daily bonus are worked out; `/v1/points` and `points` in answer replies; app pieces) and "Later: the
+  currency" (append-only `ledger`, signed amounts frozen when written, a unique source key per row, spends as their own
+  facts, XP keeps ranking boards, App Store 3.1.1 if sold). New diagram diagrams/infra-points.md. PRD Horizon 3: currency →
+  streak saves → leaderboards → friend challenges → unlocks. docs/points-research.md now opens with the outcome and what
+  changed from its draft.
 
 ### 2026-11-21 — XP built (D76)
 

@@ -346,3 +346,63 @@ appearing posts `shown` and starts the answer clock.
 
 **Not in this build:** stats screens (UX later), points and streak saves, account deletion with enforced
 foreign keys (TD-26), duplicate practice answers on retry (TD-27).
+
+# Points: XP (D76) — built 2026-11-21
+
+Research: docs/points-research.md. Diagram: diagrams/infra-points.md.
+
+**What it is:** a score that only goes up and buys nothing. It's worked out from facts already stored (D74's
+principle), so there's **no XP table and no counter**. Every number lives in one table, `XP` at the top of
+`src/service/points.py`; change a number there and all history is rescored on the next read. That's safe only
+because XP can't be spent (see the currency below).
+
+**How a day's XP is worked out** (`points.by_day`, per user):
+- **Fill-in:** a word's tries on a day, from `practice_attempts`, judged on the **first try** and on **any hint**:
+  12 clean, 7 hint, 5 wrong first try, 3 both. Nothing until the word is solved (D58: retry until right). One wrong
+  try or three cost the same.
+- **Write a sentence:** the word's **first sentence of the day** (the one the schedule judged): 12 natural,
+  7 could be better, 2 wrong. Later sentences for the same word that day pay nothing.
+- **Hangman:** the word's first game of the day, from `hangman_games`: 6 − 1 per wrong letter − 2 for the
+  hint, never below 0; a lost game is 0.
+- **Halving:** within one exercise on one day, words are ordered by their first try; from the **6th word** each
+  pays half (rounded up). Each exercise has its own five.
+- **Read:** 5 the first day a piece has an `open` event (the reader's 10-second read, from the app, the share
+  sheet or the Safari action). Once per piece, ever.
+- **Daily bonus:** 10 on every streak day (`stats.active_days`: a read or an answer; opening the app isn't one).
+
+Because each word scores once per exercise per day on its first try, a lost reply sent again changes nothing.
+Answers don't need a phone-made id for XP (that gap, TD-27, still matters for the stats and the schedule).
+
+**API**
+- `GET /v1/points` → `{day, today, best: {day, xp} | null, week, total}`. `best` is the highest day,
+  the earliest one on a tie; `week` runs Monday → today in the user's day (D51).
+- `POST /v1/practice/fill`, `/write`, `/hangman`: each reply also carries `points` (the same object), so the
+  counter updates without a second request.
+
+**App:** `PointsChip` (top right of Practice, on the chooser and inside every exercise) shows "today XP · best"
+and flashes "+N" for 2 s from the difference between two replies; a tap opens Profile. `ProfileView` (the tab
+that replaced Settings) shows XP (today, best day, this week, all time) and the streak, with Settings pushed
+from it. Reads earn XP on the server only; the reader shows no number.
+
+**Not in this build:** leaderboards, friend challenges, a spendable currency, streak saves.
+
+## Later: the currency (designed, not built)
+
+When there's something to buy (a streak save first, D74), the currency is a **separate ledger**, never XP:
+
+- **Table `ledger`** (append-only): `id`, `user_id`, `amount` (signed: + earned, − spent), `reason`
+  (`answer` | `read` | `day` | `streak-save` | `purchase` | `correction`…), `source_key` (**unique** per user:
+  an answer id, a piece id, a day, an App Store transaction id), `day`, `at`. The balance is the sum.
+- **Amounts are frozen when written.** Unlike XP, a rule change applies to new rows only; a mistake is fixed
+  with a `correction` row, never by editing. A recomputed balance would move with every rule change and
+  could go negative after a spend.
+- **Written by the server** in the same transaction as the fact that earned it (an answer, a read), keyed by
+  `source_key` so a retry can't pay twice. A spend checks the balance and writes its row in one transaction,
+  and the thing bought is stored as its own fact (D74: a saved day is a row the streak query reads).
+- **XP keeps ranking leaderboards.** Spending never lowers XP; if currency is ever sold, a board ranked on it
+  would be pay-to-win.
+- **App Store (guideline 3.1.1):** currency that is **sold** must go through in-app purchase and may never
+  expire. Earned currency spent on features looks allowed (Duolingo's gems), but that's inferred; confirm
+  before launch. Whether to sell it is P2 (monetization).
+- **Leaderboards:** scored on the server only (already true for every answer; hangman's guess log is
+  re-checked). Weekly and all-time, once other users exist (D45–47 gate).

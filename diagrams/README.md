@@ -47,3 +47,4 @@ choice or score step also gets a Jev run (D54).
 | [infra-user-day.md](infra-user-day.md) | How each request works out the user's "today" (timezone, 4 am start, never back) | D51 |
 | [infra-practice-day.md](infra-practice-day.md) | What starts the daily practice, how rounds are prepared, and what carries over to the next day | D56, D57, D60, D66, D72 |
 | [infra-streaks-and-shown.md](infra-streaks-and-shown.md) | What the phone and server record (events, answers, word history) and how streaks and word stats are worked out from it | D74 |
+| [infra-points.md](infra-points.md) | How XP is worked out from stored answers, games and reads, where it shows, and where the future currency ledger and leaderboards attach | D76 |
