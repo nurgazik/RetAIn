@@ -26,6 +26,8 @@ in `spikes/`.
 - `docs/backlog.md` — **the living work list**: four epics (Tech Debt, Monetization, UX,
   Administration), the founder's pending decisions (DEC-n), done ledger. Update item
   status here as work lands; ids are stable.
+  New items go in through the `add-to-backlog` skill (`.claude/skills/add-to-backlog/`):
+  user story, dependencies, explicit trade-off, done-when checks.
 - `docs/poc2-transform.md` — **PoC 2 record**: rationale, hypothesis v2, iOS entry-point
   feasibility, gates, spike findings, engine measurements. Extend it; don't fork it.
 - `PROGRESS.md` — **read this first when starting a session**: current state, next-up

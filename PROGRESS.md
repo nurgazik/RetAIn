@@ -276,6 +276,15 @@ vacation coding ends). Home Mac: clone normally with personal credentials; recre
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
 
+### 2026-11-25 — `add-to-backlog` skill
+
+- New project skill `.claude/skills/add-to-backlog/SKILL.md`: "add it to the backlog" turns an idea into a user story
+  (reader or founder/operator persona; feature / bug / tech-debt / admin templates), checks duplicates and
+  dependencies (Depends on / Blocks / Related against backlog items, DEC-n and D-n decisions), requires a real
+  trade-off, adds 2–4 Given/When/Then done-when checks, files it at the bottom of an epic, and asks before
+  creating a new epic. Borrowed from community skills deanpeters `user-story` and b33eep `user-stories` (INVEST).
+  Dependencies go inline in the Implementation cell (a separate column was offered, not chosen).
+
 ### 2026-11-22 — XP documented; the phone's stale Tailscale tunnel
 
 - **Phone: "Couldn't load practice"** (wifi icon) after installing the XP build. The server was healthy and answered
