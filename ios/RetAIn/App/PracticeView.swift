@@ -290,6 +290,13 @@ struct PracticeView: View {
                     .paperCard(radius: 14, edge: 2)
                 verdictBanner(r.verdict, reason: r.reason, fix: r.fix)
                 meaningList(r.meanings)
+                if r.verdict == "wrong" {   // the full card, as the Words tab and the reader open it
+                    Button { Task { await openCard(item) } } label: {
+                        Label("Open the word card", systemImage: "character.book.closed").font(.callout.bold())
+                    }
+                    .buttonStyle(.plain).foregroundStyle(Color.brandText)
+                    .accessibilityIdentifier("open-word-card")
+                }
                 yourNote(item)
                 nextButton()
             } else {
