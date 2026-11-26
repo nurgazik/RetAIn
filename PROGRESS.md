@@ -278,7 +278,7 @@ itself via the fetchers.
 
 ### 2026-11-25 — `add-to-backlog` skill
 
-- New project skill `.claude/skills/add-to-backlog/SKILL.md`: "add it to the backlog" turns an idea into a user story
+- New skill `add-to-backlog` (global since the same day: `~/.claude/skills/`, RetAIn specifics in CLAUDE.md "Backlog"): "add it to the backlog" turns an idea into a user story
   (reader or founder/operator persona; feature / bug / tech-debt / admin templates), checks duplicates and
   dependencies (Depends on / Blocks / Related against backlog items, DEC-n and D-n decisions), requires a real
   trade-off, adds 2–4 Given/When/Then done-when checks, files it at the bottom of an epic, and asks before

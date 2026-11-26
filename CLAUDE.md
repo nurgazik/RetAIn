@@ -26,8 +26,7 @@ in `spikes/`.
 - `docs/backlog.md` — **the living work list**: four epics (Tech Debt, Monetization, UX,
   Administration), the founder's pending decisions (DEC-n), done ledger. Update item
   status here as work lands; ids are stable.
-  New items go in through the `add-to-backlog` skill (`.claude/skills/add-to-backlog/`):
-  user story, dependencies, explicit trade-off, done-when checks.
+  New items go in through the global `add-to-backlog` skill (see Backlog below).
 - `docs/poc2-transform.md` — **PoC 2 record**: rationale, hypothesis v2, iOS entry-point
   feasibility, gates, spike findings, engine measurements. Extend it; don't fork it.
 - `PROGRESS.md` — **read this first when starting a session**: current state, next-up
@@ -53,6 +52,18 @@ in `spikes/`.
 - `src/evals/` — **standing model evals** (cheap × fast × quality) on the frozen golden set in
   `data/evals/golden/` (private reads gitignored); registry `data/evals/models.json`; results
   `data/evals.db`. `.venv/bin/python src/evals report`. Use this, not new one-off scripts.
+
+## Backlog (for the add-to-backlog skill)
+
+- **File:** `docs/backlog.md`. One table per epic: `| # | Item | Value | Trade-off | Implementation |`.
+- **Epics and prefixes:** Tech Debt (TD), Monetization (MO), UX (UX), Administration (AD).
+  Pending founder decisions are DEC-n in the table at the top; its **Blocks** column lists
+  the items waiting on each.
+- **Personas:** *a reader* (an advanced ESL speaker using the app); *the founder/operator*
+  (runs the service, the business, the App Store). The founder is also the only user today.
+- **Check for duplicates and dependencies in:** PRD.md decisions log (D-n; stories must
+  respect them) and §9 Horizon 3 (parked ideas: "someday" items go there), the backlog's
+  done ledger, and the NOW block of PROGRESS.md.
 
 ## Working conventions
 
