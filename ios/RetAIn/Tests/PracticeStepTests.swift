@@ -92,6 +92,25 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertEqual(w.done, 1); XCTAssertEqual(w.total, 3)
     }
 
+    // D78: "Use it or explain it" needs no fill-in sentence; an explanation or a sentence both finish the word there.
+    func testAnExplanationFinishesUseItOrExplainIt() throws {
+        let items = [item(1, fill: false), item(2, filled: true)]
+        XCTAssertEqual(PracticeExercise.write.next(items), 0)
+        XCTAssertEqual(PracticeExercise.write.progress(items).total, 2)
+        let json = #"{"day":"2026-11-25","items":[{"word_id":3,"word":"affable","definition":"d","box":0,"fill":null,"#
+            + #""attempts":{"meaning":{"correct":null,"verdict":"close","reason":"r","fix":null,"answer":"polite"}},"#
+            + #""status":"learning"}]}"#
+        let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
+        let s = try d.decode(PracticeSet.self, from: Data(json.utf8))
+        XCTAssertEqual(s.items[0].attempts.meaning?.verdict, "close")
+        XCTAssertTrue(s.items[0].practised)
+        XCTAssertNil(PracticeExercise.write.next(s.items))
+        XCTAssertEqual(PracticeExercise.write.progress(s.items).done, 1)
+        let r = try d.decode(WriteResult.self, from: Data(
+            #"{"kind":"meaning","verdict":"right","reason":null,"fix":null,"meanings":["(adj) a"]}"#.utf8))
+        XCTAssertEqual(r.kind, "meaning"); XCTAssertEqual(r.meanings, ["(adj) a"])
+    }
+
     func testDecodesTheServerShape() throws {
         let json = #"{"day":"2026-10-04","items":[{"word_id":3,"word":"acumen","definition":"d","box":0,"#
             + #""fill":{"text":"It takes _____.","source":"read"},"attempts":{},"status":"learning"}]}"#

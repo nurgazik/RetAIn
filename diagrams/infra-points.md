@@ -11,13 +11,13 @@ a ledger and never recomputed.
 ```mermaid
 flowchart TD
     subgraph Facts["Facts already stored (D74)"]
-        PA[("practice_attempts<br/>fill tries · sentences")]
+        PA[("practice_attempts<br/>fill tries · sentences · explanations")]
         HG[("hangman_games")]
         EV[("events: open<br/>a piece read 10 s")]
     end
 
     PA --> F["Fill-in: a word's first try + any hint<br/>12 clean · 7 hint · 5 wrong · 3 both<br/>nothing until solved"]
-    PA --> W["Sentence: the word's first of the day<br/>12 natural · 7 could be better · 2 wrong"]
+    PA --> W["Use it or explain it (D78): the word's first answer of the day<br/>sentence, no hint: 15 · 9 · 2<br/>explanation: 10 · 6 · 2 · sentence after a hint: 10 · 6 · 2"]
     HG --> H["Hangman: the word's first game<br/>6 − 1 per wrong letter − 2 hint, ≥ 0"]
     F --> HV["Per exercise per day:<br/>words 1–5 full, from the 6th half"]
     W --> HV

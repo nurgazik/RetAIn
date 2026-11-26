@@ -1,6 +1,6 @@
 # Eval: sentence judge
 
-**Tests:** the JUDGE in [flow-write-a-sentence.md](flow-write-a-sentence.md) — natural / could be
+**Tests:** the JUDGE in [flow-use-it-or-explain-it.md](flow-use-it-or-explain-it.md) — natural / could be
 better / wrong for a sentence the user wrote with one of their words. Runs while building, never
 on a user's request. Backlog TD-20 (built), TD-21 (Jev). Record: `docs/model-bakeoff.md`
 "Sentence judge".

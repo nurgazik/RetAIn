@@ -12,7 +12,7 @@ from .config import TZ
 KINDS = {"tap", "open", "shown", "card", "listen", "hint", "watch"}  # card: its card opened; listen: pronunciation
                                                             # played; hint: a practice hint asked for (with what it
                                                             # showed); watch: its clips opened on PlayPhrase (D75)
-HINTED = {"fill", "hangman"}                                # the exercises that have a hint
+HINTED = {"fill", "hangman", "write"}                                # the exercises that have a hint
 SURFACES = {"reader", "practice", "words"}          # where it happened (words = the Words tab or a widget link)
 EXERCISES = {"fill", "write", "hangman"}
 FUTURE = timedelta(minutes=10)   # phone clocks run a little fast
@@ -154,7 +154,7 @@ def user_stats(con, user: dict) -> dict:
 
 
 def _result(a) -> str:
-    if a["kind"] == "write":
+    if a["kind"] in ("write", "meaning"):
         return a["verdict"] or "unjudged"
     if a["kind"] == "hangman":
         return "won" if a["correct"] else "lost"
@@ -172,6 +172,8 @@ def _first_tries(attempts) -> list:
 
 
 def _clean(a) -> bool:
+    if a["kind"] == "meaning":
+        return a["verdict"] == "right"
     return bool(a["correct"]) if a["kind"] != "write" else a["verdict"] == "natural"
 
 

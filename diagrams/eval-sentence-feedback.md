@@ -1,6 +1,6 @@
 # Eval: sentence feedback writer
 
-**Tests:** the FEEDBACK WRITER in [flow-write-a-sentence.md](flow-write-a-sentence.md): the reason and
+**Tests:** the FEEDBACK WRITER in [flow-use-it-or-explain-it.md](flow-use-it-or-explain-it.md): the reason and
 smallest fix a model writes for a sentence that isn't natural. It runs while building, never on a
 user's request. Required by PRD D55. Record: `docs/model-bakeoff.md` "Sentence feedback writer".
 

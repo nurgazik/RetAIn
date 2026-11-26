@@ -335,7 +335,7 @@ the run). $0.00004 per request for all seven questions; 0.2 s p50. Same answer k
 - **As the whole judge, Jev is too lenient.** It softens 43% of wrong sentences, passes 2 wrong
   sentences as natural ("adamant on", "mitigate the gap"), and passes 19 of 28 could-be-better
   sentences as natural. The 5-Noul variant goes the other way: too strict.
-- **As a gate it works.** The design (flow-write-a-sentence) sends every not-natural verdict to
+- **As a gate it works.** The design (flow-use-it-or-explain-it) sends every not-natural verdict to
   an LLM for feedback, so the only harmful Jev error is a false "natural". Give ✓ only when
   P(natural) is high, and send the rest to the LLM:
 
@@ -523,3 +523,28 @@ D67/D68, kept out of the golden set), production v2 (run 19) vs v3b (run 20):
 
 0 of 40 wrong sentences called natural by either; natural called wrong 20% → 0%; fixes keeping the word 89% → 94%.
 **Shipped v3b** (prompt `f84c962e6f`). Spend for v3: $0.20 (6 runs). Caveat: the stress labels are Claude's.
+
+### Meaning judge (D78) — first eval, 2026-11-23 / 25
+
+New step: grade what a user says a word means (right / close / wrong), for "Use it or explain it". Golden set
+`data/evals/golden/meanings.json`, written and provisionally labelled by Claude Code: 107 answers on 30 golden
+words (paraphrase, synonym, example, another sense, misspelled, missing nuance, lookalike word, vague, opposite,
+junk, not English, a meaning the card lacks), +10 on 2026-11-25 that define the word with the word in them
+("Squander means …", which code now routes to this judge) → 117. Harness `src/evals/meanings.py`
+(`python3 src/evals meanings judge|report|page`). Spend so far: $0.07 (7 runs).
+
+| Run (set) | n | Accuracy | Let through (close/wrong → right) | Rejected (right → wrong) | $/1k | p50 |
+|---|---|---|---|---|---|---|
+| Gemma 4 26B (run 4, 107) | 107 | 93% | 6% | 2% | 0.064 | 0.9 s |
+| Flash-Lite (run 5, 107) | 107 | 89% | 7% | — | — | — |
+| Gemma 4 26B (run 7, 117) | 117 | 92% | 5% | 2% | 0.052 | 0.6 s |
+| Jev 1.13 (run 6, 117) | 117 | 88% | 3% | 2% | 0.023 | 0.1 s |
+| **Pipeline: English check → routing → Jev ✓ at 0.9 → Gemma (runs 6 + 7)** | 116 | **94%** | **2%** | 2% | — | — |
+
+- **Every model accepted Russian answers** (Gemma 1/3 correct, Flash-Lite 0/3), so English is checked in code
+  (every letter Latin script) and a non-English answer is refused, not graded.
+- **Jev as a gate:** at P(right) ≥ 0.9 it lets 0% through and decides 17% of answers alone (35% of the right ones).
+- **Prompt tightened once on this set** (answers describing a lookalike word were graded close; now wrong). Stopped
+  there to avoid fitting the prompt to Claude's own labels. **Founder's blind labels pending**: until then every
+  number above rests on Claude's labels.
+- **Shipped:** Jev at 0.9, then Gemma 4 26B (Flash-Lite fallback racing it, as for the sentence judge).

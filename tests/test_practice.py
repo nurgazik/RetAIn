@@ -8,7 +8,7 @@ import pytest
 @pytest.fixture()
 def stubs(client, monkeypatch):
     import service.practice as practice
-    state = {"p": 0.95, "llm": 0, "verdict": "wrong", "look": 0, "fits": set(), "spawned": []}
+    state = {"p": 0.95, "llm": 0, "verdict": "wrong", "meaning": "wrong", "look": 0, "fits": set(), "spawned": []}
 
     def fake_model(system, user, env, purpose="generate", primary=None):
         def log(raw):  # as the real call logs it: this thread's row + the shared log
@@ -16,6 +16,9 @@ def stubs(client, monkeypatch):
             practice.G.CALL_LOG.append(practice.G._LAST.row)
             return raw, "stub"
 
+        if purpose == "meaning":  # D78: its own input ("Word: …"), verdict right | close | wrong
+            state["llm"] += 1
+            return log(json.dumps({"verdict": state["meaning"], "reason": "r"}))
         word = user.split("Target word: ", 1)[1].split(" —", 1)[0]
         if purpose == "lookalikes":
             state["look"] += 1
@@ -33,6 +36,8 @@ def stubs(client, monkeypatch):
         p = (0.9 if w in state["fits"] else 0.01) if d == "g" else state["p"]  # "g": a lookalike's gloss
         return p, ("judge-jev", "jev-1.13.0", 300, 0, 200, 0.0000126, None, json.dumps({"natural": p}), "q1")
     monkeypatch.setattr(practice.typesafe, "p_natural", fake_jev)
+    monkeypatch.setattr(practice.typesafe, "p_right", lambda w, m, a: (
+        state["p"], ("meaning-jev", "jev-1.13.0", 300, 0, 200, 0.0000126, None, json.dumps({"right": state["p"]}), "q2")))
     monkeypatch.setattr(practice.lookalikes, "dictionary_pos", lambda w: {"verb", "noun", "adj"})
     monkeypatch.setattr(practice.lookalikes, "gloss", lambda w, pos: "g")
     monkeypatch.setattr(practice.lookalikes.typesafe, "p_natural", fake_jev)
@@ -99,15 +104,19 @@ def test_any_form_of_the_word_counts(client, stubs, monkeypatch):
 
 def test_confident_jev_gives_natural_without_an_llm_call(client, stubs):
     item = today(client)["items"][0]
-    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"They {item['word']} it well."})
-    assert answer(r) == {"verdict": "natural", "reason": None, "fix": None} and stubs["llm"] == 0
+    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"They {item['word']} it well."})
+    out = answer(r)
+    assert {k: out[k] for k in ("kind", "verdict", "reason", "fix")} == {"kind": "write", "verdict": "natural",
+                                                                        "reason": None, "fix": None}
+    assert out["meanings"] and stubs["llm"] == 0
 
 
 def test_unsure_jev_hands_the_sentence_to_the_llm(client, stubs):
     stubs["p"] = 0.4
     item = today(client)["items"][0]
-    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"They {item['word']} it badly."})
-    assert answer(r) == {"verdict": "wrong", "reason": "r", "fix": "f"} and stubs["llm"] == 1
+    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"They {item['word']} it badly."})
+    assert {k: answer(r)[k] for k in ("verdict", "reason", "fix")} == {"verdict": "wrong", "reason": "r", "fix": "f"}
+    assert stubs["llm"] == 1
 
 
 def test_a_judged_sentence_keeps_the_whole_record(client, stubs):
@@ -115,7 +124,7 @@ def test_a_judged_sentence_keeps_the_whole_record(client, stubs):
     stubs["p"] = 0.4
     item = today(client)["items"][0]
     sentence = f"They {item['word']} it badly."
-    client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": sentence})
+    client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": sentence})
     con = db.connect()
     a = con.execute("SELECT * FROM practice_attempts WHERE kind='write' ORDER BY id DESC LIMIT 1").fetchone()
     calls = con.execute("SELECT purpose, response, prompt_sha FROM calls WHERE attempt_id=? ORDER BY id", (a["id"],)).fetchall()
@@ -164,10 +173,19 @@ def test_parallel_prep_records_each_call_once(client, stubs):
     assert dict(rows)["lookalikes"] == stubs["look"]
 
 
-def test_a_sentence_without_the_word_is_refused(client, stubs):
+def test_after_a_hint_an_answer_without_the_word_is_refused(client, stubs):
+    """D78: the hint shows the meaning, so explaining it no longer counts; nothing is recorded."""
+    import service.db as db
     item = today(client)["items"][0]
-    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": "Nothing relevant here."})
-    assert r.status_code == 422
+    for hint in ("meaning", "note"):
+        r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": "to make stronger", "hint": hint})
+        assert r.status_code == 422 and item["word"] in r.json()["detail"]
+    r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"{item['word']} means to support",
+                                                "hint": "meaning"})
+    assert r.status_code == 422                                       # a definition is still an explanation
+    con = db.connect()
+    assert con.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0] == 0
+    con.close()
 
 
 def test_schedule_up_a_box_on_clean_pass_back_to_tomorrow_on_a_miss(client, stubs):
@@ -175,7 +193,7 @@ def test_schedule_up_a_box_on_clean_pass_back_to_tomorrow_on_a_miss(client, stub
     s = today(client)
     good, bad = s["items"][0], s["items"][1]
     client.post("/v1/practice/fill", json={"word_id": good["word_id"], "answer": good["word"]})
-    client.post("/v1/practice/write", json={"word_id": good["word_id"], "sentence": f"We {good['word']} it."})
+    client.post("/v1/practice/write", json={"word_id": good["word_id"], "answer": f"We {good['word']} it."})
     client.post("/v1/practice/fill", json={"word_id": bad["word_id"], "answer": "nope"})
     con = db.connect()
     rows = {r["id"]: dict(r) for r in con.execute("SELECT id, box, due_day FROM words WHERE id IN (?,?)",
@@ -201,10 +219,10 @@ def test_either_exercise_alone_moves_a_word_and_both_count_once(client, stubs):
     fill_only, write_only, both, slip = (i["word_id"] for i in s["items"][:4])
     words = {i["word_id"]: i["word"] for i in s["items"]}
     client.post("/v1/practice/fill", json={"word_id": fill_only, "answer": words[fill_only]})
-    client.post("/v1/practice/write", json={"word_id": write_only, "sentence": f"We {words[write_only]} it."})
+    client.post("/v1/practice/write", json={"word_id": write_only, "answer": f"We {words[write_only]} it."})
     client.post("/v1/practice/fill", json={"word_id": both, "answer": words[both]})
-    client.post("/v1/practice/write", json={"word_id": both, "sentence": f"We {words[both]} it."})
-    client.post("/v1/practice/write", json={"word_id": slip, "sentence": f"We {words[slip]} it."})
+    client.post("/v1/practice/write", json={"word_id": both, "answer": f"We {words[both]} it."})
+    client.post("/v1/practice/write", json={"word_id": slip, "answer": f"We {words[slip]} it."})
     client.post("/v1/practice/fill", json={"word_id": slip, "answer": "nope"})  # a miss after a clean pass
     rows = boxes([fill_only, write_only, both, slip])
     for w in (fill_only, write_only, both):
@@ -217,7 +235,7 @@ def test_could_be_better_holds_the_gap(client, stubs):
     stubs["p"], stubs["verdict"] = 0.4, "could-be-better"
     item = today(client)["items"][0]
     client.post("/v1/practice/fill", json={"word_id": item["word_id"], "answer": item["word"]})
-    client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"We {item['word']} it."})
+    client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"We {item['word']} it."})
     assert boxes([item["word_id"]])[item["word_id"]] == (0, add_days(today(client)["day"], 1))
 
 
@@ -250,7 +268,7 @@ def test_the_note_shows_live_and_never_reaches_a_model(client, stubs, monkeypatc
     item = today(client)["items"][0]
     assert item["note"] == f"{secret} {item['word']}"
     client.post(f"/v1/practice/hint", json={"word_id": item["word_id"]})
-    client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"They {item['word']} it badly."})
+    client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"They {item['word']} it badly."})
     assert seen and not any(secret in p for p in seen)
     client.patch(f"/v1/words/{item['word_id']}", json={"note": "changed today"})
     assert today(client)["items"][0]["note"] == "changed today"  # not frozen in the day's set
@@ -321,7 +339,7 @@ def test_a_word_not_yet_due_never_moves_up_but_a_miss_brings_it_back(client, stu
     assert s["remaining"] == {"today": 0, "ahead": len(ids) - 5}
     right, wrote, missed = s["items"][:3]
     client.post("/v1/practice/fill", json={"word_id": right["word_id"], "answer": right["word"]})
-    client.post("/v1/practice/write", json={"word_id": wrote["word_id"], "sentence": f"We {wrote['word']} it."})
+    client.post("/v1/practice/write", json={"word_id": wrote["word_id"], "answer": f"We {wrote['word']} it."})
     client.post("/v1/practice/fill", json={"word_id": missed["word_id"], "answer": "nope"})
     rows = boxes([right["word_id"], wrote["word_id"], missed["word_id"]])
     assert rows[right["word_id"]] == (2, add_days(day, 5)) and rows[wrote["word_id"]] == (2, add_days(day, 5))
@@ -420,7 +438,7 @@ def test_the_judge_sees_every_meaning_of_the_word(client, stubs, monkeypatch):
     seen, real = [], practice.G.call_model
     monkeypatch.setattr(practice.G, "call_model", lambda s, u, *a, **k: (seen.append(u), real(s, u, *a, **k))[1])
     stubs["p"] = 0.1  # Jev unsure: the LLM judges
-    client.post("/v1/practice/write", json={"word_id": item["word_id"], "sentence": f"He was not {item['word']} at all."})
+    client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"He was not {item['word']} at all."})
     assert "Meanings:\n1. (adj) Clumsy, awkward.\n2. (adj) Unrefined, crude.\n" in seen[-1]
 
 
@@ -487,3 +505,86 @@ def test_a_words_new_sentences_rotate_through_settings(client, stubs, monkeypatc
     assert topics == [" | ".join(o) for o in offered] and len({t for o in offered for t in o}) == 9  # no repeats
     assert all(f"\nSettings to choose from: {t}" in u for t, u in zip(topics, sent))
     assert len(practice.TOPICS) >= 20
+
+
+# ---------------------------------------------------------------- D78: use it or explain it
+
+def mean(client, item, answer="to make stronger", hint=None):
+    return client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": answer, "hint": hint})
+
+
+def test_code_tells_a_sentence_from_an_explanation():
+    from service.practice import answer_kind
+    assert answer_kind("They squandered the money.", "squander") == "write"
+    assert answer_kind("Squandering money is a bad habit.", "squander") == "write"
+    assert answer_kind("to waste money", "squander") == "meaning"
+    assert answer_kind("when you spend it all on nothing", "squander") == "meaning"
+    for definition in ("Squander means to waste", "To squander is to waste money.", "squander: waste",
+                       "Squandering - wasting", "squander = waste", "squandered refers to wasting",
+                       "To squander is when you waste it"):
+        assert answer_kind(definition, "squander") == "meaning", definition
+
+
+def test_confident_jev_says_right_and_the_meanings_come_back(client, stubs):
+    item = today(client)["items"][0]
+    out = answer(mean(client, item))
+    assert out["kind"] == "meaning" and out["verdict"] == "right" and out["reason"] is None and out["fix"] is None
+    assert out["meanings"] and stubs["llm"] == 0
+
+
+def test_unsure_or_failing_jev_hands_the_meaning_to_the_llm(client, stubs, monkeypatch):
+    import service.db as db
+    import service.practice as practice
+    a, b = today(client)["items"][:2]
+    stubs["p"], stubs["meaning"] = 0.4, "close"
+    assert answer(mean(client, a))["verdict"] == "close" and stubs["llm"] == 1
+    con = db.connect()
+    row = con.execute("SELECT * FROM practice_attempts WHERE kind='meaning'").fetchone()
+    calls = [c["purpose"] for c in con.execute("SELECT purpose FROM calls WHERE attempt_id=? ORDER BY id", (row["id"],))]
+    con.close()
+    assert (row["answer"], row["verdict"], row["reason"], row["p_natural"], row["judged_by"], row["hint"]) == (
+        "to make stronger", "close", "r", 0.4, "llm", None) and calls == ["meaning-jev", "meaning"]
+
+    def down(*a):
+        raise OSError("Jev down")
+    monkeypatch.setattr(practice.typesafe, "p_right", down)
+    assert answer(mean(client, b))["verdict"] == "close" and stubs["llm"] == 2
+
+
+def test_an_answer_not_in_english_or_empty_is_refused_and_not_recorded(client, stubs):
+    import service.db as db
+    item = today(client)["items"][0]
+    assert mean(client, item, "укреплять, поддерживать").status_code == 422
+    assert mean(client, item, "   ").status_code == 422
+    assert mean(client, item, "to strengthen, as in a café").status_code == 200   # Latin accents are fine
+    con = db.connect()
+    assert con.execute("SELECT COUNT(*) FROM practice_attempts WHERE kind='meaning'").fetchone()[0] == 1
+    con.close()
+
+
+def test_an_explanation_moves_the_word_like_a_sentence(client, stubs):
+    """Right → up a box; close → same box (like "could be better"); wrong → box 0, tomorrow."""
+    from service.practice import add_days
+    s = today(client)
+    wrong, right, close = s["items"][:3]
+    before = boxes([right["word_id"], close["word_id"]])
+    stubs["p"], stubs["meaning"] = 0.4, "wrong"
+    mean(client, wrong)
+    stubs["p"] = 0.95
+    mean(client, right)
+    stubs["p"], stubs["meaning"] = 0.4, "close"
+    mean(client, close)
+    after = boxes([wrong["word_id"], right["word_id"], close["word_id"]])
+    assert after[wrong["word_id"]] == (0, add_days(s["day"], 1))
+    assert after[right["word_id"]][0] == before[right["word_id"]][0] + 1
+    assert after[close["word_id"]][0] == before[close["word_id"]][0]
+
+
+def test_a_sentence_after_a_hint_records_which_hint(client, stubs):
+    import service.db as db
+    item = today(client)["items"][0]
+    out = answer(mean(client, item, f"They {item['word']} it well.", hint="note"))
+    assert out["kind"] == "write" and out["verdict"] == "natural"
+    con = db.connect()
+    assert con.execute("SELECT hint FROM practice_attempts WHERE kind='write'").fetchone()[0] == '"note"'
+    con.close()

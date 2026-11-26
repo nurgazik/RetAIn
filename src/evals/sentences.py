@@ -292,17 +292,11 @@ def export_packet() -> pathlib.Path:
 
 # --- running a judge ---------------------------------------------------------------------
 
-_MEANINGS: dict = {}
-
-
 def user_message(it: dict, defs: dict) -> str:
     """Exactly what production sends (D67): the card's meanings, else the shown definition."""
-    from service import dictionary, practice
+    from service import practice
     w = it["word"]
-    if w not in _MEANINGS:
-        card = dictionary.lookup(w)
-        _MEANINGS[w] = [f"({s['pos']}) {s['gloss']}" for s in card["senses"]] if card else [defs.get(w, "")]
-    return practice.judge_message(w, _MEANINGS[w], it["sentence"])
+    return practice.judge_message(w, dataset.card_meanings(w, defs.get(w, "")), it["sentence"])
 
 
 def parse(text: str) -> dict:

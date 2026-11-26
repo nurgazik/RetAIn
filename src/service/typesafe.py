@@ -37,7 +37,7 @@ def cost(tokens_in: int) -> float:
     return tokens_in / 1e6 * PRICE_IN
 
 
-# The sentence judge's verdict question (flow-write-a-sentence; eval-sentence-judge tests exactly this).
+# The sentence judge's verdict question (flow-use-it-or-explain-it; eval-sentence-judge tests exactly this).
 VERDICT_CRITERIA = {
     "natural": ("A careful native writer could have written this as is: the word has the right sense, a "
                 "natural pairing with the words around it, a fitting tone and slant, and correct grammar."),
@@ -62,3 +62,31 @@ def p_natural(word: str, definition: str, sentence: str) -> tuple:
     row = ("judge-jev", out["model"] or MODEL, out["tokens_in"], 0, out["ms"], cost(out["tokens_in"]),
            None, json.dumps(probs), sha)
     return probs["natural"], row
+
+
+# The meaning judge's question (D78, flow-use-it-or-explain-it; eval-meaning-judge tests exactly this).
+MEANING_CRITERIA = {
+    "right": ("The answer captures one of the word's meanings in `meanings`, including what sets the word apart "
+              "from a plainer near-synonym. A paraphrase, an accurate synonym or an example situation all count; "
+              "spelling and grammar do not matter."),
+    "close": ("The general area is right, but the part that makes this word itself is missing: the answer would "
+              "fit a plainer word just as well."),
+    "wrong": ("The answer describes a different meaning (often a similar-looking word), the opposite, something "
+              "too vague to show the meaning, is not in English, or is not an attempt."),
+}
+MEANING_Q = "Does `answer` show that the writer knows what `word` means (its meanings: `meanings`)?"
+
+
+def meaning_question() -> dict:
+    return {"type": "choice", "instructions": MEANING_Q, "criteria": MEANING_CRITERIA}
+
+
+def p_right(word: str, meanings: list, answer: str) -> tuple:
+    """Jev's probability that the answer shows the word's meaning → (p, call row for `calls`)."""
+    q = meaning_question()
+    out = ask({"word": word, "meanings": meanings, "answer": answer}, {"verdict": q})
+    probs = out["answers"]["verdict"]["probabilities"]
+    sha = hashlib.sha1(json.dumps(q, sort_keys=True).encode()).hexdigest()[:12]
+    row = ("meaning-jev", out["model"] or MODEL, out["tokens_in"], 0, out["ms"], cost(out["tokens_in"]),
+           None, json.dumps(probs), sha)
+    return probs["right"], row

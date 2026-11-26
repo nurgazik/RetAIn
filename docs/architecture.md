@@ -333,10 +333,18 @@ Server-decided changes have their own logs; everything the phone reports goes in
   card_opens and listens (look-ups: event kinds `card` and `listen`, surface reader | practice | words;
   not "shown" and not a streak day). Added 2026-11-16: hangman (games, won, avg_wrong, hints, from
   hangman_games; hangman time comes from there too); hint_requests and seconds_to_hint per exercise from
-  event kind `hint` (practice, fill | hangman; `events.detail` = what it showed: the fill options as JSON,
-  or `sentence` | `sentence+note` for hangman), recorded when asked, answered or not.
+  event kind `hint` (practice, fill | hangman | write; `events.detail` = what it showed: the fill options as JSON,
+  `sentence` | `sentence+note` for hangman, `meaning` | `note` for write since D78), recorded when asked, answered
+  or not.
 - `POST /v1/practice/fill` and `/write` accept `seconds`. `POST /v1/pieces/{id}/taps` stays for older
   builds (dated on arrival).
+- **D78, "Use it or explain it":** `POST /v1/practice/write` takes `{word_id, answer, hint: null | "meaning" |
+  "note", seconds}` and replies `{kind: "write" | "meaning", verdict, reason, fix, meanings, points}`. Code
+  (`practice.answer_kind`) decides: the answer uses the word and doesn't open a definition of it → a sentence
+  (sentence judge); otherwise an explanation (meaning judge: Jev ✓ at P(right) ≥ 0.9, else Gemma). 422 for an empty
+  answer, one not in Latin script, or an explanation after a hint. Saved as `practice_attempts.kind` write or
+  meaning; no new table or column. The D78 prototype's `/v1/practice/meaning` and `/meaning/hint` never shipped
+  to the phone and are gone.
 
 **App:** `EventQueue` (Shared/Store): one JSON file per event in the app group's `events/` folder; sent in
 batches of 200, 2 s after the last event and whenever the app comes to the front; a network failure or
@@ -360,8 +368,12 @@ because XP can't be spent (see the currency below).
 - **Fill-in:** a word's tries on a day, from `practice_attempts`, judged on the **first try** and on **any hint**:
   12 clean, 7 hint, 5 wrong first try, 3 both. Nothing until the word is solved (D58: retry until right). One wrong
   try or three cost the same.
-- **Write a sentence:** the word's **first sentence of the day** (the one the schedule judged): 12 natural,
-  7 could be better, 2 wrong. Later sentences for the same word that day pay nothing.
+- **Use it or explain it (D78):** the word's **first answer of the day** on this card, a sentence (`kind write`) or
+  an explanation (`kind meaning`), whichever came first (the one the schedule judged). Paid for what it proves:
+  a sentence with no hint 15 natural / 9 could be better / 2 wrong; an explanation 10 right / 6 close / 2 wrong; a
+  sentence after a hint (`hint` "meaning" or "note") 10 / 6 / 2. Later answers for the same word that day pay
+  nothing. Sentences from before D78 were written with the meaning on screen: a one-time update (2026-11-25, 70
+  rows) marked them `hint` "meaning", so they score as hinted sentences.
 - **Hangman:** the word's first game of the day, from `hangman_games`: 6 − 1 per wrong letter − 2 for the
   hint, never below 0; a lost game is 0.
 - **Halving:** within one exercise on one day, words are ordered by their first try; from the **6th word** each

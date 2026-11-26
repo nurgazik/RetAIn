@@ -212,7 +212,8 @@ class HangmanIn(BaseModel):
 
 class WriteIn(BaseModel):
     word_id: int
-    sentence: str = Field(min_length=3, max_length=400)
+    answer: str = Field(min_length=1, max_length=400)   # a sentence with the word, or what it means (D78)
+    hint: str | None = Field(default=None, pattern="^(meaning|note)$")   # the last hint opened before answering
     seconds: float | None = None
 
 
@@ -295,17 +296,29 @@ def practice_hangman(body: HangmanIn, user=Depends(auth.current_user)):
 
 @app.post("/v1/practice/write")
 def practice_write(body: WriteIn, user=Depends(auth.current_user)):
-    sentence = " ".join(body.sentence.split())
+    """"Use it or explain it" (D78): one answer, a sentence with the word or an explanation of what it means;
+    code decides which (practice.answer_kind) and the matching judge grades it. After a hint (the meaning, then
+    the user's note) only a sentence counts. The card's meanings come back so the app always shows them."""
+    answer = " ".join(body.answer.split())
+    if not answer:
+        raise HTTPException(422, "Use the word in a sentence, or explain what it means.")
+    if not practice.in_english(answer):
+        raise HTTPException(422, "Answer in English.")
     con = db.connect()
     try:
         item = _practice_item(con, user, body.word_id)
-        if not practice.uses_word(sentence, item["word"]):
-            raise HTTPException(422, f"Use “{item['word']}” in your sentence.")
-        result, calls = practice.judge_sentence(item["word"], item["definition"], sentence, engine.model_env(),
-                                                practice.meanings(con, body.word_id, item["definition"]))
-        attempt = practice.record(con, user, item, "write", sentence, result, seconds=body.seconds)
+        kind = practice.answer_kind(answer, item["word"])
+        if body.hint and kind == "meaning":
+            raise HTTPException(422, f"Use “{item['word']}” in a sentence: after a hint, only a sentence counts.")
+        meanings = practice.meanings(con, body.word_id, item["definition"])
+        if kind == "write":
+            result, calls = practice.judge_sentence(item["word"], item["definition"], answer, engine.model_env(), meanings)
+        else:
+            result, calls = practice.judge_meaning(item["word"], meanings, answer, engine.model_env())
+        attempt = practice.record(con, user, item, kind, answer, result | {"hint": body.hint}, seconds=body.seconds)
         db.record_calls(con, user["id"], None, calls, practice.prices(), day=user["day"], attempt_id=attempt)
-        return {k: result[k] for k in ("verdict", "reason", "fix")} | {"points": points.summary(con, user)}
+        return {"kind": kind, "verdict": result["verdict"], "reason": result["reason"], "fix": result.get("fix"),
+                "meanings": meanings, "points": points.summary(con, user)}
     finally:
         con.close()
 

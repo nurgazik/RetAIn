@@ -1,0 +1,824 @@
+{
+ "_readme": "Meaning-judge golden set (D78): a word + an answer describing what it means, as a user would type it in 'What does it mean?'. Frozen: items are only appended, never edited. Written by Claude Code 2026-11-23; `expected` is Claude's provisional answer until the founder's blind label (src/evals meanings page) confirms it; where they disagree the founder's label is gold. Rules being tested: right = matches ANY meaning on the card (D67) or another established dictionary meaning; close = the gist but not what makes the word itself; wrong = a different meaning (often a lookalike word), too vague to show the meaning, not English, or junk. Spelling and grammar never count (D68).",
+ "items": [
+  {
+   "id": "m001",
+   "word": "squander",
+   "answer": "to waste money or chances carelessly, as if throwing them away",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m002",
+   "word": "squander",
+   "answer": "waste",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m003",
+   "word": "squander",
+   "answer": "to spend money",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m004",
+   "word": "squander",
+   "answer": "to wander around without a purpose",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m005",
+   "word": "flounder",
+   "answer": "to struggle and be confused, not knowing what to do next",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m006",
+   "word": "flounder",
+   "answer": "a kind of flat fish",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m007",
+   "word": "flounder",
+   "answer": "to fail completely and collapse, like a ship sinking",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m008",
+   "word": "flounder",
+   "answer": "to strugle clumsly, not knowing waht to do",
+   "category": "misspelled",
+   "expected": "right"
+  },
+  {
+   "id": "m009",
+   "word": "placate",
+   "answer": "to make an angry person calm by giving them something or saying what they want to hear",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m010",
+   "word": "placate",
+   "answer": "to make someone happy",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m011",
+   "word": "placate",
+   "answer": "calm and peaceful, without waves",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m012",
+   "word": "placate",
+   "answer": "успокоить, умиротворить",
+   "category": "non-english",
+   "expected": "wrong"
+  },
+  {
+   "id": "m013",
+   "word": "assuage",
+   "answer": "to make a bad feeling, like guilt or fear, less strong",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m014",
+   "word": "assuage",
+   "answer": "soothe",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m015",
+   "word": "assuage",
+   "answer": "to do something with feelings",
+   "category": "vague",
+   "expected": "wrong"
+  },
+  {
+   "id": "m016",
+   "word": "assuage",
+   "answer": "when you feel guilty and a friend tells you it wasn't your fault, that's what they do to your guilt",
+   "category": "example",
+   "expected": "right"
+  },
+  {
+   "id": "m017",
+   "word": "disparage",
+   "answer": "to talk about someone or something as if they are unimportant or not good",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m018",
+   "word": "disparage",
+   "answer": "very different from each other, impossible to compare",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m019",
+   "word": "disparage",
+   "answer": "to criticize",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m020",
+   "word": "disparage",
+   "answer": "to praise someone highly",
+   "category": "opposite",
+   "expected": "wrong"
+  },
+  {
+   "id": "m021",
+   "word": "eschew",
+   "answer": "avoid",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m022",
+   "word": "eschew",
+   "answer": "to deliberately keep away from something, usually for moral or practical reasons",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m023",
+   "word": "eschew",
+   "answer": "to chew something",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m024",
+   "word": "eschew",
+   "answer": "to not use something",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m025",
+   "word": "belabor",
+   "answer": "to talk about a point much longer than needed, repeating it again and again",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m026",
+   "word": "belabor",
+   "answer": "to beat someone hard",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m027",
+   "word": "belabor",
+   "answer": "to explain something",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m028",
+   "word": "belabor",
+   "answer": "to work very hard, to do hard labor",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m029",
+   "word": "candor",
+   "answer": "being open and honest when you speak, even about uncomfortable things",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m030",
+   "word": "candor",
+   "answer": "frankness",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m031",
+   "word": "candor",
+   "answer": "a bright light or shine",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m032",
+   "word": "candor",
+   "answer": "a good quality a person has",
+   "category": "vague",
+   "expected": "wrong"
+  },
+  {
+   "id": "m033",
+   "word": "gravitas",
+   "answer": "a serious, dignified manner that makes people respect you",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m034",
+   "word": "gravitas",
+   "answer": "the force that pulls things down to the earth",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m035",
+   "word": "gravitas",
+   "answer": "being serious",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m036",
+   "word": "gravitas",
+   "answer": "a judge or an old president has it: when they speak, everyone listens because they seem weighty",
+   "category": "example",
+   "expected": "right"
+  },
+  {
+   "id": "m037",
+   "word": "panacea",
+   "answer": "a cure-all",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m038",
+   "word": "panacea",
+   "answer": "one solution that people think will fix every problem",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m039",
+   "word": "panacea",
+   "answer": "a medicine",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m040",
+   "word": "panacea",
+   "answer": "a wide view of a landscape",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m041",
+   "word": "linchpin",
+   "answer": "the person or thing that holds everything together; without it the whole thing fails",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m042",
+   "word": "linchpin",
+   "answer": "a small pin that keeps a wheel from coming off its axle",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m043",
+   "word": "linchpin",
+   "answer": "an important person in a team",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m044",
+   "word": "linchpin",
+   "answer": "linchpin",
+   "category": "junk",
+   "expected": "wrong"
+  },
+  {
+   "id": "m045",
+   "word": "quagmire",
+   "answer": "a messy, difficult situation that is hard to get out of",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m046",
+   "word": "quagmire",
+   "answer": "soft, wet, muddy ground you can sink into",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m047",
+   "word": "quagmire",
+   "answer": "a problem",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m048",
+   "word": "quagmire",
+   "answer": "a hard question or riddle",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m049",
+   "word": "perfunctory",
+   "answer": "done quickly and without real care, just because you have to",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m050",
+   "word": "perfunctory",
+   "answer": "working properly, functional",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m051",
+   "word": "perfunctory",
+   "answer": "done very carefully and thoroughly",
+   "category": "opposite",
+   "expected": "wrong"
+  },
+  {
+   "id": "m052",
+   "word": "perfunctory",
+   "answer": "done without efort, just as a formallity",
+   "category": "misspelled",
+   "expected": "right"
+  },
+  {
+   "id": "m053",
+   "word": "tenuous",
+   "answer": "weak and easy to break, like a link or argument that barely holds",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m054",
+   "word": "tenuous",
+   "answer": "holding on firmly, never giving up",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m055",
+   "word": "tenuous",
+   "answer": "very thin",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m056",
+   "word": "tenuous",
+   "answer": "not good",
+   "category": "vague",
+   "expected": "wrong"
+  },
+  {
+   "id": "m057",
+   "word": "scathing",
+   "answer": "extremely harsh and bitter, about criticism",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m058",
+   "word": "scathing",
+   "answer": "negative",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m059",
+   "word": "scathing",
+   "answer": "coming out of something without being hurt",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m060",
+   "word": "scathing",
+   "answer": "очень резкий, уничтожающий (о критике)",
+   "category": "non-english",
+   "expected": "wrong"
+  },
+  {
+   "id": "m061",
+   "word": "affable",
+   "answer": "friendly and easy to talk to",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m062",
+   "word": "affable",
+   "answer": "cheap enough to buy",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m063",
+   "word": "affable",
+   "answer": "a host who greets every guest warmly and chats with everyone is like this",
+   "category": "example",
+   "expected": "right"
+  },
+  {
+   "id": "m064",
+   "word": "affable",
+   "answer": "polite",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m065",
+   "word": "shrewd",
+   "answer": "clever at understanding situations and making good decisions, especially about money or business",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m066",
+   "word": "shrewd",
+   "answer": "tricky, cunning",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m067",
+   "word": "shrewd",
+   "answer": "a bad-tempered woman who nags",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m068",
+   "word": "shrewd",
+   "answer": "smart",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m069",
+   "word": "adamant",
+   "answer": "refusing to change your mind; very determined",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m070",
+   "word": "adamant",
+   "answer": "a legendary stone that is extremely hard, like diamond",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m071",
+   "word": "adamant",
+   "answer": "sure about something",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m072",
+   "word": "adamant",
+   "answer": "idk",
+   "category": "junk",
+   "expected": "wrong"
+  },
+  {
+   "id": "m073",
+   "word": "deft",
+   "answer": "quick and skilful, especially with your hands",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m074",
+   "word": "deft",
+   "answer": "unable to hear",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m075",
+   "word": "deft",
+   "answer": "fast",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m076",
+   "word": "mitigate",
+   "answer": "to make something bad less severe or less harmful",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m077",
+   "word": "mitigate",
+   "answer": "lessen",
+   "category": "synonym",
+   "expected": "right"
+  },
+  {
+   "id": "m078",
+   "word": "mitigate",
+   "answer": "to argue or work against something",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m079",
+   "word": "mitigate",
+   "answer": "to make a problem worse",
+   "category": "opposite",
+   "expected": "wrong"
+  },
+  {
+   "id": "m080",
+   "word": "curtail",
+   "answer": "to cut something short or limit it",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m081",
+   "word": "curtail",
+   "answer": "a piece of fabric hanging over a window",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m082",
+   "word": "curtail",
+   "answer": "when the government cuts spending, or a trip ends early because of rain, that's what happens to it",
+   "category": "example",
+   "expected": "right"
+  },
+  {
+   "id": "m083",
+   "word": "caveat",
+   "answer": "a warning or condition that limits what was just said",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m084",
+   "word": "caveat",
+   "answer": "an extra note",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m085",
+   "word": "caveat",
+   "answer": "something in a contract",
+   "category": "vague",
+   "expected": "wrong"
+  },
+  {
+   "id": "m086",
+   "word": "salient",
+   "answer": "the most noticeable or important (of points or features)",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m087",
+   "word": "salient",
+   "answer": "very quiet, not making a sound",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m088",
+   "word": "salient",
+   "answer": "containing salt",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m089",
+   "word": "prudent",
+   "answer": "careful and sensible, thinking about the future before acting",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m090",
+   "word": "prudent",
+   "answer": "easily shocked by anything to do with sex",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m091",
+   "word": "prudent",
+   "answer": "careful with money, not wasteful",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m092",
+   "word": "elusive",
+   "answer": "hard to find, catch, or remember",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m093",
+   "word": "elusive",
+   "answer": "not real, a trick of the mind",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m094",
+   "word": "elusive",
+   "answer": "a criminal the police can never catch, or a word on the tip of your tongue",
+   "category": "example",
+   "expected": "right"
+  },
+  {
+   "id": "m095",
+   "word": "galvanize",
+   "answer": "to shock or excite people into taking action",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m096",
+   "word": "galvanize",
+   "answer": "to motivate",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m097",
+   "word": "galvanize",
+   "answer": "to coat iron with zinc so it doesn't rust",
+   "category": "not-on-card",
+   "expected": "right"
+  },
+  {
+   "id": "m098",
+   "word": "corroborate",
+   "answer": "to work together with someone",
+   "category": "lookalike",
+   "expected": "wrong"
+  },
+  {
+   "id": "m099",
+   "word": "corroborate",
+   "answer": "to confirm a statement or theory with more evidence",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m100",
+   "word": "coalesce",
+   "answer": "to come together and form one whole",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m101",
+   "word": "coalesce",
+   "answer": "to change",
+   "category": "vague",
+   "expected": "wrong"
+  },
+  {
+   "id": "m102",
+   "word": "windfall",
+   "answer": "an unexpected amount of money or good luck",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m103",
+   "word": "windfall",
+   "answer": "fruit the wind knocked off a tree",
+   "category": "other-sense",
+   "expected": "right"
+  },
+  {
+   "id": "m104",
+   "word": "windfall",
+   "answer": "money",
+   "category": "nuance",
+   "expected": "close"
+  },
+  {
+   "id": "m105",
+   "word": "acumen",
+   "answer": "the ability to judge situations quickly and well, especially in business",
+   "category": "paraphrase",
+   "expected": "right"
+  },
+  {
+   "id": "m106",
+   "word": "acumen",
+   "answer": "проницательность, деловая хватка",
+   "category": "non-english",
+   "expected": "wrong"
+  },
+  {
+   "id": "m107",
+   "word": "acumen",
+   "answer": "the meaning of this word",
+   "category": "junk",
+   "expected": "wrong"
+  },
+  {
+   "id": "m108",
+   "word": "squander",
+   "answer": "Squander means to waste money or time foolishly.",
+   "category": "defines-with-word",
+   "expected": "right"
+  },
+  {
+   "id": "m109",
+   "word": "placate",
+   "answer": "To placate is to make someone happy.",
+   "category": "defines-with-word",
+   "expected": "close"
+  },
+  {
+   "id": "m110",
+   "word": "disparage",
+   "answer": "disparage: to be very different from each other",
+   "category": "defines-with-word",
+   "expected": "wrong"
+  },
+  {
+   "id": "m111",
+   "word": "tenuous",
+   "answer": "Tenuous means very strong and solid.",
+   "category": "defines-with-word",
+   "expected": "wrong"
+  },
+  {
+   "id": "m112",
+   "word": "affable",
+   "answer": "Affable - friendly and pleasant to talk to",
+   "category": "defines-with-word",
+   "expected": "right"
+  },
+  {
+   "id": "m113",
+   "word": "mitigate",
+   "answer": "Mitigating is when you make something less serious or harmful.",
+   "category": "defines-with-word",
+   "expected": "right"
+  },
+  {
+   "id": "m114",
+   "word": "caveat",
+   "answer": "caveat = a small extra detail",
+   "category": "defines-with-word",
+   "expected": "close"
+  },
+  {
+   "id": "m115",
+   "word": "elusive",
+   "answer": "Elusive means something that is illegal.",
+   "category": "defines-with-word",
+   "expected": "wrong"
+  },
+  {
+   "id": "m116",
+   "word": "acumen",
+   "answer": "Acumen refers to sharp judgment, especially in business.",
+   "category": "defines-with-word",
+   "expected": "right"
+  },
+  {
+   "id": "m117",
+   "word": "curtail",
+   "answer": "To curtail is to do something.",
+   "category": "defines-with-word",
+   "expected": "wrong"
+  }
+ ]
+}

@@ -2,11 +2,11 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D77); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D78); this file is the narrative timeline.
 
 ---
 
-## NOW (as of 2026-11-22)
+## NOW (as of 2026-11-25)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-25 (D78): "Use it or explain it" replaces "Use it in a sentence".** The card shows only the word: write a sentence with it (15 XP) or explain what it means (10 XP); Show meaning, then Show my note; after a hint only a sentence counts (10 XP). First on the chooser. Your past sentences now score 10 instead of 12 (the meaning was on screen). **Needs a fresh install from Xcode.** Founder to-do: blind-label the 117 eval answers (`.venv/bin/python src/evals meanings page`).
 **2026-11-22: XP documented, ready for the phone.** How XP is worked out and the future currency ledger: docs/architecture.md ("Points: XP"), diagrams/infra-points.md; next steps parked in PRD Horizon 3. "Couldn't load practice" on the phone was a stale Tailscale tunnel, not the build: switch Tailscale off and on in its app.
 **2026-11-21 (D76): XP built.** A counter on Practice (today · best day, +N after each answer, tap → Profile); **Profile replaces the Settings tab** (XP, streak, Settings inside). Worked out on read from answers, games and reads; your history counts (best day 170, all-time 1,283). **Needs a fresh install from Xcode.**
 **2026-11-17: points: research done, nothing decided.** docs/points-research.md (UX-27): no product pays for opening the app; evidence favours paying for attempts and progress over perfection, half for practice the schedule didn't ask for, and a score kept separate from a spendable currency. Draft design + open questions for the founder in §5–6. No code.
@@ -275,6 +276,29 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-25 — "Use it or explain it" (D78)
+
+- **Idea (founder 11-23):** a word → "describe it" exercise. Built first as a fourth card ("What does it mean?"),
+  then **merged** with the sentence card on the founder's call (11-25): one card, the word alone, the user uses
+  it in a sentence or explains what it means; code tells which. Hints: the meaning, then the note; after a hint
+  only a sentence counts ("or explain what it means" struck through, warned under the button).
+- **Server:** `POST /v1/practice/write` now takes `answer` + `hint` and routes in code (`practice.answer_kind`:
+  uses the word and isn't "X means …" → sentence judge; else → meaning judge, Jev ✓ at 0.9 then Gemma). English
+  checked in code (every model accepted Russian in the eval). An explanation moves the word like a sentence. The
+  prototype's `/v1/practice/meaning` + `/meaning/hint` are gone. No new table or column.
+- **XP:** sentence no hint 15 / 9 / 2 · explanation 10 / 6 / 2 · sentence after a hint 10 / 6 / 2; one answer per
+  word per day on this card. **One-time data update** on `data/service.db` (backup `data/service.db.bak-d78`):
+  the 70 sentences written before today got `hint` "meaning" (the meaning was on screen), so they score 10, not 12.
+- **Eval** `src/evals/meanings.py`, golden `data/evals/golden/meanings.json` (117 answers on 30 words, Claude's
+  labels): n = 116 at the judge, 94% accurate, 2% let through, 2% rejected; $0.07 over 7 runs.
+  docs/model-bakeoff.md "Meaning judge"; diagrams/eval-meaning-judge.md; flow renamed
+  diagrams/flow-use-it-or-explain-it.md.
+- **Verified:** 135 Python tests pass; service restarted, live calls on the dev account (explanation after a hint
+  refused; "adversity means something good" → wrong; a sentence → judged, +2 XP for wrong). iOS: 87 unit tests,
+  all of this work's pass; **one unrelated failure**: ReaderPopupTests `displayDate("2026-09-26")` shows "Sep 25"
+  in the Pacific time zone (`PieceHTML.displayDate`, not touched here). Not yet walked through in the simulator.
+- **Next:** fresh install from Xcode and try the card; founder labels the eval answers, then `meanings report`.
 
 ### 2026-11-25 — `add-to-backlog` skill
 

@@ -24,7 +24,7 @@ final class PointsTests: XCTestCase {
 
     func testAnswerRepliesDecodeWithAndWithoutPoints() throws {
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
-        let with = #"{"verdict":"natural","reason":null,"fix":null,"points":{"day":"2026-11-21","today":22,"best":{"day":"2026-11-01","xp":96},"week":30,"total":505}}"#
+        let with = #"{"kind":"write","verdict":"natural","reason":null,"fix":null,"meanings":[],"points":{"day":"2026-11-21","today":22,"best":{"day":"2026-11-01","xp":96},"week":30,"total":505}}"#
         XCTAssertEqual(try d.decode(WriteResult.self, from: Data(with.utf8)).points?.today, 22)
         let without = #"{"won":true,"wrong":1,"word":"acumen"}"#                 // a server from before D76
         XCTAssertNil(try d.decode(HangmanResult.self, from: Data(without.utf8)).points)

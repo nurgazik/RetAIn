@@ -208,7 +208,7 @@ def test_hangman_games_show_on_the_word(client, stubs):
 
 def test_hint_requests_are_recorded_with_what_they_showed(client, stubs):
     """A hint asked for is its own event (answered or not), with what it showed and how long after the
-    exercise appeared; only fill-in and hangman have one."""
+    exercise appeared; "What does it mean?" is no longer an exercise of its own (D78)."""
     item = today(client)["items"][0]
     wid = item["word_id"]
     t0 = datetime.now(timezone.utc) - timedelta(minutes=5)
@@ -219,7 +219,7 @@ def test_hint_requests_are_recorded_with_what_they_showed(client, stubs):
         ev("shown", at=t0 + timedelta(seconds=60), surface="practice", exercise="hangman", word_id=wid),
         ev("hint", at=t0 + timedelta(seconds=90), surface="practice", exercise="hangman", word_id=wid,
            detail="sentence+note"),
-        ev("hint", surface="practice", exercise="write", word_id=wid)]}).json()   # the sentence exercise has none
+        ev("hint", surface="practice", exercise="meaning", word_id=wid)]}).json()   # merged into write (D78)
     assert r["kept"] == 4 and [x["reason"] for x in r["rejected"]] == ["kind"]
     s = client.get(f"/v1/words/{wid}/stats").json()
     assert s["hint_requests"] == {"fill": 1, "hangman": 1}
@@ -244,3 +244,22 @@ def test_watching_clips_is_logged_but_never_counts(client, stubs):
     assert u["today"]["words_shown"] == 0 and u["today"]["answers"] == 0
     s = client.get(f"/v1/words/{wid}/stats").json()
     assert s["shown"] == {"reader": 0, "practice": 0} and s["answers"] == {}
+
+
+def test_use_it_or_explain_it_shows_on_the_word(client, stubs):
+    """D78: one card, two kinds of answer: an explanation counts under "meaning", a sentence under "write";
+    its hints (the meaning, then the note) are the write card's."""
+    a, b = today(client)["items"][:2]
+    t0 = datetime.now(timezone.utc) - timedelta(minutes=2)
+    r = client.post("/v1/events", json={"events": [
+        ev("shown", at=t0, surface="practice", exercise="write", word_id=b["word_id"]),
+        ev("hint", at=t0 + timedelta(seconds=20), surface="practice", exercise="write", word_id=b["word_id"],
+           detail="meaning")]}).json()
+    assert r["kept"] == 2
+    stubs["p"], stubs["meaning"] = 0.4, "close"
+    client.post("/v1/practice/write", json={"word_id": a["word_id"], "answer": "to make stronger", "seconds": 25})
+    s = client.get(f"/v1/words/{a['word_id']}/stats").json()
+    assert s["answers"]["meaning"] == {"tries": 1, "close": 1} and s["median_seconds"]["meaning"] == 25.0
+    client.post("/v1/practice/write", json={"word_id": b["word_id"], "answer": f"They {b['word']} it.", "hint": "meaning"})
+    s = client.get(f"/v1/words/{b['word_id']}/stats").json()
+    assert s["hint_requests"] == {"write": 1} and "write" in s["answers"]

@@ -1,25 +1,21 @@
 import SwiftUI
 
-/// Daily practice (D53, D56, D57, D60; diagrams/flow-fill-in-the-word.md, flow-write-a-sentence.md).
-/// Opens on a chooser: the user picks fill-in or sentences, in any order, and may skip either (D57).
+/// Daily practice (D53, D56, D57, D60; diagrams/flow-fill-in-the-word.md, flow-use-it-or-explain-it.md).
+/// Opens on a chooser: the user picks an exercise, in any order, and may skip any (D57); "Use it or explain it" (D78)
+/// comes first because it starts from the word alone and the others show the meaning.
 /// One list, no limit (D66): every learning word, due ones first; the user goes as far as they like, in
 /// rounds of five with a checkpoint between them. Words so far sit below, with Mark retained.
 enum PracticeExercise: String, Hashable {
-    case fill, write, hangman
+    case fill, write, hangman   // write: "Use it or explain it" (D78), answered by a sentence or an explanation
 
     /// Whether this word still has this exercise to do today.
     func pending(_ item: PracticeItem) -> Bool {
-        guard item.status == "learning" else { return false }
-        switch self {
-        case .fill: return item.fill != nil && item.attempts.fill == nil
-        case .write: return item.attempts.write == nil
-        case .hangman: return item.attempts.hangman == nil
-        }
+        item.status == "learning" && !done(item) && (self != .fill || item.fill != nil)
     }
     private func done(_ item: PracticeItem) -> Bool {
         switch self {
         case .fill: item.attempts.fill != nil
-        case .write: item.attempts.write != nil
+        case .write: item.attempts.write != nil || item.attempts.meaning != nil
         case .hangman: item.attempts.hangman != nil
         }
     }
@@ -35,6 +31,9 @@ enum PracticeExercise: String, Hashable {
         let inRound = items.indices.filter { $0 >= round && $0 < round + Self.roundSize && pending(items[$0]) }
         return inRound.min { rank(items[$0], day) < rank(items[$1], day) }
     }
+
+    /// The exercises answered in a text field: the field and Check stay above the keyboard.
+    var typesText: Bool { self == .write }
 
     /// Words per round, as the server prepares them (practice.ROUND_SIZE).
     static let roundSize = 5
@@ -65,6 +64,7 @@ struct PracticeView: View {
     @State private var answer = ""
     @State private var fillResult: FillResult?
     @State private var writeResult: WriteResult?
+    @State private var hints = 0                     // "Use it or explain it" hints opened: 1 the meaning, 2 the note (D78)
     @State private var busy = false
     @State private var hinting = false
     @State private var misses = 0                    // wrong fill-in tries on this word: each shakes the gap (D65)
@@ -146,13 +146,13 @@ struct PracticeView: View {
                     // SwiftUI only scrolls a focused field until its caret peeks above the keyboard; the sentence
                     // and its Check button belong in view together (the field grows as it wraps, so again on typing)
                     .onChange(of: typing) { _, on in
-                        guard on, exercise == .write else { return }
+                        guard on, exercise.typesText else { return }
                         Task {
                             try? await Task.sleep(for: .milliseconds(350))   // after the keyboard has come up
                             withAnimation { proxy.scrollTo(Self.writeInput, anchor: .bottom) }
                         }
                     }
-                    .onChange(of: answer) { if typing, exercise == .write { proxy.scrollTo(Self.writeInput, anchor: .bottom) } }
+                    .onChange(of: answer) { if typing, exercise.typesText { proxy.scrollTo(Self.writeInput, anchor: .bottom) } }
                 }
                 .task(id: "\(exercise.rawValue)-\(set.items[i].wordId)") {  // D74: this exercise appeared = shown
                     appearedAt = Date()
@@ -225,7 +225,7 @@ struct PracticeView: View {
                 }
                 checkButton(disabled: answer.trimmingCharacters(in: .whitespaces).isEmpty) { await submitFill(item) }
                 if let options = item.fill?.hint { hintPills(item, options) }
-                else { hintButton(item) }
+                else { hintButton { await askHint(item) } }
             }
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
         }
@@ -255,9 +255,9 @@ struct PracticeView: View {
         }
     }
 
-    private func hintButton(_ item: PracticeItem) -> some View {
-        Button { Task { await askHint(item) } } label: {
-            HStack { if hinting { ProgressView().padding(.trailing, 4) }; Label("Hint", systemImage: "lightbulb") }
+    private func hintButton(_ title: String = "Hint", _ action: @escaping () async -> Void) -> some View {
+        Button { Task { await action() } } label: {
+            HStack { if hinting { ProgressView().padding(.trailing, 4) }; Label(title, systemImage: "lightbulb") }
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(ChunkyButtonStyle(kind: .secondary)).disabled(hinting || busy)
@@ -274,49 +274,88 @@ struct PracticeView: View {
         }
     }
 
-    // MARK: write a sentence
+    // MARK: use it or explain it (D78)
 
+    /// The word alone: its meaning and the user's note stay hidden until a hint or the answer. Hint 1 shows the
+    /// meaning, hint 2 the note (only when there is one). After a hint only a sentence counts, and the prompt shows it:
+    /// "or explain what it means" is struck through. The server decides what the answer is and judges it.
     private func writeCard(_ item: PracticeItem) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            label("Use it in a sentence", nil)
+        let hasNote = !(item.note ?? "").isEmpty
+        return VStack(alignment: .leading, spacing: 16) {
+            label("Use it or explain it", nil)
             Text(item.word).font(.system(.largeTitle, design: .serif)).fontDesign(.serif).bold().accessibilityIdentifier("practice-word")
-            Text(item.definition).font(.callout).foregroundStyle(.secondary)
-            yourNote(item)
             if let r = writeResult {
                 Text(answer).font(.system(.body, design: .serif)).fontDesign(.serif).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .paperCard(radius: 14, edge: 2)
-                verdictBanner(r)
+                verdictBanner(r.verdict, reason: r.reason, fix: r.fix)
+                meaningList(r.meanings)
+                yourNote(item)
                 nextButton()
             } else {
+                (Text("Use it in a sentence")
+                    + Text(", or explain what it means").strikethrough(hints > 0)
+                        .foregroundStyle(hints > 0 ? Color.secondary : Color.primary))
+                    .font(.callout)
+                    .accessibilityLabel(hints > 0 ? "Use it in a sentence. Explaining it no longer counts."
+                                                  : "Use it in a sentence, or explain what it means")
+                    .accessibilityIdentifier("write-prompt")
+                if hints >= 1 {
+                    Text(item.definition).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("hint-meaning")
+                }
+                if hints >= 2 { yourNote(item) }
                 VStack(spacing: 16) {
-                    TextField("Write your own sentence with “\(item.word)”", text: $answer, axis: .vertical)
+                    TextField(hints > 0 ? "A sentence with “\(item.word)”" : "A sentence with “\(item.word)”, or what it means",
+                              text: $answer, axis: .vertical)
                         .focused($typing)
                         .lineLimit(3...6).textFieldStyle(.plain).font(.system(.body, design: .serif)).fontDesign(.serif)
                         .padding(12).paperCard(radius: 14, edge: 2)
-                    checkButton(disabled: answer.split(separator: " ").count < 3) { await submitWrite(item) }
+                        .accessibilityIdentifier("write-input")
+                    checkButton(disabled: answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) { await submitWrite(item) }
                 }
                 .id(Self.writeInput)
-                Text("Dictation works too: tap the mic on the keyboard.").font(.caption).foregroundStyle(.secondary)
+                if hints == 0 {
+                    hintButton("Show meaning") { showHint(item) }
+                    Text("After this, only a sentence counts.").font(.caption).foregroundStyle(.secondary)
+                } else if hints == 1, hasNote {
+                    hintButton("Show my note") { showHint(item) }
+                }
+                Text(hints == 0 ? "A sentence earns more XP than an explanation. Dictation works too."
+                                : "Hint used: a sentence now earns less XP. Dictation works too.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
         }
         .padding()
     }
 
-    /// D68: the verdict is about the word's meaning and usage only; when that's right, the corrected sentence
-    /// is grammar polish ("Polished:"), not a mistake; otherwise it's the usage fix ("Try:").
-    private func verdictBanner(_ r: WriteResult) -> some View {
-        let (title, color, icon): (String, Color, String) = switch r.verdict {
-        case "natural": ("Meaning correct", .green, "checkmark.circle.fill")
+    /// Every meaning on the word's card, shown after any answer (D78).
+    private func meaningList(_ meanings: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(meanings.count == 1 ? "MEANING" : "MEANINGS").font(.caption.bold()).foregroundStyle(.secondary)
+            ForEach(Array(meanings.enumerated()), id: \.offset) { n, m in
+                Text(meanings.count == 1 ? m : "\(n + 1). \(m)").font(.callout)
+            }
+        }
+        .accessibilityIdentifier("meaning-list")
+    }
+
+    /// A judged answer: a sentence (D68: the verdict is about the word's meaning and usage only; when that's right,
+    /// the corrected sentence is grammar polish ("Polished:"), not a mistake; otherwise it's the usage fix ("Try:"))
+    /// or an explanation (D78: right / close / wrong, no fix).
+    private func verdictBanner(_ verdict: String, reason: String?, fix: String? = nil) -> some View {
+        let (title, color, icon): (String, Color, String) = switch verdict {
+        case "natural": ("Meaning correct", .green, "checkmark.circle.fill")   // a sentence
+        case "right": ("Right", .green, "checkmark.circle.fill")
+        case "close": ("Close", .orange, "exclamationmark.circle.fill")
         case "wrong": ("Not quite right", .red, "xmark.circle.fill")
         default: ("Could be better", .orange, "exclamationmark.circle.fill")
         }
         return VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: icon).font(.headline).foregroundStyle(color)
-            if let reason = r.reason, !reason.isEmpty { Text(reason).font(.callout) }
-            if let fix = r.fix, !fix.isEmpty {
-                Text(r.verdict == "natural" ? "Polished:" : "Try:").font(.callout).bold()
+            if let reason, !reason.isEmpty { Text(reason).font(.callout) }
+            if let fix, !fix.isEmpty {
+                Text(verdict == "natural" ? "Polished:" : "Try:").font(.callout).bold()
                 MarkedFix(mine: answer, fixed: fix)   // what changed in the user's sentence, marked
             }
         }
@@ -337,8 +376,8 @@ struct PracticeView: View {
                 Text("\(words.done) of \(words.total) words practised today · due words come first")
                     .font(.callout).foregroundStyle(.secondary)
                 InkProgress(value: Double(words.done), total: Double(words.total)).accessibilityIdentifier("today-progress")
+                exerciseCard(.write, "Use it or explain it", "Use it in a sentence, or explain what it means", set)
                 exerciseCard(.fill, "Fill in the word", "Recall it from a sentence", set)
-                exerciseCard(.write, "Use it in a sentence", "Write your own", set)
                 exerciseCard(.hangman, "Hangman", "Guess it letter by letter", set)
                 if !set.withoutFill.isEmpty {  // D66: say so rather than count them as done
                     Text("No fill-in sentence today for \(set.withoutFill.map(\.word).joined(separator: ", ")): try \(set.withoutFill.count == 1 ? "it" : "them") in a sentence.")
@@ -418,6 +457,9 @@ struct PracticeView: View {
     private func outcome(_ item: PracticeItem) -> String {
         var parts: [String] = []
         if let f = item.attempts.fill { parts.append(f.correct == 1 ? "fill-in ✓" : "fill-in ✗") }
+        if let m = item.attempts.meaning {
+            parts.append(["right": "explained ✓", "wrong": "explained ✗"][m.verdict ?? ""] ?? "explained: close")
+        }
         if let h = item.attempts.hangman { parts.append(h.correct == 1 ? "hangman ✓" : "hangman ✗") }
         if let w = item.attempts.write {
             parts.append(["natural": "sentence ✓", "wrong": "sentence ✗"][w.verdict ?? ""] ?? "sentence: could be better")
@@ -472,7 +514,7 @@ struct PracticeView: View {
         do {
             let s = try await RetAInClient.shared.practiceToday()
             if let p = try? await RetAInClient.shared.points() { points = p }
-            if s.day != set?.day { exercise = nil; shown = nil; fillResult = nil; writeResult = nil; answer = "" }
+            if s.day != set?.day { exercise = nil; shown = nil; fillResult = nil; writeResult = nil; hints = 0; answer = "" }
             set = s; error = nil
         } catch { if set == nil { self.error = error.localizedDescription } }
     }
@@ -540,18 +582,27 @@ struct PracticeView: View {
     private func submitWrite(_ item: PracticeItem) async {
         busy = true; defer { busy = false }
         do {
-            let r = try await RetAInClient.shared.practiceWrite(wordId: item.wordId, sentence: answer,
+            let r = try await RetAInClient.shared.practiceWrite(wordId: item.wordId, answer: answer,
+                                                             hint: [nil, "meaning", "note"][min(hints, 2)],
                                                              seconds: Date().timeIntervalSince(appearedAt))
             writeResult = r; inputError = nil; shown = index(item); took(r.points)
-            update(item.wordId) { $0.attempts.write = .init(correct: nil, verdict: r.verdict, reason: r.reason, fix: r.fix, answer: answer) }
-        } catch APIError.http(422, let message) { inputError = message }
+            let a = PracticeItem.Attempt(correct: nil, verdict: r.verdict, reason: r.reason, fix: r.fix, answer: answer)
+            update(item.wordId) { if r.kind == "meaning" { $0.attempts.meaning = a } else { $0.attempts.write = a } }
+        } catch APIError.http(422, let message) { inputError = message }   // empty, not English, or explained after a hint
         catch { inputError = error.localizedDescription }
+    }
+
+    /// The next hint (D78): the meaning, then the note. Logged like the other exercises' hints (D74).
+    private func showHint(_ item: PracticeItem) {
+        hints += 1
+        EventQueue.shared.hinted(exercise: "write", wordId: item.wordId, detail: hints == 1 ? "meaning" : "note",
+                                 at: EventQueue.now())
     }
 
     /// On to the next word in this exercise; at the end of a round with more to come, the checkpoint;
     /// when the list is finished, back to the chooser (the reminder is offered the first time).
     private func advance() {
-        fillResult = nil; writeResult = nil; answer = ""; inputError = nil; shown = nil; misses = 0
+        fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
         guard let exercise, exercise.next(set?.items ?? [], day: set?.day ?? "") == nil else { return }
         if (set?.left ?? 0) > 0 { return }  // the checkpoint shows
         self.exercise = nil
@@ -577,7 +628,8 @@ struct PracticeView: View {
 
     /// What an exercise leaves behind, cleared however the user goes back (button, edge swipe, end of the list).
     private func reset() {
-        typing = false; fillResult = nil; writeResult = nil; answer = ""; inputError = nil; shown = nil; misses = 0
+        typing = false; fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil
+        shown = nil; misses = 0
     }
 
     /// The word's full card, from the user's word list (cards aren't part of the practice set).

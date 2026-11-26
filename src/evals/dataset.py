@@ -50,6 +50,19 @@ def load_words() -> list:
     return json.loads(WORDS.read_text())["words"]
 
 
+_MEANINGS: dict = {}
+
+
+def card_meanings(word: str, fallback: str = "") -> list:
+    """The word's meanings as production lists them (practice.meanings, D67): its card's senses, in order,
+    else the fallback definition. Cached per word."""
+    from service import dictionary
+    if word not in _MEANINGS:
+        card = dictionary.lookup(word)
+        _MEANINGS[word] = [f"({s['pos']}) {s['gloss']}" for s in card["senses"]] if card else [fallback]
+    return _MEANINGS[word]
+
+
 def version(pieces: list = None) -> str:
     """Hash of every piece's id + text and the word list: runs compare only on equal versions."""
     h = hashlib.sha1()

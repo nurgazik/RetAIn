@@ -45,6 +45,12 @@ Lookalike writer for the fill-in hint (D58; prompts/exercises/lookalikes.md):
   .venv/bin/python src/evals look jev <run> [run ...]      Jev score of each lookalike in the blank
   .venv/bin/python src/evals look jev-report               does Jev catch the ones that fit?
 
+Meaning judge for "What does it mean?" (D78; prompts/exercises/meaning-judge.md):
+  .venv/bin/python src/evals meanings page          founder page: blind-label every answer
+  .venv/bin/python src/evals meanings import <file> [rater]
+  .venv/bin/python src/evals meanings judge <name>  a registry model (Jev or an LLM) over the golden set
+  .venv/bin/python src/evals meanings report        per model + Jev thresholds + production's Jev-then-LLM pipeline
+
 New model, end to end: add → run → grade → report.
 """
 import json
@@ -54,7 +60,7 @@ import sys
 SRC = pathlib.Path(__file__).resolve().parent.parent
 sys.path[0] = str(SRC)  # import siblings as evals.*, never shadow src/ modules
 
-from evals import dataset, fillin, grade, judge, label, lookalike, report, results, run, sentences  # noqa: E402
+from evals import dataset, fillin, grade, judge, label, lookalike, meanings, report, results, run, sentences  # noqa: E402
 
 
 def main(argv: list) -> None:
@@ -133,6 +139,14 @@ def main(argv: list) -> None:
         print("\n".join(lookalike.jev_report()))
     elif cmd == "look" and args[:1] == ["report"]:
         print("\n".join(lookalike.report()))
+    elif cmd == "meanings" and args[:1] == ["page"]:
+        meanings.write_page()
+    elif cmd == "meanings" and args[:1] == ["import"]:
+        meanings.import_labels(args[1], args[2] if len(args) > 2 else "founder")
+    elif cmd == "meanings" and args[:1] == ["judge"]:
+        meanings.judge(args[1])
+    elif cmd == "meanings" and args[:1] == ["report"]:
+        print("\n".join(meanings.report()))
     else:
         print(__doc__)
 

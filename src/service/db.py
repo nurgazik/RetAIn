@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS events (
     kind        TEXT NOT NULL,       -- tap | open | shown | card | listen | hint | watch
     surface     TEXT NOT NULL DEFAULT 'reader',   -- reader | practice | words
     piece_id    TEXT,                -- reader events
-    exercise    TEXT,                -- practice: fill | write | hangman
+    exercise    TEXT,                -- practice: fill | write ("Use it or explain it", D78) | hangman
     word        TEXT,                -- the word as printed ("bolstered"); NULL for open
     word_id     INTEGER,             -- the user's word it matched; NULL if none
     at          TEXT NOT NULL,       -- when it happened (the phone's clock, checked)
@@ -115,15 +115,15 @@ CREATE TABLE IF NOT EXISTS practice_attempts (
     user_id     TEXT NOT NULL REFERENCES users(id),
     word_id     INTEGER NOT NULL REFERENCES words(id),
     day         TEXT NOT NULL,
-    kind        TEXT NOT NULL,      -- fill | write | hangman (D69; its guesses are in hangman_games)
+    kind        TEXT NOT NULL,      -- fill | write (a sentence) | meaning (an explanation; both from "Use it or explain it", D78) | hangman (D69; its guesses are in hangman_games)
     answer      TEXT NOT NULL,      -- what the user typed
     correct     INTEGER,            -- fill: code's check
-    verdict     TEXT,               -- write: natural | could-be-better | wrong
+    verdict     TEXT,               -- write: natural | could-be-better | wrong; meaning: right | close | wrong
     reason      TEXT,
     fix         TEXT,
-    p_natural   REAL,               -- write: Jev's P(natural); NULL if Jev failed
-    judged_by   TEXT,               -- write: jev (✓ at the threshold) | llm
-    hint        TEXT,               -- fill: the options the Hint showed (JSON); NULL = no hint
+    p_natural   REAL,               -- write: Jev's P(natural); meaning: Jev's P(right); NULL if Jev failed
+    judged_by   TEXT,               -- write, meaning: jev (✓ at the threshold) | llm
+    hint        TEXT,               -- fill: the options the Hint showed (JSON); write: "meaning" | "note" (the last hint opened, D78); NULL = no hint
     created_at  TEXT NOT NULL,
     -- the review log (D74): the word's schedule before and after this answer, as saved with it
     box_before  INTEGER,
@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS calls (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    TEXT,
     piece_id   TEXT,
-    purpose    TEXT NOT NULL,       -- generate | qc | fact | repair | card
+    purpose    TEXT NOT NULL,       -- generate | qc | fact | repair | card | feedback | meaning (D78) | …
     model      TEXT NOT NULL,
     tokens_in  INTEGER,
     tokens_out INTEGER,

@@ -95,8 +95,11 @@ final class RetAInClient {
     func practiceHint(wordId: Int) async throws -> HintResult {
         try await send(request("v1/practice/hint", method: "POST", body: ["word_id": wordId]), as: HintResult.self)
     }
-    func practiceWrite(wordId: Int, sentence: String, seconds: Double? = nil) async throws -> WriteResult {
-        var body: [String: Any] = ["word_id": wordId, "sentence": sentence]
+    /// "Use it or explain it" (D78): a sentence or an explanation; the server decides which. `hint`: the last hint
+    /// opened ("meaning" | "note"), nil for none.
+    func practiceWrite(wordId: Int, answer: String, hint: String?, seconds: Double? = nil) async throws -> WriteResult {
+        var body: [String: Any] = ["word_id": wordId, "answer": answer]
+        if let hint { body["hint"] = hint }
         if let seconds { body["seconds"] = seconds }
         return try await send(request("v1/practice/write", method: "POST", body: body), as: WriteResult.self)
     }

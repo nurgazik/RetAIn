@@ -143,7 +143,9 @@ struct PracticeItem: Codable, Identifiable, Hashable {
     var note: String? = nil   // the user's own note (D59), read live from the word
     var part: String? = nil   // today | ahead: due when it joined or not (the server's schedule rule, D66)
     var id: Int { wordId }
-    var practised: Bool { attempts.fill != nil || attempts.write != nil || attempts.hangman != nil || status == "retained" }
+    var practised: Bool {
+        attempts.fill != nil || attempts.write != nil || attempts.hangman != nil || attempts.meaning != nil || status == "retained"
+    }
     struct Fill: Codable, Hashable {
         let text: String; let source: String; let answer: String?
         var letters: Int? = nil     // the answer's length, for the gap's letter slots (D65); the word stays hidden
@@ -151,7 +153,7 @@ struct PracticeItem: Codable, Identifiable, Hashable {
         var wrong: [Wrong]? = nil   // today's wrong tries, each with its own meaning (tap to see)
     }
     struct Wrong: Codable, Hashable, Identifiable { let answer: String; let meaning: String?; var id: String { answer } }
-    struct Attempts: Codable, Hashable { var fill: Attempt?; var write: Attempt?; var hangman: Attempt? = nil }
+    struct Attempts: Codable, Hashable { var fill: Attempt?; var write: Attempt?; var hangman: Attempt? = nil; var meaning: Attempt? = nil }
     struct Attempt: Codable, Hashable {
         let correct: Int?; let verdict: String?; let reason: String?; let fix: String?; let answer: String?
     }
@@ -164,7 +166,13 @@ struct FillResult: Codable, Hashable {
     var points: Points? = nil
 }
 struct HintResult: Codable, Hashable { let options: [String] }
-struct WriteResult: Codable, Hashable { let verdict: String; let reason: String?; let fix: String?; var points: Points? = nil }
+/// "Use it or explain it" (D78): `kind` is what the server took the answer for: "write" (a sentence: natural |
+/// could-be-better | wrong, with a fix) or "meaning" (an explanation: right | close | wrong). The card's meanings come
+/// back either way. `reason` is nil when Jev was sure.
+struct WriteResult: Codable, Hashable {
+    let kind: String; let verdict: String; let reason: String?; let fix: String?; let meanings: [String]
+    var points: Points? = nil
+}
 
 /// XP (D76), worked out by the server from its logs: GET /v1/points, and carried by every answer so the app can
 /// show what that answer added. `best` is nil until anything has been earned.

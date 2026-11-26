@@ -7,7 +7,11 @@ from datetime import date, timedelta
 from . import stats
 
 XP = {   # placeholder numbers (D76): change here, history follows
-    "write": {"natural": 12, "could-be-better": 7, "wrong": 2},   # a wrong sentence still earns a little
+    # "Use it or explain it" (D78): pay for what the answer proves. A sentence with no hint proves recall + use;
+    # an explanation proves recall; a sentence after a hint (the meaning was shown) proves use.
+    "write": {"natural": 15, "could-be-better": 9, "wrong": 2},       # a wrong answer still earns a little
+    "meaning": {"right": 10, "close": 6, "wrong": 2},
+    "write-hinted": {"natural": 10, "could-be-better": 6, "wrong": 2},
     "fill": {"clean": 12, "hint": 7, "wrong": 5, "both": 3},      # judged on the first try; one miss = three
     "hangman": {"won": 6, "per_wrong": 1, "hint": 2},             # never below 0; a lost game is 0
     "read": 5,                                                    # once per piece, wherever it was read
@@ -25,8 +29,10 @@ def fill_xp(tries: list) -> int | None:
 
 
 def write_xp(first: dict) -> int:
-    """A word's first sentence of the day (the one the schedule judges)."""
-    return XP["write"].get(first["verdict"], 0)
+    """A word's first "Use it or explain it" answer of the day (the one the schedule judges): a sentence
+    (kind "write") or an explanation (kind "meaning", only possible before a hint)."""
+    table = "meaning" if first["kind"] == "meaning" else "write-hinted" if first["hint"] else "write"
+    return XP[table].get(first["verdict"], 0)
 
 
 def hangman_xp(game: dict) -> int:
@@ -44,17 +50,17 @@ def halved(xps: list) -> list:
 def by_day(con, user_id: str) -> dict:
     """{day: XP} for every day the user earned any."""
     done = defaultdict(list)                 # (day, exercise) → [(order, xp)]
-    fills, writes = defaultdict(list), {}
+    fills, firsts = defaultdict(list), {}
     for a in con.execute("SELECT id, word_id, day, kind, correct, verdict, hint FROM practice_attempts "
-                         "WHERE user_id=? AND kind IN ('fill', 'write') ORDER BY id", (user_id,)):
+                         "WHERE user_id=? AND kind IN ('fill', 'write', 'meaning') ORDER BY id", (user_id,)):
         if a["kind"] == "fill":
             fills[(a["day"], a["word_id"])].append(a)
         else:
-            writes.setdefault((a["day"], a["word_id"]), a)   # each word scores once a day: its first sentence
+            firsts.setdefault((a["day"], a["word_id"]), a)   # one card (D78): each word scores once a day, its first answer
     for (day, _), tries in fills.items():
         if (x := fill_xp(tries)) is not None:
             done[(day, "fill")].append((tries[0]["id"], x))
-    for (day, _), a in writes.items():
+    for (day, _), a in firsts.items():
         done[(day, "write")].append((a["id"], write_xp(a)))
     games = {}
     for g in con.execute("SELECT id, word_id, day, wrong, hint, won FROM hangman_games WHERE user_id=? ORDER BY id",

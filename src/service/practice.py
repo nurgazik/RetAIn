@@ -1,7 +1,8 @@
-"""Daily practice (PRD D53, D56; flows: diagrams/flow-fill-in-the-word.md, flow-write-a-sentence.md).
+"""Daily practice (PRD D53, D56; flows: diagrams/flow-fill-in-the-word.md, flow-use-it-or-explain-it.md).
 
 Code owns the schedule and the fill-in check; models only write fill-in sentences (into a shared
-bank, D60) and judge written sentences (Jev first, an LLM writes feedback only when needed).
+bank, D60), judge written sentences and judge what the user says a word means (D78) (both: Jev first,
+an LLM writes feedback only when needed).
 
 One list, no limit (D66, amends D60): every learning word, prioritised: due (most overdue first), then never
 practised (oldest first), then not due yet (soonest first). The user goes as far down it as they like, in rounds
@@ -9,7 +10,7 @@ of ROUND_SIZE prepared when asked; the round after is written in the background.
 records whether it was due when it joined (`part`: today = due or new, ahead = not due yet) for the schedule.
 
 Scheduling (Leitner-style expanding gaps): a word's `box` 0..4 maps to the gap before it's due
-again. A miss (wrong fill-in, or a sentence judged wrong) sends it back to box 0, due tomorrow;
+again. A miss (wrong fill-in, a sentence or meaning judged wrong, a lost hangman) sends it back to box 0, due tomorrow;
 a clean pass moves it up a box; "could be better" keeps its box. A word practised before it's due never
 moves up (early review helps memory less): only a miss counts (back to tomorrow).
 """
@@ -17,6 +18,7 @@ import hashlib
 import json
 import re
 import threading
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
@@ -35,6 +37,8 @@ FILL_PROMPT = (ROOT / "prompts" / "exercises" / "fill-sentence.md").read_text()
 TOPICS = [t.strip() for t in (ROOT / "prompts" / "exercises" / "fill-topics.md").read_text().splitlines()
           if t.strip() and not t.startswith("#")]  # settings a word's fill-in sentences rotate through (D73)
 JUDGE_PROMPT = (ROOT / "prompts" / "exercises" / "sentence-judge.md").read_text()
+MEANING_PROMPT = (ROOT / "prompts" / "exercises" / "meaning-judge.md").read_text()
+RIGHT_AT = 0.9                      # explanations (D78): Jev ✓ only when this sure (the eval: 0% let through)
 BLANK = "_____"
 
 
@@ -359,16 +363,62 @@ def judge_sentence(word: str, definition: str, sentence: str, env: dict, meaning
             "by": "llm", "p_natural": p}, calls
 
 
+MEANING_VERDICTS = ("right", "close", "wrong")
+
+
+def meaning_message(word: str, meanings: list, answer: str) -> str:
+    """The meaning judge's input (D78): every meaning, so describing any of them counts.
+    The eval (src/evals/meanings.py) sends exactly this."""
+    listed = "\n".join(f"{n}. {m}" for n, m in enumerate(meanings, 1))
+    return f"Word: {word}\nMeanings:\n{listed}\nTheir answer: {answer}"
+
+
+def judge_meaning(word: str, meanings: list, answer: str, env: dict) -> tuple:
+    """"What does it mean?" (D78), shaped like judge_sentence: Jev ✓ when P(right) ≥ RIGHT_AT; otherwise,
+    or if Jev fails, the LLM gives verdict + reason. → (result dict, call rows)."""
+    calls = []
+    try:
+        p, row = typesafe.p_right(word, meanings, answer)
+        calls.append(row)
+        if p >= RIGHT_AT:
+            return {"verdict": "right", "reason": None, "by": "jev", "p_right": p}, calls
+    except Exception as exc:
+        print(f"[practice] Jev failed, LLM judges the meaning ({exc})")
+        p = None
+    raw, _ = G.call_model(MEANING_PROMPT, meaning_message(word, meanings, answer), env, purpose="meaning")
+    calls.append(G.last_call())
+    d, _ = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
+    verdict = d.get("verdict") if d.get("verdict") in MEANING_VERDICTS else "close"
+    return {"verdict": verdict, "reason": d.get("reason"), "by": "llm", "p_right": p}, calls
+
+
+def in_english(text: str) -> bool:
+    """Code, not the model (the eval found models accept Russian answers): every letter is Latin script."""
+    return all("LATIN" in unicodedata.name(c, "") for c in text if c.isalpha())
+
+
 def uses_word(sentence: str, word: str) -> bool:
     return any(t.startswith(stem(word)) for t in re.findall(r"[a-z]+", sentence.lower()))
 
 
+# "squander means …", "to squander is to …", "Squander: …": the word opening a definition of itself
+_DEFINES = r"^\W*(?:to\s+)?{stem}[a-z]*\W*?\s*(?:means?\b|meaning\b|refers?\s+to\b|is\s+(?:when|to|like)\b|[:=\-–—])"
+
+
+def answer_kind(answer: str, word: str) -> str:
+    """"Use it or explain it" (D78), decided in code: an answer that uses the word is a sentence ("write"), unless it
+    only opens a definition of the word ("squander means to waste"), which is an explanation ("meaning"), as is
+    any answer without the word. A definition must not earn a sentence's XP."""
+    defines = re.match(_DEFINES.format(stem=re.escape(stem(word))), answer.lower())
+    return "write" if uses_word(answer, word) and not defines else "meaning"
+
+
 def record(con, user: dict, item: dict, kind: str, answer: str, result: dict, seconds: float | None = None,
            also: tuple = ()) -> int:
-    """Store the attempt (with Jev's score and who judged, for sentences) and move the word on the schedule,
+    """Store the attempt (with Jev's score and who judged, for sentences and meanings) and move the word on the schedule,
     in one transaction (D74): the answer row carries the box before and after, so the log and the word's
     state never disagree. `also`: (sql, params) written in the same transaction (the hangman game) → its id."""
-    hinted = kind == "fill" and item["fill"].get("hint")
+    hinted = item["fill"].get("hint") if kind == "fill" else result.get("hint")   # write: "meaning" | "note" (D78)
     sentence_id = item["fill"].get("sentence_id") if kind == "fill" and item.get("fill") else None
     seconds = seconds if seconds is not None and 0 <= seconds <= 3600 else None
     with db._lock:
@@ -380,7 +430,7 @@ def record(con, user: dict, item: dict, kind: str, answer: str, result: dict, se
                               "reason, fix, p_natural, judged_by, hint, created_at, box_before, sentence_id, seconds) "
                               "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                               (user["id"], item["word_id"], user["day"], kind, answer, result.get("correct"),
-                               result.get("verdict"), result.get("reason"), result.get("fix"), result.get("p_natural"),
+                               result.get("verdict"), result.get("reason"), result.get("fix"), result.get("p_natural", result.get("p_right")),
                                result.get("by"), json.dumps(hinted) if hinted else None, db.now(), box_before,
                                sentence_id, seconds))
             if sentence_id:  # answered = seen (D60): not shown to them again
@@ -432,18 +482,20 @@ def reschedule(con, user: dict, item: dict) -> tuple | None:
     A fill-in is judged on its first try (D58): wrong first, right later is still a miss.
     A word that wasn't due when it joined (part "ahead") only ever moves back: a miss → tomorrow (D60, D66).
     Hangman (D69) is easier recall: a lost game is a miss; a won game alone never moves the word up.
+    An explanation (D78, "Use it or explain it") counts like a sentence: right → up, close → same box, wrong → miss.
     Runs inside record()'s transaction (D74) → the new (box, due), or None when the word stays put."""
     tries = {}
     for a in con.execute("SELECT kind, correct, verdict FROM practice_attempts WHERE user_id=? AND word_id=? AND day=? "
                          "ORDER BY id", (user["id"], item["word_id"], user["day"])):
         tries.setdefault(a["kind"], a)
-    fill, write, hangman = tries.get("fill"), tries.get("write"), tries.get("hangman")
+    fill, write, hangman, meaning = (tries.get(k) for k in ("fill", "write", "hangman", "meaning"))
     box = item["box"]
-    if (fill and not fill["correct"]) or (write and write["verdict"] == "wrong") or (hangman and not hangman["correct"]):
+    if ((fill and not fill["correct"]) or (write and write["verdict"] == "wrong") or (hangman and not hangman["correct"])
+            or (meaning and meaning["verdict"] == "wrong")):
         box = 0
-    elif item.get("part") == "ahead" or not (fill or write):
+    elif item.get("part") == "ahead" or not (fill or write or meaning):
         return None
-    elif not (write and write["verdict"] == "could-be-better"):
+    elif not (write and write["verdict"] == "could-be-better" or meaning and meaning["verdict"] == "close"):
         box = min(box + 1, len(GAPS) - 1)
     due = add_days(user["day"], GAPS[box])
     con.execute("UPDATE words SET box=?, due_day=? WHERE id=?", (box, due, item["word_id"]))
