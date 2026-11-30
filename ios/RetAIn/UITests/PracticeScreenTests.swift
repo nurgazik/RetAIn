@@ -16,7 +16,7 @@ final class PracticeScreenTests: XCTestCase {
         tab.tap()
 
         let fillCard = app.buttons.containing(.staticText, identifier: "Fill in the word").firstMatch
-        let writeCard = app.buttons.containing(.staticText, identifier: "Use it in a sentence").firstMatch
+        let writeCard = app.buttons.containing(.staticText, identifier: "Use it or explain it").firstMatch
         XCTAssertTrue(writeCard.waitForExistence(timeout: 60), "chooser didn't load")
         var shots = 0
         func shot(_ name: String) {
@@ -28,7 +28,7 @@ final class PracticeScreenTests: XCTestCase {
 
         if writeCard.isEnabled {
             writeCard.tap()
-            XCTAssertTrue(app.staticTexts["USE IT IN A SENTENCE"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.staticTexts["USE IT OR EXPLAIN IT"].waitForExistence(timeout: 10))
             shot("write")
             let word = app.staticTexts["practice-word"].label
             let field = app.textFields.firstMatch

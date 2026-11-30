@@ -125,7 +125,7 @@ struct PracticeView: View {
     @ViewBuilder private func content(_ set: PracticeSet) -> some View {
         if set.items.isEmpty && set.left == 0 {
             ContentUnavailableView("Nothing to practise", systemImage: "checkmark.seal",
-                                   description: Text("Add words in the Words tab, or come back when some are due."))
+                                   description: Text("Add words in the Words tab."))
         } else {
             ScrollView { chooser(set) }
         }
@@ -386,7 +386,7 @@ struct PracticeView: View {
                 Label("Every word practised today · \(words.total)", systemImage: "checkmark.seal.fill")
                     .font(.title3.bold()).foregroundStyle(.green)
             } else {
-                Text("\(words.done) of \(words.total) words practised today · due words come first")
+                Text("\(words.done) of \(words.total) words practised today")
                     .font(.callout).foregroundStyle(.secondary)
                 InkProgress(value: Double(words.done), total: Double(words.total)).accessibilityIdentifier("today-progress")
                 exerciseCard(.write, "Use it or explain it", "Use it in a sentence, or explain what it means", set)

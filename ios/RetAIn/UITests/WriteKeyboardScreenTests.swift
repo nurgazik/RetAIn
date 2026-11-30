@@ -1,6 +1,6 @@
 import XCTest
 
-/// "Use it in a sentence": with the keyboard up, the field and Check stay in view (2026-11-16).
+/// "Use it or explain it": with the keyboard up, the field and Check stay in view (2026-11-16).
 /// Screenshots go to $SHOTS_DIR/retain-write-keyboard.
 final class WriteKeyboardScreenTests: XCTestCase {
     func testTheFieldStaysAboveTheKeyboard() throws {
@@ -10,7 +10,7 @@ final class WriteKeyboardScreenTests: XCTestCase {
         guard tab.waitForExistence(timeout: 10) else { throw XCTSkip("not signed in on this simulator") }
         tab.tap()
         if app.alerts.firstMatch.waitForExistence(timeout: 3) { app.alerts.buttons["Not now"].tap() }
-        let card = app.buttons.containing(.staticText, identifier: "Use it in a sentence").firstMatch
+        let card = app.buttons.containing(.staticText, identifier: "Use it or explain it").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 60), "chooser didn't load")
         guard card.isEnabled else { throw XCTSkip("no sentence left today") }
         card.tap()
