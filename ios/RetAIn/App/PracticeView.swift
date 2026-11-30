@@ -4,7 +4,8 @@ import SwiftUI
 /// Opens on a chooser: the user picks an exercise, in any order, and may skip any (D57); "Use it or explain it" (D78)
 /// comes first because it starts from the word alone and the others show the meaning.
 /// One list, no limit (D66): every learning word, due ones first; the user goes as far as they like, in
-/// rounds of five with a checkpoint between them. Words so far sit below, with Mark retained.
+/// rounds of five with a checkpoint between them. Each exercise claims its own rounds (D79), so each starts on words
+/// no exercise has had today. Words so far sit below, with Mark retained.
 enum PracticeExercise: String, Hashable {
     case fill, write, hangman   // write: "Use it or explain it" (D78), answered by a sentence or an explanation
 
@@ -20,23 +21,28 @@ enum PracticeExercise: String, Hashable {
         }
     }
 
-    /// The next word to do in this exercise, if any (D72). Rounds still come in list order (D66: due words
-    /// first), but inside the round each exercise has its own shuffled order, so doing one exercise doesn't
-    /// tell you the next word of another. The shuffle is fixed for the day (seeded by day, exercise and word),
-    /// so reopening the app doesn't reorder a round. An empty `day` keeps list order (tests).
+    /// The next word to do in this exercise, if any: only words this exercise has claimed (D79; the server picks
+    /// them, words no exercise has had today first), from its earliest unfinished round. Inside the round the order is
+    /// shuffled (D72), fixed for the day (seeded by day, exercise and word), so reopening the app doesn't reorder it.
+    /// An empty `day` keeps list order (tests).
     func next(_ items: [PracticeItem], day: String = "") -> Int? {
-        guard let first = items.firstIndex(where: pending) else { return nil }
-        guard !day.isEmpty else { return first }
-        let round = (first / Self.roundSize) * Self.roundSize
-        let inRound = items.indices.filter { $0 >= round && $0 < round + Self.roundSize && pending(items[$0]) }
+        let mine = items.indices.filter { pending(items[$0]) && round(items[$0]) != nil }
+        guard let current = mine.compactMap({ round(items[$0]) }).min() else { return nil }
+        let inRound = mine.filter { round(items[$0]) == current }
+        guard !day.isEmpty else { return inRound.first }
         return inRound.min { rank(items[$0], day) < rank(items[$1], day) }
     }
 
+    /// Words this exercise can still claim in a next round: in the set but not claimed by it, plus the
+    /// words of the list not yet in the set (`left`). More than none → the checkpoint offers Next round.
+    func more(_ set: PracticeSet) -> Int {
+        set.items.filter { pending($0) && round($0) == nil }.count + set.left
+    }
+
+    private func round(_ item: PracticeItem) -> Int? { item.rounds?[rawValue] }
+
     /// The exercises answered in a text field: the field and Check stay above the keyboard.
     var typesText: Bool { self == .write }
-
-    /// Words per round, as the server prepares them (practice.ROUND_SIZE).
-    static let roundSize = 5
 
     /// A fixed pseudo-random number for (day, exercise, word): FNV-1a, stable across launches.
     private func rank(_ item: PracticeItem, _ day: String) -> UInt64 {
@@ -127,8 +133,8 @@ struct PracticeView: View {
 
     /// One exercise: its words one by one, the checkpoint between rounds.
     @ViewBuilder private func exerciseScreen(_ exercise: PracticeExercise) -> some View {
-        if let set, shown == nil, exercise.next(set.items, day: set.day) == nil, set.left > 0 {
-            checkpoint(set)
+        if let set, shown == nil, exercise.next(set.items, day: set.day) == nil, exercise.more(set) > 0 {
+            checkpoint(set, exercise)
         } else if let set, let i = shown ?? exercise.next(set.items, day: set.day) {
             let p = exercise.progress(set.items, remaining: set.left)
             VStack(spacing: 0) {
@@ -417,13 +423,13 @@ struct PracticeView: View {
     }
 
     /// Between rounds (D60): the next five, or back to the exercises.
-    private func checkpoint(_ set: PracticeSet) -> some View {
-        let left = set.left
+    private func checkpoint(_ set: PracticeSet, _ exercise: PracticeExercise) -> some View {
+        let left = exercise.more(set)
         return VStack(spacing: 16) {
             Label("Round done", systemImage: "flag.checkered").font(.title2.bold())
             Text("\(left) more word\(left == 1 ? "" : "s") on your list")
                 .font(.callout).foregroundStyle(.secondary)
-            Button { Task { await nextRound() } } label: {
+            Button { Task { await nextRound(exercise) } } label: {
                 HStack { if preparing { ProgressView().padding(.trailing, 4) }; Text("Next round") }.frame(maxWidth: .infinity)
             }
             .buttonStyle(ChunkyButtonStyle()).disabled(preparing).accessibilityIdentifier("next-round")
@@ -611,7 +617,7 @@ struct PracticeView: View {
     private func advance() {
         fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
         guard let exercise, exercise.next(set?.items ?? [], day: set?.day ?? "") == nil else { return }
-        if (set?.left ?? 0) > 0 { return }  // the checkpoint shows
+        if let set, exercise.more(set) > 0 { return }  // the checkpoint shows
         self.exercise = nil
         if !PracticeReminder.asked { PracticeReminder.asked = true; askReminder = true }
     }
@@ -619,15 +625,15 @@ struct PracticeView: View {
     /// Into an exercise; with nothing ready, the next round is prepared first.
     private func start(_ kind: PracticeExercise) async {
         inputError = nil
-        if kind.next(set?.items ?? [], day: set?.day ?? "") == nil, (set?.left ?? 0) > 0 {
-            guard await nextRound() else { return }
+        if let set, kind.next(set.items, day: set.day) == nil, kind.more(set) > 0 {
+            guard await nextRound(kind) else { return }
         }
         exercise = kind
     }
 
-    @discardableResult private func nextRound() async -> Bool {
+    @discardableResult private func nextRound(_ kind: PracticeExercise) async -> Bool {
         preparing = true; defer { preparing = false }
-        do { set = try await RetAInClient.shared.practiceRound(); inputError = nil; return true }
+        do { set = try await RetAInClient.shared.practiceRound(exercise: kind.rawValue); inputError = nil; return true }
         catch { inputError = error.localizedDescription; return false }
     }
 

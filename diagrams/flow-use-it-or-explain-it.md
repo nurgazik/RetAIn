@@ -7,7 +7,7 @@ picks this exercise on the Practice chooser, first in the list, and may skip it;
 
 ```mermaid
 flowchart TD
-    A["Code: today's word<br/>(same rounds as fill-in, its own shuffled order inside the round, D72)"]:::code --> W([You see the word alone<br/>“Use it in a sentence, or explain what it means”])
+    A["Code: today's word<br/>(its own rounds, words no exercise has had today first, D79;<br/>shuffled inside the round, D72)"]:::code --> W([You see the word alone<br/>“Use it in a sentence, or explain what it means”])
     W --> H1{You open a hint?}
     H1 -- "Show meaning" --> M(["The meaning appears;<br/>“or explain what it means” is struck through"])
     M --> H2{"You open your note?<br/>(only if the word has one)"}
@@ -64,4 +64,5 @@ grey = plain code, no model.
 - **Code decides sentence vs explanation, not a model.** "Uses the word" is already checked in code; a definition
   that opens with the word ("squander means …") is an explanation, so it can't earn a sentence's XP.
 - **English is checked in code**: the eval found every model accepted Russian answers.
+- **Each exercise has its own rounds (D79):** when an exercise starts a round it claims up to 5 words: words no exercise has had today first, then the next words of the list, and only then words other exercises have had, in priority order. A word another exercise has claimed counts as had, answered or not. So exercise 2 doesn't start on exercise 1's words; with few learning words they end up sharing.
 - **Order inside a round (D72)** and **no arguing with a verdict** (2026-10-04) as before.

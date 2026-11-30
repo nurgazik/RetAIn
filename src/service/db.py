@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS diagnostics (
 CREATE TABLE IF NOT EXISTS practice_sets (
     user_id     TEXT NOT NULL REFERENCES users(id),
     day         TEXT NOT NULL,
-    items       TEXT NOT NULL,      -- JSON: word_id, word, definition, box, part (today|ahead, D60), fill {text, answer, source, sentence_id}
+    items       TEXT NOT NULL,      -- JSON: word_id, word, definition, box, part (today|ahead, D60), fill {text, answer, source, sentence_id}, rounds {exercise: n} (D79)
     created_at  TEXT NOT NULL,
     PRIMARY KEY (user_id, day)
 );

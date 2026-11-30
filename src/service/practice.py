@@ -8,11 +8,14 @@ One list, no limit (D66, amends D60): every learning word, prioritised: due (mos
 practised (oldest first), then not due yet (soonest first). The user goes as far down it as they like, in rounds
 of ROUND_SIZE prepared when asked; the round after is written in the background. Each word in the day's set
 records whether it was due when it joined (`part`: today = due or new, ahead = not due yet) for the schedule.
+Each exercise claims its own rounds (D79): it starts on words no exercise has had today, and only goes back to
+words the others had once the list runs out.
 
 Scheduling (Leitner-style expanding gaps): a word's `box` 0..4 maps to the gap before it's due
 again. A miss (wrong fill-in, a sentence or meaning judged wrong, a lost hangman) sends it back to box 0, due tomorrow;
 a clean pass moves it up a box; "could be better" keeps its box. A word practised before it's due never
-moves up (early review helps memory less): only a miss counts (back to tomorrow).
+moves up (early review helps memory less): only a miss counts (back to tomorrow). A won hangman is a clean pass
+like any other (D79, amends D69); it earns less XP instead.
 """
 import hashlib
 import json
@@ -181,8 +184,9 @@ def warm(user: dict, env: dict) -> None:
 
 
 def add_round(con, user: dict, env: dict) -> dict:
-    """The next ROUND_SIZE words of the list join the day's set, each with a fill-in sentence; then the
-    round after is written in the background. The day's first open prepares round one."""
+    """The next ROUND_SIZE words of the list join the day's set, each with a fill-in sentence, claimed by no
+    exercise; then the round after is written in the background. The day's first open prepares round one; app
+    builds from before D79 ask for every round this way (newer ones use claim_round)."""
     uid, day = user["id"], user["day"]
     words = queue(con, uid, day, [i["word_id"] for i in _items(con, uid, day) or []])[:ROUND_SIZE]
     fills, calls = _prepare(uid, words, env)
@@ -194,6 +198,60 @@ def add_round(con, user: dict, env: dict) -> dict:
         con.execute("INSERT INTO practice_sets (user_id, day, items, created_at) VALUES (?,?,?,?) "
                     "ON CONFLICT(user_id, day) DO UPDATE SET items=excluded.items", (uid, day, json.dumps(items), db.now()))
         con.commit()
+    db.record_calls(con, uid, None, calls, prices(), day=day)
+    spawn(warm, user, env)
+    return get_set(con, uid, day)
+
+
+EXERCISES = {"write": ("write", "meaning"), "fill": ("fill",), "hangman": ("hangman",)}  # → its attempt kinds (D78)
+
+
+def _answered(con, user_id: str, day: str) -> dict:
+    """{word_id: the kinds of attempt it has today}."""
+    out = {}
+    for a in con.execute("SELECT DISTINCT word_id, kind FROM practice_attempts WHERE user_id=? AND day=?", (user_id, day)):
+        out.setdefault(a["word_id"], set()).add(a["kind"])
+    return out
+
+
+def _open_for(con, items: list, exercise: str, answered: dict) -> list:
+    """The set's words this exercise could still do today: learning, not answered in it, and for fill-in, with a sentence."""
+    ids = [i["word_id"] for i in items]
+    learning = {r["id"] for r in con.execute(
+        f"SELECT id FROM words WHERE status='learning' AND id IN ({','.join('?' * len(ids)) or 'NULL'})", ids)}
+    return [i for i in items if i["word_id"] in learning and not answered.get(i["word_id"], set()) & set(EXERCISES[exercise])
+            and (exercise != "fill" or i["fill"])]
+
+
+def claim_round(con, user: dict, env: dict, exercise: str) -> dict:
+    """The next round for one exercise (D79): up to ROUND_SIZE words it claims for itself (`rounds`: {exercise: its
+    round number} on each item), so every exercise starts on words no exercise has had today. Order: words in the set
+    nobody has claimed or answered (round one, prepared on the day's first open), then the next words of the list
+    (they join the set with a fill-in sentence), then words other exercises have had, in set order (= priority). A word
+    another exercise has claimed counts as had, answered or not (founder 2026-11-30). Nothing is added while this
+    exercise still has a claimed word to do, so a round asked for twice is claimed once."""
+    uid, day = user["id"], user["day"]
+    items = _items(con, uid, day) or []
+    answered = _answered(con, uid, day)
+    fresh = [i for i in _open_for(con, items, exercise, answered) if not i.get("rounds") and i["word_id"] not in answered]
+    words = queue(con, uid, day, [i["word_id"] for i in items])[:max(ROUND_SIZE - len(fresh), 0)]
+    fills, calls = _prepare(uid, words, env) if words else ([], [])
+    with db._lock:  # re-read under the lock: answers or another round may have landed meanwhile
+        items = _items(con, uid, day) or []
+        answered = _answered(con, uid, day)
+        if not any(exercise in i.get("rounds", {}) for i in _open_for(con, items, exercise, answered)):
+            have = {i["word_id"] for i in items}
+            items += [{"word_id": w["id"], "word": w["word"], "definition": w["definition"], "pos": w.get("pos"),
+                       "box": w["box"], "part": w["part"], "fill": f} for w, f in zip(words, fills) if w["id"] not in have]
+            free = [i for i in _open_for(con, items, exercise, answered) if exercise not in i.get("rounds", {})]
+            fresh = [i for i in free if not i.get("rounds") and i["word_id"] not in answered]
+            had = [i for i in free if i.get("rounds") or i["word_id"] in answered]
+            n = 1 + max((i["rounds"][exercise] for i in items if exercise in i.get("rounds", {})), default=0)
+            for i in (fresh + had)[:ROUND_SIZE]:
+                i.setdefault("rounds", {})[exercise] = n
+            con.execute("INSERT INTO practice_sets (user_id, day, items, created_at) VALUES (?,?,?,?) "
+                        "ON CONFLICT(user_id, day) DO UPDATE SET items=excluded.items", (uid, day, json.dumps(items), db.now()))
+            con.commit()
     db.record_calls(con, uid, None, calls, prices(), day=day)
     spawn(warm, user, env)
     return get_set(con, uid, day)
@@ -257,6 +315,7 @@ def get_set(con, user_id: str, day: str) -> dict | None:
     for i in items:
         i["attempts"] = done.get(i["word_id"], {})
         i.setdefault("part", "today")  # sets from before D60
+        i.setdefault("rounds", {})     # D79: the exercises that claimed it, each with its round number
         w = live.get(i["word_id"])
         i["status"], i["note"] = (w["status"], w["note"]) if w else ("learning", None)
         if i["fill"]:  # the client never needs the answer before it's solved; only its length (D65)
@@ -481,7 +540,8 @@ def reschedule(con, user: dict, item: dict) -> tuple | None:
     The base is the box when the word joined today's set, so two clean exercises are still one step.
     A fill-in is judged on its first try (D58): wrong first, right later is still a miss.
     A word that wasn't due when it joined (part "ahead") only ever moves back: a miss → tomorrow (D60, D66).
-    Hangman (D69) is easier recall: a lost game is a miss; a won game alone never moves the word up.
+    Hangman (D69): a lost game is a miss; a won game is a clean pass like the others (D79, founder 2026-11-30:
+    exercises now get different words, so a word may only meet hangman today; it earns less XP instead).
     An explanation (D78, "Use it or explain it") counts like a sentence: right → up, close → same box, wrong → miss.
     Runs inside record()'s transaction (D74) → the new (box, due), or None when the word stays put."""
     tries = {}
@@ -493,7 +553,7 @@ def reschedule(con, user: dict, item: dict) -> tuple | None:
     if ((fill and not fill["correct"]) or (write and write["verdict"] == "wrong") or (hangman and not hangman["correct"])
             or (meaning and meaning["verdict"] == "wrong")):
         box = 0
-    elif item.get("part") == "ahead" or not (fill or write or meaning):
+    elif item.get("part") == "ahead" or not (fill or write or meaning or hangman):
         return None
     elif not (write and write["verdict"] == "could-be-better" or meaning and meaning["verdict"] == "close"):
         box = min(box + 1, len(GAPS) - 1)

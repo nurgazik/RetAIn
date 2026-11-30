@@ -1,14 +1,17 @@
 import XCTest
 @testable import RetAIn
 
-/// The two exercises are independent (D57): each has its own next word and progress.
+/// The exercises are independent (D57): each has its own next word and progress, and its own rounds (D79).
 final class PracticeStepTests: XCTestCase {
+    /// By default every exercise has claimed the word in its round `round` (D79); `claimed` narrows that.
     private func item(_ id: Int, fill: Bool = true, filled: Bool = false, written: Bool = false,
-                      status: String = "learning", part: String? = nil) -> PracticeItem {
+                      status: String = "learning", part: String? = nil, round: Int = 1,
+                      claimed: [PracticeExercise] = [.fill, .write, .hangman]) -> PracticeItem {
         let a = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
         return PracticeItem(wordId: id, word: "w\(id)", definition: "d", box: 0,
                             fill: fill ? .init(text: "A _____ b.", source: "model", answer: nil) : nil,
-                            attempts: .init(fill: filled ? a : nil, write: written ? a : nil), status: status, part: part)
+                            attempts: .init(fill: filled ? a : nil, write: written ? a : nil), status: status, part: part,
+                            rounds: Dictionary(uniqueKeysWithValues: claimed.map { ($0.rawValue, round) }))
     }
 
     // D66: one list — due and not-yet-due words walk together; words not yet in a round count as left.
@@ -35,15 +38,16 @@ final class PracticeStepTests: XCTestCase {
 
     func testDecodesRemainingAndPart() throws {
         let json = #"{"day":"2026-10-28","items":[{"word_id":3,"word":"acumen","definition":"d","box":0,"part":"ahead","#
-            + #""fill":null,"attempts":{},"status":"learning"}],"remaining":{"today":0,"ahead":40}}"#
+            + #""fill":null,"attempts":{},"status":"learning","rounds":{"hangman":2}}],"remaining":{"today":0,"ahead":40}}"#
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
         let s = try d.decode(PracticeSet.self, from: Data(json.utf8))
         XCTAssertEqual(s.items.first?.part, "ahead"); XCTAssertEqual(s.left, 40)
+        XCTAssertEqual(s.items.first?.rounds, ["hangman": 2])
     }
 
     /// D72: inside a round each exercise has its own fixed order; rounds still go in list order.
     func testEachExerciseShufflesItsRoundOnItsOwn() {
-        let round1 = (1...5).map { item($0) }, round2 = (6...10).map { item($0) }
+        let round1 = (1...5).map { item($0) }, round2 = (6...10).map { item($0, round: 2) }
         let items = round1 + round2
         func walk(_ e: PracticeExercise) -> [Int] {  // answer words in the order the exercise offers them
             var xs = items, out: [Int] = []
@@ -61,6 +65,27 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertNotEqual(fill, Array(1...10), "no shuffle at all")
         XCTAssertEqual(walk(.fill), fill, "the order changes on reopening")
         XCTAssertNotEqual(PracticeExercise.fill.next(items, day: "2026-11-03"), nil)
+    }
+
+    /// D79: an exercise only walks the words it claimed; the rest are for its next round.
+    func testAnExerciseOnlyWalksTheWordsItClaimed() {
+        let items = (1...5).map { item($0, claimed: [.write]) } + (6...10).map { item($0, claimed: [.fill]) }
+        let set = PracticeSet(day: "2026-11-30", items: items, remaining: ["today": 0, "ahead": 3])
+        XCTAssertTrue((0..<5).contains(PracticeExercise.write.next(items, day: set.day)!))
+        XCTAssertTrue((5..<10).contains(PracticeExercise.fill.next(items, day: set.day)!))
+        XCTAssertNil(PracticeExercise.hangman.next(items))  // nothing claimed yet: the app asks for a round
+        XCTAssertEqual(PracticeExercise.hangman.more(set), 13)
+        XCTAssertEqual(PracticeExercise.write.more(set), 8)    // fill's five + three not yet in the set
+        XCTAssertEqual(PracticeExercise.write.progress(items, remaining: set.left).total, 13)  // still the whole list
+    }
+
+    /// D79: a finished round → the checkpoint while words are left for this exercise, else back to the chooser.
+    func testARoundDoneOffersTheNextOnlyWhenWordsAreLeft() {
+        let done = (1...5).map { item($0, written: true, claimed: [.write]) }
+        var set = PracticeSet(day: "2026-11-30", items: done + [item(6, claimed: [.fill])], remaining: ["today": 0, "ahead": 0])
+        XCTAssertNil(PracticeExercise.write.next(set.items)); XCTAssertEqual(PracticeExercise.write.more(set), 1)
+        set.items[5].attempts.write = set.items[0].attempts.write
+        XCTAssertEqual(PracticeExercise.write.more(set), 0)
     }
 
     func testEachExerciseWalksItsOwnWords() {
@@ -119,6 +144,7 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertEqual(s.items.first?.fill?.source, "read"); XCTAssertNil(s.items.first?.attempts.fill)
         XCTAssertNil(s.items.first?.fill?.hint)
         XCTAssertNil(s.items.first?.part); XCTAssertEqual(s.left, 0)  // a set from before D60
+        XCTAssertNil(s.items.first?.rounds); XCTAssertNil(PracticeExercise.write.next(s.items))  // before D79: unclaimed
     }
 
     func testDecodesWrongTriesAndAWrongResult() throws {

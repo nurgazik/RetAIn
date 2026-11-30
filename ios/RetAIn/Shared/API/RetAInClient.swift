@@ -75,9 +75,9 @@ final class RetAInClient {
         var req = try request("v1/practice/today"); req.timeoutInterval = 90
         return try await send(req, as: PracticeSet.self)
     }
-    /// The next round: the next words of the one prioritised list (D66) → the whole set.
-    func practiceRound() async throws -> PracticeSet {
-        var req = try request("v1/practice/round", method: "POST", body: [:]); req.timeoutInterval = 90
+    /// The next round of one exercise: words no exercise has had today first (D79) → the whole set.
+    func practiceRound(exercise: String) async throws -> PracticeSet {
+        var req = try request("v1/practice/round", method: "POST", body: ["exercise": exercise]); req.timeoutInterval = 90
         return try await send(req, as: PracticeSet.self)
     }
     /// A finished hangman game: its guess log, for the server to re-check and store (D69).

@@ -7,7 +7,7 @@ flowchart TD
     subgraph PREP["Rounds of 5 words (D60) — round one on your first open of the day (your day starts 4 am, D51);<br/>the next on Next round; the round after is written in the background so it's ready"]
         direction TB
         P0["Code: one list, no limit (D66)<br/>every learning word: due (most overdue first) → never practised (oldest first)<br/>→ not due yet (soonest first) · go as far as you like"]:::code --> P1
-        P1["Code: the next 5 words"]:::code --> P2{"Code: a sentence in the bank for this word<br/>that you haven't answered yet?"}:::code
+        P1["Code: this exercise's next 5 words (D79)<br/>words no exercise has had today first"]:::code --> P2{"Code: a sentence in the bank for this word<br/>that you haven't answered yet?"}:::code
         P2 -- yes --> P3["Use it (oldest first),<br/>blank out the word"]:::code
         P2 -- "no: you've answered them all" --> PT["Code: the next 3 settings for this word (D73)<br/>from a list of 24 (work, family, history, sport…),<br/>each word from its own start · stored on the sentence"]:::code
         PT --> P4["<b>SENTENCE WRITER</b> · model writes text<br/>one natural sentence using the word,<br/>in whichever offered setting suits it best"]:::writer
@@ -72,6 +72,7 @@ sentence the bank has for that word (~$0.00006 a sentence: Gemma + Jev).
   they repeated (always the newest) and came from the rewrite engine, whose checker passes ~12% wrong usages.
 - **No limit (D66).** One prioritised list of every learning word, due ones first; rounds of 5 with a
   checkpoint (Next round / Back to exercises) run down the whole list, no locked section.
+- **Each exercise has its own rounds (D79):** when an exercise starts a round it claims up to 5 words: words no exercise has had today first, then the next words of the list, and only then words other exercises have had, in priority order. A word another exercise has claimed counts as had, answered or not. So exercise 2 doesn't start on exercise 1's words; with few learning words they end up sharing.
 - **Order inside a round (D72):** each exercise visits the round's 5 words in its own shuffled order, fixed for the day (seeded by day, exercise and word), so one exercise doesn't give away the next word of another; rounds still come in priority order.
 - **A word practised before it's due never moves up** (early recall is easy recall); a miss still sends it back
   to tomorrow. The user doesn't see this distinction.

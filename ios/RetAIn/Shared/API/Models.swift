@@ -142,6 +142,7 @@ struct PracticeItem: Codable, Identifiable, Hashable {
     var status: String
     var note: String? = nil   // the user's own note (D59), read live from the word
     var part: String? = nil   // today | ahead: due when it joined or not (the server's schedule rule, D66)
+    var rounds: [String: Int]? = nil   // D79: the exercises that claimed it (by raw value), each with its round number
     var id: Int { wordId }
     var practised: Bool {
         attempts.fill != nil || attempts.write != nil || attempts.hangman != nil || attempts.meaning != nil || status == "retained"

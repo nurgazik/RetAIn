@@ -219,6 +219,7 @@ class WriteIn(BaseModel):
 
 class RoundIn(BaseModel):
     part: str | None = Field(default=None, pattern="^(today|ahead)$")  # ignored since D66: one list
+    exercise: str | None = Field(default=None, pattern="^(write|fill|hangman)$")  # D79: the round is this exercise's own
 
 
 @app.get("/v1/practice/today")
@@ -234,9 +235,12 @@ def practice_today(user=Depends(auth.current_user)):
 
 @app.post("/v1/practice/round")
 def practice_round(body: RoundIn, user=Depends(auth.current_user)):
-    """The next round: the next words of the one prioritised list (D66) → the whole set."""
+    """The next round of one exercise: words no exercise has had today first (D79) → the whole set. Without an
+    exercise (app builds before D79): the next words of the one prioritised list (D66), claimed by none."""
     con = db.connect()
     try:
+        if body.exercise:
+            return practice.claim_round(con, user, engine.model_env(), body.exercise)
         return practice.add_round(con, user, engine.model_env())
     finally:
         con.close()

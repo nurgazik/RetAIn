@@ -306,7 +306,9 @@ def test_rounds_add_the_next_words_of_the_list(client, stubs):
     r = client.post("/v1/practice/round", json={}).json()
     assert len(r["items"]) == 10 and sum(r["remaining"].values()) == left - 5
     assert len({i["word_id"] for i in r["items"]}) == 10  # no word twice in a day
+    assert all(i["rounds"] == {} for i in r["items"])  # app builds before D79: no exercise claims them
     assert client.post("/v1/practice/round", json={"part": "today"}).status_code == 200  # app builds before D66
+    assert client.post("/v1/practice/round", json={"exercise": "bogus"}).status_code == 422
     assert client.post("/v1/practice/round", json={"part": "bogus"}).status_code == 422
 
 
@@ -321,6 +323,83 @@ def test_rounds_run_past_the_due_words_into_the_rest(client, stubs):
     assert [i["part"] for i in s["items"]] == ["today", "today", "ahead", "ahead", "ahead"]
     s = client.post("/v1/practice/round", json={}).json()
     assert len(s["items"]) == 10 and sum(s["remaining"].values()) == len(ids) - 10
+
+
+# ---------------------------------------------------------------- D79: each exercise claims its own rounds
+
+def claim(client, exercise):
+    r = client.post("/v1/practice/round", json={"exercise": exercise})
+    assert r.status_code == 200
+    return r.json()
+
+
+def mine(s, exercise, n=None):
+    """The word ids this exercise has claimed (in its round n), in set order."""
+    return [i["word_id"] for i in s["items"] if exercise in i["rounds"] and (n is None or i["rounds"][exercise] == n)]
+
+
+def test_each_exercise_starts_on_words_no_exercise_has_had(client, stubs):
+    first = [i["word_id"] for i in today(client)["items"]]
+    s = claim(client, "write")
+    assert mine(s, "write") == first and len(s["items"]) == 5  # round one, prepared on the first open
+    s = claim(client, "fill")
+    assert len(mine(s, "fill")) == 5 and not set(mine(s, "fill")) & set(first) and len(s["items"]) == 10
+    s = claim(client, "hangman")
+    assert len(mine(s, "hangman")) == 5 and len(s["items"]) == 15
+    assert not set(mine(s, "hangman")) & (set(mine(s, "write")) | set(mine(s, "fill")))
+    for wid in first:  # write's round done: its next one is new words again, numbered 2
+        word = next(i["word"] for i in s["items"] if i["word_id"] == wid)
+        client.post("/v1/practice/write", json={"word_id": wid, "answer": f"We {word} it."})
+    s = claim(client, "write")
+    assert len(mine(s, "write", 2)) == 5 and len(s["items"]) == 20
+    assert not set(mine(s, "write", 2)) & {i["word_id"] for i in s["items"][:15]}
+
+
+def test_a_round_asked_for_twice_is_claimed_once(client, stubs):
+    today(client)
+    once = claim(client, "hangman")
+    twice = claim(client, "hangman")
+    assert mine(twice, "hangman") == mine(once, "hangman") and len(twice["items"]) == 5
+    assert {i["rounds"]["hangman"] for i in twice["items"]} == {1}
+
+
+def test_a_half_done_rounds_words_stay_with_their_exercise(client, stubs):
+    """Founder 2026-11-30: claimed = had, answered or not, so leaving mid-round doesn't hand its words on."""
+    s = today(client)
+    claim(client, "write")
+    for i in s["items"][:2]:
+        client.post("/v1/practice/write", json={"word_id": i["word_id"], "answer": f"We {i['word']} it."})
+    s = claim(client, "fill")
+    assert not set(mine(s, "fill")) & set(mine(s, "write"))
+
+
+def test_when_fresh_words_run_out_exercises_share_them_in_priority_order(client, stubs):
+    """7 learning words: write takes A–E; fill takes F, G, then A, B, C; hangman gets A–E."""
+    import service.db as db
+    ids = [w["id"] for w in client.get("/v1/words").json()["words"] if w["status"] == "learning"]
+    con = db.connect()
+    con.execute(f"UPDATE words SET status='retained' WHERE id IN ({','.join('?' * len(ids[7:]))})", ids[7:])
+    con.commit(); con.close()
+    a_to_e = [i["word_id"] for i in today(client)["items"]]
+    s = claim(client, "write")
+    s = claim(client, "fill")
+    f_g = [i["word_id"] for i in s["items"][5:]]
+    assert len(f_g) == 2 and mine(s, "fill") == a_to_e[:3] + f_g
+    s = claim(client, "hangman")
+    assert mine(s, "hangman") == a_to_e and s["remaining"] == {"today": 0, "ahead": 0}
+
+
+def test_fill_in_skips_words_without_a_sentence(client, stubs):
+    import service.db as db
+    today(client)
+    con = db.connect()
+    items = json.loads(con.execute("SELECT items FROM practice_sets").fetchone()["items"])
+    items[0]["fill"] = None  # every sentence for it was rejected (D66)
+    con.execute("UPDATE practice_sets SET items=?", (json.dumps(items),)); con.commit(); con.close()
+    s = claim(client, "fill")
+    assert items[0]["word_id"] not in mine(s, "fill") and len(mine(s, "fill")) == 5
+    s = claim(client, "write")
+    assert items[0]["word_id"] in mine(s, "write")  # still fresh for the others
 
 
 def test_a_word_saved_mid_day_joins_todays_set(client, stubs):
@@ -464,9 +543,10 @@ def test_hangman_replays_the_guess_log():
     assert hangman_result("ad hoc", list("adhoc")) == {"won": True, "wrong": 0}      # the space is shown, not guessed
 
 
-def test_a_lost_game_is_a_miss_and_a_won_game_alone_never_moves_a_word_up(client, stubs):
+def test_a_lost_game_is_a_miss_and_a_won_game_moves_a_word_up(client, stubs):
+    """D79 amends D69: a won game is a clean pass like the other exercises (it earns less XP instead)."""
     import service.db as db
-    from service.practice import add_days
+    from service.practice import GAPS, add_days
     items = today(client)["items"]
     won, lost = items[0], items[1]
     before = boxes([won["word_id"], lost["word_id"]])
@@ -477,7 +557,8 @@ def test_a_lost_game_is_a_miss_and_a_won_game_alone_never_moves_a_word_up(client
     assert r["won"] is False
     day = client.get("/v1/me").json()["day"]
     after = boxes([won["word_id"], lost["word_id"]])
-    assert after[won["word_id"]] == before[won["word_id"]]          # a win alone: its place stays
+    up = before[won["word_id"]][0] + 1
+    assert after[won["word_id"]] == (up, add_days(day, GAPS[up]))  # a win: up one box, like any clean pass
     assert after[lost["word_id"]] == (0, add_days(day, 1))          # a loss: top of tomorrow's list
     con = db.connect()
     games = con.execute("SELECT word, guesses, wrong, hint, won, seconds FROM hangman_games ORDER BY id").fetchall()

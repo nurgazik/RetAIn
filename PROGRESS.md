@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D78); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-11-25)
+## NOW (as of 2026-11-30)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-30 (D79): each exercise gets its own words.** Starting an exercise claims its own round of 5, words no exercise has had today first, so exercises 2 and 3 no longer replay exercise 1's words; a won hangman now moves a word up like the others (less XP). Server live; **needs a fresh install from Xcode.**
 **2026-11-25 (D78): "Use it or explain it" replaces "Use it in a sentence".** The card shows only the word: write a sentence with it (15 XP) or explain what it means (10 XP); Show meaning, then Show my note; after a hint only a sentence counts (10 XP). First on the chooser. Your past sentences now score 10 instead of 12 (the meaning was on screen). **Needs a fresh install from Xcode.** Founder to-do: blind-label the 117 eval answers (`.venv/bin/python src/evals meanings page`).
 **2026-11-22: XP documented, ready for the phone.** How XP is worked out and the future currency ledger: docs/architecture.md ("Points: XP"), diagrams/infra-points.md; next steps parked in PRD Horizon 3. "Couldn't load practice" on the phone was a stale Tailscale tunnel, not the build: switch Tailscale off and on in its app.
 **2026-11-21 (D76): XP built.** A counter on Practice (today · best day, +N after each answer, tap → Profile); **Profile replaces the Settings tab** (XP, streak, Settings inside). Worked out on read from answers, games and reads; your history counts (best day 170, all-time 1,283). **Needs a fresh install from Xcode.**
@@ -276,6 +277,32 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-30 — Each exercise gets its own words (D79)
+
+- **Problem (founder):** all three exercises shared one set of rounds, so exercises 2 and 3 opened on exercise 1's
+  five words and were "too easy/almost irrelevant". D72's shuffle hid the order, not the words.
+- **Design (agreed in plan mode):** an exercise claims its round when it starts one. Order: words in the set nobody
+  has claimed or answered → the next words of the list → words other exercises have had, in priority order. A
+  claimed word counts as had even before it's answered (founder: yes). Stored as `rounds: {exercise: n}` on each
+  item of the day's set (no new table); claims live on the server because it already picks words and writes
+  fill-ins, and they must survive reopening the app.
+- **Server:** `practice.claim_round`; `POST /v1/practice/round` takes `exercise` (without it, the old unclaimed
+  round, for older app builds). `reschedule`: a won hangman is a clean pass (founder: "same impact on the word as
+  other exercises"; it already earns less XP, won ≤ 6 vs 12–15). Tests: 140 pass (5 new, 1 rewritten for the
+  hangman rule); flipping the fresh-first order made 3 of them fail, so they test the rule.
+- **App:** `PracticeExercise.next` walks only the words its exercise claimed; `more` decides checkpoint vs back to
+  the chooser; Next round sends the exercise. iOS unit tests: 89 run, 1 skipped, 1 failure in
+  `ReaderPopupTests.testHeaderShowsDekAndSourceLine`: an old test, not touched here; "2026-09-26" shows as Sep 25
+  in Pacific time (the date is read as UTC). Practice tests: 16/16 (2 new).
+- **Live check (dev account, service restarted, healthy):** one round each → write: ambivalence…aplomb, fill:
+  assuage…auspicious, hangman: austere…bemoan; 15 words in the set, none shared. Rounds 0.04–0.05 s; the third
+  took 1.7 s because it was asked for before the background write had finished.
+- **Trade-off:** the most overdue words get one exercise a day, not three; up to 15 words join the day after one
+  round of each, so more fill-in sentences get written (bank first, ~$0.001 each).
+- **Docs:** PRD D79 (+ notes on D69, D72); diagrams infra-practice-day, flow-fill-in, flow-hangman,
+  flow-use-it-or-explain-it; backlog UX-17, UX-22.
+- **Founder to-do:** fresh install from Xcode, then one round of each exercise on the phone.
 
 ### 2026-11-25 — "Use it or explain it" (D78)
 
