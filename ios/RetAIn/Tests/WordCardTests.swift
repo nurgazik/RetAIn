@@ -57,4 +57,13 @@ final class WordCardTests: XCTestCase {
         XCTAssertEqual(WordLink.id(from: WordLink.url(42)), 42)
         XCTAssertNil(WordLink.id(from: URL(string: "https://example.com/word/42")!))
     }
+
+    /// D81: more than 5 meanings → the first 5 until "Show all"; 5 or fewer always show in full.
+    func testLongCardsShowFiveMeaningsFirst() {
+        XCTAssertEqual(WordCardView.shownMeanings(17, all: false), 5)
+        XCTAssertEqual(WordCardView.shownMeanings(6, all: false), 5)
+        XCTAssertEqual(WordCardView.shownMeanings(5, all: false), 5)
+        XCTAssertEqual(WordCardView.shownMeanings(2, all: false), 2)
+        XCTAssertEqual(WordCardView.shownMeanings(17, all: true), 17)
+    }
 }

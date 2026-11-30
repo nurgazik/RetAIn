@@ -21,8 +21,14 @@ struct WordCardView: View {
     @State private var saving = false
     @State private var noteError: String?
     @State private var watching = false   // PlayPhrase's clips in the in-app browser (D75)
+    @State private var allMeanings = false   // D81: a long card shows its first meanings until "Show all"
     @FocusState private var focused: Bool
     static let noteLimit = 1000   // the service's limit
+    /// D81: meanings shown before "Show all N meanings"; the server writes examples for this many (MAX_EXAMPLE_SENSES).
+    static let firstMeanings = 5
+
+    /// How many of `count` meanings the card shows (D81).
+    static func shownMeanings(_ count: Int, all: Bool) -> Int { all ? count : min(count, firstMeanings) }
 
     init(word: Word, surface: String? = nil, onStatus: ((String) -> Void)? = nil,
          onNote: ((String) async throws -> Word)? = nil) {
@@ -32,6 +38,7 @@ struct WordCardView: View {
 
     var body: some View {
         content.task(id: word.id) {
+            allMeanings = false   // D81: every opening starts collapsed
             if let surface { EventQueue.shared.lookedUp("card", wordId: word.id, surface: surface) }
         }
     }
@@ -46,7 +53,13 @@ struct WordCardView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if let card = word.card {
-                    ForEach(Array(card.senses.enumerated()), id: \.offset) { i, s in sense(i + 1, s) }
+                    let shown = Self.shownMeanings(card.senses.count, all: allMeanings)
+                    ForEach(Array(card.senses.prefix(shown).enumerated()), id: \.offset) { i, s in sense(i + 1, s) }
+                    if shown < card.senses.count {
+                        Button("Show all \(card.senses.count) meanings") { allMeanings = true }
+                            .font(.callout.weight(.bold)).buttonStyle(.borderless)
+                            .accessibilityIdentifier("show-all-meanings")
+                    }
                 } else if !word.definition.isEmpty {
                     Text(word.definition).font(.body)
                 }

@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-11-30 (D81): long word cards show 5 meanings, then "Show all N meanings"** (UX-31 built); the buttons sit under meaning 5. None of the founder's 35 words has more than 5 meanings yet. **Needs a fresh install from Xcode.**
 **2026-11-30: worst-case layout pass (UX-30, UX-31).** Tried Emil Kowalski's `break-ui` skill (read only, not installed: the install into `.claude/skills/` was blocked). A screenshot test renders the word card, hangman and the fill-in gap with worst-case data; found a 19-letter hangman word and AX3 text push screens past the edge, and the "from …" header hyphenates the word. Logged, nothing fixed. **Founder to decide (UX-31):** collapse a long card to 5 meanings, or move its buttons up. Practice's "due" wording removed (D66): the chooser reads "N of M words practised today"; **needs a fresh install from Xcode.** Two UI tests still looked for D78's old "Use it in a sentence" labels; fixed.
 **2026-11-30 (D80): GIFs on the word card, test period only.** GIPHY's top 3 for the word at the end of every card (Words, Practice, reader), "Powered By GIPHY". Built despite the spike (49% helped, 14% misled, n = 35): the founder judges in context; keep or remove before anyone else installs. **Needs a fresh install from Xcode** (the key comes from the gitignored `ios/RetAIn/Secrets.xcconfig`, already on this Mac).
 **2026-11-30 (D79): each exercise gets its own words.** Starting an exercise claims its own round of 5, words no exercise has had today first, so exercises 2 and 3 no longer replay exercise 1's words; a won hangman now moves a word up like the others (less XP). Server live; **needs a fresh install from Xcode.**
@@ -279,6 +280,16 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-11-30 — Long word cards: 5 meanings, then "Show all" (D81, UX-31)
+
+- Founder decided: cards with more than 5 meanings show the first 5 (the server writes examples for 5), then a
+  "Show all N meanings" link that expands in place; each opening starts collapsed. Built in `WordCardView.swift`.
+- Tests: 12 pass — `WordCardTests` (6, incl. the new rule), `WorstCaseScreenshotTests` (4), new UI test
+  `LongCardScreenTests` (dev account's *undercut*: buttons within one swipe; meaning 17 only after Show all) and
+  `WatchClipsScreenTests`. Screenshots checked by eye.
+- Also today: the founder installed `break-ui`, `apple-design`, `learn-taste` (pinned, MIT, reviewed) in
+  `.claude/skills/`; Practice's "due" wording removed; two UI tests updated to D78's labels.
 
 ### 2026-11-30 — Worst-case layout pass with break-ui (UX-30, UX-31)
 

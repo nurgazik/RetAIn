@@ -12,8 +12,8 @@ final class WorstCaseScreenshotTests: XCTestCase {
     static let narrow: CGFloat = 375, wide: CGFloat = 402, screen: CGFloat = 852
     static let sizes: [(String, DynamicTypeSize)] = [("default", .large), ("xxxl", .xxxLarge), ("ax3", .accessibility3)]
 
-    /// The real card with the most meanings among the founder's words (17, from Wiktionary, CC BY-SA 4.0):
-    /// the buttons sit under every meaning.
+    /// The real card with the most meanings in the dev account (17, from Wiktionary, CC BY-SA 4.0): since D81 it
+    /// shows 5, then "Show all 17 meanings", with the buttons under them.
     func testWordCardWithSeventeenMeanings() throws {
         let card = Card(headword: "undercut", source: "wiktionary", ipa: [.init(ipa: "/ˈʌndə(ɹ)kʌt/", tags: [])],
                         sourceUrl: "https://en.wiktionary.org/wiki/undercut", senses: try Self.undercutSenses(),
