@@ -291,7 +291,7 @@ itself via the fetchers.
 - Also today: the founder installed `break-ui`, `apple-design`, `learn-taste` (pinned, MIT, reviewed) in
   `.claude/skills/`; Practice's "due" wording removed; two UI tests updated to D78's labels.
 - Founder installed from Xcode and checked on the phone: D76 (XP), D78, D79, D80 (GIFs), the "due" wording and
-  D81 (with *undercut* added as a test word): all good. Pushed.
+  D81 (tested with *vehicle*, 10 meanings, added then deleted): all good. Pushed.
 
 ### 2026-11-30 — Worst-case layout pass with break-ui (UX-30, UX-31)
 
