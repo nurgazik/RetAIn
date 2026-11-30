@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D78); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D80); this file is the narrative timeline.
 
 ---
 
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-11-30: GIPHY GIFs on the word card (UX-29): spike fails.** On 35 of the founder's words, GIPHY's top 3 helped for 49% and misled for 14% (bar: ≥ 60% / ≤ 10%); abstract words miss. Founder to decide: park, link-out button, or drop.
+**2026-11-30 (D80): GIFs on the word card, test period only.** GIPHY's top 3 for the word at the end of every card (Words, Practice, reader), "Powered By GIPHY". Built despite the spike (49% helped, 14% misled, n = 35): the founder judges in context; keep or remove before anyone else installs. **Needs a fresh install from Xcode** (the key comes from the gitignored `ios/RetAIn/Secrets.xcconfig`, already on this Mac).
 **2026-11-30 (D79): each exercise gets its own words.** Starting an exercise claims its own round of 5, words no exercise has had today first, so exercises 2 and 3 no longer replay exercise 1's words; a won hangman now moves a word up like the others (less XP). Server live; **needs a fresh install from Xcode.**
 **2026-11-25 (D78): "Use it or explain it" replaces "Use it in a sentence".** The card shows only the word: write a sentence with it (15 XP) or explain what it means (10 XP); Show meaning, then Show my note; after a hint only a sentence counts (10 XP). First on the chooser. Your past sentences now score 10 instead of 12 (the meaning was on screen). **Needs a fresh install from Xcode.** Founder to-do: blind-label the 117 eval answers (`.venv/bin/python src/evals meanings page`).
 **2026-11-22: XP documented, ready for the phone.** How XP is worked out and the future currency ledger: docs/architecture.md ("Points: XP"), diagrams/infra-points.md; next steps parked in PRD Horizon 3. "Couldn't load practice" on the phone was a stale Tailscale tunnel, not the build: switch Tailscale off and on in its app.
@@ -279,7 +279,7 @@ vacation coding ends). Home Mac: clone normally with personal credentials; recre
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
 
-### 2026-11-30 — GIPHY GIFs on the word card: spike (UX-29)
+### 2026-11-30 — GIPHY GIFs on the word card: spike, then built for the test period (UX-29, D80)
 
 - Founder idea: two or three GIPHY GIFs at the end of the word card, a funny picture to remember the word by. Logged
   as UX-29 with its trade-offs (abstract words may get wrong-sense GIFs; GIPHY forbids filtering or reordering
@@ -291,7 +291,8 @@ itself via the fetchers.
   things (jubilant, exuberant, ferocious, opulence, gait); wrong: exigency, impalpable, modicum, posterity, privation;
   no results: obviate, pecuniary. Limits: one labeller, one run, the founder's own words. Labelling page deleted
   (GIPHY's no-storing rule); labels kept in output/giphy-fit-labels.json (gitignored).
-- **Open (founder):** park in Horizon 3, a link-out "GIFs" button (like See it in action), or drop.
+- Alternatives discussed after the result: Tenor and stock photos (same keyword miss), mnemonic sites (licences, no API), generated images (checkable, per-word cost, needs an eval). **Founder's call (D80): build GIPHY for the test period** — in context, with the meaning just above, the reader judges; remove before launch if it doesn't earn its place.
+- **Built:** `Shared/UI/Giphy.swift` (`Giphy.search` from the phone, ephemeral session = no cache; `GifRow` at the end of `WordCardView` when opened from a surface; `AnimatedGIF` plays with ImageIO's `CGAnimateImageDataWithBlock`, one frame at a time, so the share extension's memory stays small). Key: founder made an iOS API key (`GIPHY_API_KEY`; the spike's key is now `GIPHY_API_KEY_SPIKE`), copied into gitignored `ios/RetAIn/Secrets.xcconfig`, included optionally by the committed `Base.xcconfig` (project.yml `configFiles`), into the app, share and action Info.plists. A first build showed no row: `.task` on an empty `Group` never runs; fixed with a `VStack`. Tests: `GiphyTests` 4 pass; UI `WordGifsScreenTests` passes (row after the buttons, attribution, two frames differ = playing); `WatchClipsScreenTests` still passes; unit suite 93: all pass but TD-24 (known) and 1 skipped. First card in the simulator (*abdicate*) got "Absolute democracy" memes, two in Arabic/Indonesian: the spike's miss, live.
 
 ### 2026-11-30 — Each exercise gets its own words (D79)
 

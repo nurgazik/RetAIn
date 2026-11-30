@@ -5,6 +5,9 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+configFiles:                                               # Base.xcconfig optionally includes the gitignored Secrets.xcconfig (D80)
+  Debug: Base.xcconfig
+  Release: Base.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -35,6 +38,7 @@ targets:
         UIAppFonts: [Caveat-Variable.ttf]                     # handwriting for titles and notes (D70; SIL OFL, App/Fonts)
         RETAIN_SERVER: $(RETAIN_SERVER)
         RETAIN_DEV_TOKEN: $(RETAIN_DEV_TOKEN)
+        GIPHY_API_KEY: $(GIPHY_API_KEY)                     # word card GIFs (D80); empty → none
         NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
         CFBundleURLTypes:                                     # retain://word/<id>: the widget opens a word
           - CFBundleURLName: com.retain.app
@@ -68,6 +72,7 @@ targets:
         UIAppFonts: [Caveat-Variable.ttf]
         RETAIN_SERVER: $(RETAIN_SERVER)
         RETAIN_DEV_TOKEN: $(RETAIN_DEV_TOKEN)
+        GIPHY_API_KEY: $(GIPHY_API_KEY)                     # word card GIFs (D80); empty → none
         NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -100,6 +105,7 @@ targets:
         UIAppFonts: [Caveat-Variable.ttf]
         RETAIN_SERVER: $(RETAIN_SERVER)
         RETAIN_DEV_TOKEN: $(RETAIN_DEV_TOKEN)
+        GIPHY_API_KEY: $(GIPHY_API_KEY)                     # word card GIFs (D80); empty → none
         NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ui-services

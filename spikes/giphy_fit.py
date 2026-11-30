@@ -3,7 +3,7 @@ word, would they help the reader remember it, or mislead?
 
 Searches GIPHY (rating g, top 3 in GIPHY's own order, as an app would have to show them: their
 rules forbid reordering or filtering) for each of the founder's saved words (deleted ones left out).
-Reads data/service.db read-only. Needs GIPHY_API_KEY (an API beta key) in .env.local.
+Reads data/service.db read-only. Needs GIPHY_API_KEY_SPIKE (an API beta key, platform Other) in .env.local.
 
   python3 spikes/giphy_fit.py           search, then write output/giphy_fit.html (labelling page)
   python3 spikes/giphy_fit.py report    counts from output/giphy-fit-labels.json (the page's Export)
@@ -134,9 +134,9 @@ def report() -> None:
 def main() -> None:
     if sys.argv[1:] == ["report"]:
         return report()
-    key = load_env().get("GIPHY_API_KEY")
+    key = load_env().get("GIPHY_API_KEY_SPIKE")   # the "Other" platform key; GIPHY_API_KEY is the app's iOS key
     if not key:
-        sys.exit("GIPHY_API_KEY missing from .env.local")
+        sys.exit("GIPHY_API_KEY_SPIKE missing from .env.local")
     words = founder_words()
     results = []
     for word, meaning in words:

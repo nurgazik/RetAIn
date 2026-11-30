@@ -1,0 +1,4 @@
+// Project-wide build settings for every configuration (project.yml → configFiles).
+// Secrets.xcconfig is gitignored and optional ("#include?"): without it the build still works and
+// GIPHY_API_KEY is empty, so the word card shows no GIFs (D80).
+#include? "Secrets.xcconfig"
