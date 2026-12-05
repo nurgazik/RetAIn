@@ -306,7 +306,9 @@ Risk: where collocation data comes from. A model writing "typical partners" is a
 needing an eval (D55) and is exactly the kind of output that can teach a wrong pairing; a corpus
 source would need research (not done). Build: medium.
 
-**B. "Which meaning?" in the reader.** Evidence: strong (the best kind of reading gloss). Adds:
+**B. "Which meaning?" in the reader.** **Parked 2026-12-05 (founder) → PRD Horizon 3.** Found
+while designing: the transform doesn't record which meaning it placed (29 of the founder's 40
+words have 2+ meanings), so the right option needs a model step + eval. Evidence: strong (the best kind of reading gloss). Adds:
 meaning retrieval in context, other meanings. Fit: **the only candidate inside the part of RetAIn
 nobody else has**; distractors can come from code (the word's other card meanings, or the
 meanings of the reader's other saved words), so possibly no model step. Risk: it interrupts
