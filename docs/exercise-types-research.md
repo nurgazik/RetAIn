@@ -295,7 +295,9 @@ usage** (an awkward collocation shown as fine is worse than nothing), **every mo
 eval (D55)**, English only (D78), the PoC 1 lesson that effort hurts habit. Build size is my
 rough guess. **Not ranked as a decision.**
 
-**A. Collocation exercise.** Evidence: strong. Adds: collocations and patterns as a *tested*
+**A. Collocation exercise.** **Parked 2026-12-05 (founder: "doesn't add a ton of value"; the
+sentence exercise already catches these errors) → PRD Horizon 3, with the UX walked through.**
+Evidence: strong. Adds: collocations and patterns as a *tested*
 skill, including receptive. Fit: the founder's main error type (§4); no consumer app has it;
 advanced exams centre on it. Shape, to respect Boers and our "no wrong usage" bar: **whole,
 correct phrases only**, e.g. "*___ adversity*" → type or pick the verb (*face*), where the wrong
