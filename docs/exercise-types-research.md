@@ -315,7 +315,7 @@ meanings of the reader's other saved words), so possibly no model step. Risk: it
 reading, which is the core experience; tap-to-reveal today shows the original sentence. Build:
 medium (reader script, events, stats).
 
-**C. Three words, one paragraph.** Evidence: moderate to strong. Adds: longer output, patterns
+**C. Three words, one paragraph.** **Parked 2026-12-05 (founder) → PRD Horizon 3.** Evidence: moderate to strong. Adds: longer output, patterns
 and collocations under more load. Fit: extends "use it"; the sentence judge exists, but judging
 three words in one text is a new eval. Risk: the heaviest writing task on a phone; the PoC 1
 habit lesson. Build: small to medium.
