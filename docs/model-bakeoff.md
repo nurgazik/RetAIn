@@ -576,9 +576,23 @@ mercury-2.5: every call 404 (stale slug), not scored.
   models are within noise.
 - **The word check (run 29, `practice.word_fix`, shared by production and the eval):** 22 fixes dropped the word and
   got one retry; all 22 came back with it, so fixes keeping the word went 67% → 100% and none was left blank.
-  Cost per grade unchanged ($0.00010), p50 0.7 → 0.8 s. Read by hand: 19 of 22 retried fixes use the word well
-  ("a caveat that I should not be late", "curtailed its spending"); 3 are weak ("a poor investment that tripled in
-  value", "It is impossible to extrapolate a splinter…", "entrench itself in our freedom of speech"). The retried
-  fix is not checked again; Jev could gate it (P(natural) ≥ 0.9, as for user sentences) if the weak ones matter.
+  Cost per grade unchanged ($0.00010), p50 0.7 → 0.8 s. Read by hand: a first read found 3 of 22 retried fixes weak; a second read alongside Jev's scores found 8 ("a caveat that I should not be late", "a windfall when we received the good news", "delineate the spot where you parked" after "Hey"), 3 borderline, 11 good. The retried fix is not checked again (see the Jev gate below).
 - **Caveat:** gold is an LLM's labels, not a human's; the founder's blind labels would replace them
   (`RETAIN_SENTENCE_GOLD=founder`, the default).
+
+**Jev as a gate on fixes (2026-12-05, not shipped).** Jev scored every fix shown on a wrong / could-be-better verdict
+in run 29 (n = 62: 22 retried, 40 first-try), given the word's shown meaning; $0.0013 in all. Labels are Claude
+Opus 5.5's read of each fix, not a human's: 13 bad, 9 borderline, 40 good.
+
+| Cut-off (hide below) | Fixes hidden | Bad ones hidden | Good ones hidden | Borderline hidden |
+|---|---|---|---|---|
+| 0.9 (as for user sentences) | 28 of 62 | 13 of 13 | 9 | 6 |
+| **0.5** | **19 of 62** | **12 of 13** | **1** | 6 |
+
+- Bad first-try fixes exist too (6 of 40: "The painting is ubiquitous.", "Lol, my cat totally eschewed her food",
+  "Grandma placated our disappointment with a delicious dinner to celebrate…"), so a gate would cover every fix, not only retries.
+- At 0.5 the one bad fix let through is "a poor investment that tripled in value" (0.61); the one good fix hidden is
+  "The windfall from his promotion…" (0.32).
+- The single-meaning limit shows: "An uncouth person ruined our picnic" scored 0.61 against the shown meaning
+  "Clumsy, awkward", while it uses the "rude" meaning.
+- Caveat: the 0.5 cut-off is chosen on these same 62 fixes, which is too few to fix a number; re-check on a fresh run.

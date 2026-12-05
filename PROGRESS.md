@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Optional: gate retried fixes with Jev (3 of 22 read awkwardly).
+**2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Jev gate on every fix tested, not built: at a 0.5 cut-off it hides 12 of 13 bad fixes and 1 of 40 good (n = 62).
 **2026-11-30 (D81): long word cards show 5 meanings, then "Show all N meanings"** (UX-31 built); the buttons sit under meaning 5. None of the founder's 35 words has more than 5 meanings yet. **Checked by the founder in the simulator 2026-11-30.**
 **2026-11-30: worst-case layout pass (UX-30, UX-31).** Tried Emil Kowalski's `break-ui` skill (read only, not installed: the install into `.claude/skills/` was blocked). A screenshot test renders the word card, hangman and the fill-in gap with worst-case data; found a 19-letter hangman word and AX3 text push screens past the edge, and the "from …" header hyphenates the word. Logged, nothing fixed. **Founder to decide (UX-31):** collapse a long card to 5 meanings, or move its buttons up. Practice's "due" wording removed (D66): the chooser reads "N of M words practised today"; **Checked by the founder in the simulator 2026-11-30.** Two UI tests still looked for D78's old "Use it in a sentence" labels; fixed.
 **2026-11-30 (D80): GIFs on the word card, test period only.** GIPHY's top 3 for the word at the end of every card (Words, Practice, reader), "Powered By GIPHY". Built despite the spike (49% helped, 14% misled, n = 35): the founder judges in context; keep or remove before anyone else installs. **Checked by the founder in the simulator 2026-11-30.** (the key comes from the gitignored `ios/RetAIn/Secrets.xcconfig`, already on this Mac).
@@ -289,7 +289,7 @@ itself via the fetchers.
   Luna miss 1–2; Ling, Nemotron, Solar out. Record: docs/model-bakeoff.md (last section).
 - Founder agreed: keep Gemma; add a code check that a fix uses the word (`practice.word_fix`, one retry, else no fix);
   leave 4 grammar-only seeded items (s22–s25) out of scoring. Eval tool can score against a named rater or fixed answers.
-- Re-run (run 29): fixes keeping the word 67% → 100%, cost unchanged; 3 of 22 retried fixes awkward. Gemma gave 10 of
+- Re-run (run 29): fixes keeping the word 67% → 100%, cost unchanged; 8 of 22 retried fixes weak on a second read (first read said 3). Gemma gave 10 of
   145 different verdicts from one run to the next, so 1–2 item gaps between models are noise.
 - Tests: 141 service tests pass (new: `test_a_fix_must_keep_the_word`). Service restarted.
 
