@@ -42,6 +42,7 @@ TOPICS = [t.strip() for t in (ROOT / "prompts" / "exercises" / "fill-topics.md")
 JUDGE_PROMPT = (ROOT / "prompts" / "exercises" / "sentence-judge.md").read_text()
 MEANING_PROMPT = (ROOT / "prompts" / "exercises" / "meaning-judge.md").read_text()
 RIGHT_AT = 0.9                      # explanations (D78): Jev ✓ only when this sure (the eval: 0% let through)
+FIX_AT = 0.5                        # D83: a usage fix Jev scores below this is not shown (TD-20, n = 62: hid 12 of 13 bad, 1 of 40 good)
 BLANK = "_____"
 
 
@@ -427,9 +428,24 @@ def word_fix(d: dict, sentence: str, word: str, retry) -> str | None:
     return fix if fix and uses_word(fix, word) else None
 
 
+def jev_fix(fix: str | None, verdict: str, word: str, definition: str) -> tuple:
+    """D83: Jev checks a usage fix ("Try:") before it's shown; below FIX_AT it isn't, since an awkward example teaches
+    wrong usage. "Polished:" (natural) is not checked: the user's sentence already passed. Jev down → the fix shows
+    unchecked. → (fix or None, Jev call row or None)."""
+    if not fix or verdict == "natural":
+        return fix, None
+    try:
+        p, row = typesafe.p_natural(word, definition, fix)
+    except Exception as exc:
+        print(f"[practice] Jev failed on the fix, shown unchecked ({exc})")
+        return fix, None
+    return (fix if p >= FIX_AT else None), ("fix-jev",) + tuple(row[1:])
+
+
 def judge_sentence(word: str, definition: str, sentence: str, env: dict, meanings: list | None = None) -> tuple:
     """Jev first: ✓ when P(natural) ≥ NATURAL_AT (it only ever accepts, so one meaning is enough for it).
-    Otherwise the LLM gives verdict, reason, fix, seeing every meaning (D67); a fix must keep the word (D82).
+    Otherwise the LLM gives verdict, reason, fix, seeing every meaning (D67); a fix must keep the word (D82)
+    and pass Jev (D83).
     Jev failing falls through to the LLM. → (result dict, call rows)."""
     calls = []
     try:
@@ -450,8 +466,9 @@ def judge_sentence(word: str, definition: str, sentence: str, env: dict, meaning
         text, _ = G.call_model(JUDGE_PROMPT, fix_retry_message(user, raw, word), env, purpose="feedback")
         calls.append(G.last_call())
         return text
-    return {"verdict": verdict, "reason": d.get("reason"), "fix": word_fix(d | {"verdict": verdict}, sentence, word, retry),
-            "by": "llm", "p_natural": p}, calls
+    fix, row = jev_fix(word_fix(d | {"verdict": verdict}, sentence, word, retry), verdict, word, definition)
+    calls += [row] if row else []
+    return {"verdict": verdict, "reason": d.get("reason"), "fix": fix, "by": "llm", "p_natural": p}, calls
 
 
 MEANING_VERDICTS = ("right", "close", "wrong")

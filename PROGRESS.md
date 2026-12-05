@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D82); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D84); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-05 (D83, D84): Jev checks fixes; Hangman wraps long words.** A "Try:" fix Jev scores below 0.5 is hidden (verdict and reason stay; 26% hidden on a fresh eval run); Jev down → fix shown. Words over 12 letters wrap onto rows of ≤12 (UX-30, hangman part). Service restarted; **not yet checked by the founder.**
 **2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Jev gate on every fix tested, not built: at a 0.5 cut-off it hides 12 of 13 bad fixes and 1 of 40 good (n = 62).
 **2026-11-30 (D81): long word cards show 5 meanings, then "Show all N meanings"** (UX-31 built); the buttons sit under meaning 5. None of the founder's 35 words has more than 5 meanings yet. **Checked by the founder in the simulator 2026-11-30.**
 **2026-11-30: worst-case layout pass (UX-30, UX-31).** Tried Emil Kowalski's `break-ui` skill (read only, not installed: the install into `.claude/skills/` was blocked). A screenshot test renders the word card, hangman and the fill-in gap with worst-case data; found a 19-letter hangman word and AX3 text push screens past the edge, and the "from …" header hyphenates the word. Logged, nothing fixed. **Founder to decide (UX-31):** collapse a long card to 5 meanings, or move its buttons up. Practice's "due" wording removed (D66): the chooser reads "N of M words practised today"; **Checked by the founder in the simulator 2026-11-30.** Two UI tests still looked for D78's old "Use it in a sentence" labels; fixed.
@@ -281,6 +282,15 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-05 — Jev checks fixes (D83); Hangman wraps long words (D84, UX-30)
+
+- Jev on the 62 fixes of run 29 ($0.0013): at 0.5 it hides 12 of 13 bad fixes, 1 of 40 good (Claude's labels). Founder
+  agreed: check every "Try:" fix, hide below 0.5, show it unchecked when Jev is down. `practice.jev_fix`, shared with the
+  eval; the call is logged as `fix-jev`. Fresh run 30: 15 of 58 fixes hidden, 0 misses, $0.00010/grade.
+- Hangman: words over 12 letters wrap onto even rows of ≤12 (phrases break after a space); `HangmanCard.rows`.
+  Screenshots at 375 / 402 pt: 13, 18, 19 letters all on screen.
+- Tests: 142 service tests; iOS HangmanTests (incl. new wrap test), FillSentenceTests, WorstCaseScreenshotTests pass.
 
 ### 2026-12-05 — Sentence judge chosen; fixes keep the word (TD-20, D82)
 

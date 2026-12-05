@@ -345,14 +345,16 @@ def judge_item(call, system: str, it: dict, defs: dict, push: bool) -> dict:
         row["cost"] += out["cost"]
         row["raw"] = out["text"]
         d = parse(out["text"])
-        from service.practice import fix_retry_message, word_fix  # what the user sees (D68, D82)
+        from service.practice import fix_retry_message, jev_fix, word_fix  # what the user sees (D68, D82, D83)
 
         def retry():  # production's one follow-up when the fix dropped the word; its cost and time count
             again = call(system, fix_retry_message(user, out["text"], it["word"]))
             row["cost"] += again["cost"]
             return again["text"]
-        row.update(ok=1, verdict=d["verdict"], reason=d.get("reason"),
-                   fix=word_fix(d, it["sentence"], it["word"], retry))
+        fix, jev = jev_fix(word_fix(d, it["sentence"], it["word"], retry), d["verdict"], it["word"],
+                           defs.get(it["word"], ""))
+        row["cost"] += jev[5] if jev else 0.0
+        row.update(ok=1, verdict=d["verdict"], reason=d.get("reason"), fix=fix)
         if push:
             reply = PUSH_NATURAL if d["verdict"] == "natural" else PUSH_WRONG
             second = call(system, f"{user}\n\nYour earlier answer:\n{out['text'].strip()}\n\n"
@@ -387,6 +389,8 @@ def judge(name: str, call=None, spec: dict = None, workers: int = 8) -> int:
     if call is None:
         spec, call = model_caller(name)
     items, defs, system = load(), definitions(), PROMPT.read_text()
+    from bakeoff import load_env
+    os.environ.setdefault("TYPESAFE_API_KEY", load_env().get("TYPESAFE_API_KEY", ""))  # D83: Jev checks fixes
     push = pushback_ids(items)
     con = connect()
     cur = con.execute("INSERT INTO sentence_runs (model_name, spec, dataset, prompt, started_at) VALUES (?,?,?,?,?)",

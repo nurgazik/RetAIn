@@ -8,7 +8,7 @@ import pytest
 @pytest.fixture()
 def stubs(client, monkeypatch):
     import service.practice as practice
-    state = {"p": 0.95, "llm": 0, "verdict": "wrong", "meaning": "wrong", "look": 0, "fits": set(), "spawned": []}
+    state = {"p": 0.95, "llm": 0, "verdict": "wrong", "meaning": "wrong", "look": 0, "fits": set(), "spawned": [], "fix_p": 0.9}
 
     def fake_model(system, user, env, purpose="generate", primary=None):
         def log(raw):  # as the real call logs it: this thread's row + the shared log
@@ -34,6 +34,10 @@ def stubs(client, monkeypatch):
     monkeypatch.setattr(practice.G, "call_model", fake_model)
     def fake_jev(w, d, s):
         p = (0.9 if w in state["fits"] else 0.01) if d == "g" else state["p"]  # "g": a lookalike's gloss
+        if s.startswith("f "):  # the stub judge's fix (D83: Jev checks it)
+            if state["fix_p"] is None:
+                raise RuntimeError("Jev down")
+            p = state["fix_p"]
         return p, ("judge-jev", "jev-1.13.0", 300, 0, 200, 0.0000126, None, json.dumps({"natural": p}), "q1")
     monkeypatch.setattr(practice.typesafe, "p_natural", fake_jev)
     monkeypatch.setattr(practice.typesafe, "p_right", lambda w, m, a: (
@@ -130,7 +134,7 @@ def test_a_judged_sentence_keeps_the_whole_record(client, stubs):
     calls = con.execute("SELECT purpose, response, prompt_sha FROM calls WHERE attempt_id=? ORDER BY id", (a["id"],)).fetchall()
     con.close()
     assert (a["answer"], a["verdict"], a["p_natural"], a["judged_by"]) == (sentence, "wrong", 0.4, "llm")
-    assert [c["purpose"] for c in calls] == ["judge-jev", "feedback"]
+    assert [c["purpose"] for c in calls] == ["judge-jev", "feedback", "fix-jev"]
     assert json.loads(calls[0]["response"]) == {"natural": 0.4} and calls[0]["prompt_sha"] == "q1"
     assert '"verdict": "wrong"' in calls[1]["response"]
 
@@ -548,6 +552,19 @@ def test_a_fix_must_keep_the_word():
     assert word_fix(kept, s, "abdicate", retry) == kept["fix"] and not asked                   # no retry needed
     natural = {"verdict": "natural", "polished": "The bus left.", "fix": None}
     assert word_fix(natural, s, "abdicate", retry) is None and not asked                      # polish only: dropped
+
+
+def test_jev_checks_a_fix_before_it_is_shown(client, stubs):
+    """D83: a "Try:" fix Jev scores below FIX_AT is hidden (verdict and reason stay); Jev down → shown unchecked."""
+    stubs["p"] = 0.4
+    item = today(client)["items"][0]
+    send = lambda: answer(client.post("/v1/practice/write", json={"word_id": item["word_id"],
+                                                                  "answer": f"They {item['word']} it badly."}))
+    stubs["fix_p"] = 0.3
+    out = send()
+    assert (out["verdict"], out["reason"], out["fix"]) == ("wrong", "r", None)
+    stubs["fix_p"] = None
+    assert send()["fix"] == "f " + item["word"]
 
 # ---------------------------------------------------------------- D69: hangman
 

@@ -40,7 +40,7 @@ final class WorstCaseScreenshotTests: XCTestCase {
         }
     }
 
-    /// Hangman's one-row tiles: 13 letters (the longest saved word today), then 18 and 19.
+    /// Hangman's tiles: 13 letters (the longest saved word today), then 18 and 19; over 12 they wrap (D84).
     func testHangmanLongWords() throws {
         for w in ["anachronistic", "disproportionately", "incomprehensibility"] {
             let item = Self.item(w, sentence: "Nothing in the report was _____ to the board.")

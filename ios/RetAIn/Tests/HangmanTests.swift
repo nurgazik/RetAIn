@@ -34,4 +34,15 @@ final class HangmanTests: XCTestCase {
         XCTAssertEqual(YourNote.hidingWord("to give UP hope", word: "give up"), "to _____ _____ hope")
         XCTAssertEqual(YourNote.hidingWord("смелость", word: "temerity"), "смелость")
     }
+
+    /// UX-30: long words wrap onto even rows of at most 12 cells; phrases break after a space.
+    func testLongWordsWrapOntoRows() {
+        let lengths = { (w: String) in HangmanCard.rows(w).map(\.count) }
+        XCTAssertEqual(lengths("disproportional"), [8, 7])
+        XCTAssertEqual(lengths("anachronism"), [11])                     // fits one row
+        XCTAssertEqual(lengths("incomprehensibility"), [10, 9])
+        XCTAssertEqual(lengths(String(repeating: "a", count: 40)), [10, 10, 10, 10])   // the app's longest word
+        XCTAssertEqual(lengths("take something for granted"), [5, 10, 11])  // "take ", "something ", "for granted"
+        XCTAssertEqual(HangmanCard.rows("incomprehensibility and").flatMap { $0 }, Array(0..<23))  // every cell once
+    }
 }

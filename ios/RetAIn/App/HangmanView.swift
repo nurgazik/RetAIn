@@ -90,30 +90,61 @@ struct HangmanCard: View {
         .accessibilityLabel("\(HangmanGame.lives - game.wrong) lives left")
     }
 
-    /// The word's cells over the shared stardust tiles (D65); wrong guesses thicken the mist.
+    /// Most cells on one row (UX-30): 12 at 24 pt fit the narrowest phone (375 pt).
+    static let rowCells = 12
+
+    /// UX-30: a word over `rowCells` letters wraps onto rows of even length, each at most `rowCells`; a phrase breaks
+    /// after a space when there is one (rows then fill greedily, word by word). Returns each row's cell range.
+    static func rows(_ word: String) -> [Range<Int>] {
+        let chars = Array(word), n = chars.count
+        guard n > rowCells else { return [0..<n] }
+        let spaces = chars.indices.filter { chars[$0] == " " }
+        if !spaces.isEmpty {   // break after spaces, as long as no row gets too long
+            var out: [Range<Int>] = [], start = 0, lastBreak: Int?
+            for i in 0...n {
+                if i == n || i - start >= rowCells {
+                    guard i == n || lastBreak != nil else { break }   // one word too long: fall back to even rows
+                    let end = i == n ? n : lastBreak!
+                    out.append(start..<end); start = end; lastBreak = nil
+                    if i == n { return out }
+                }
+                if i < n, chars[i] == " " { lastBreak = i + 1 }
+            }
+        }
+        let count = (n + rowCells - 1) / rowCells, base = n / count, extra = n % count
+        var out: [Range<Int>] = [], start = 0
+        for r in 0..<count { let len = base + (r < extra ? 1 : 0); out.append(start..<start + len); start += len }
+        return out
+    }
+
+    /// The word's cells over the shared stardust tiles (D65); wrong guesses thicken the mist. Long words wrap (UX-30).
     private var tiles: some View {
         let shown = Array(item.word)
         let n = shown.count
-        let cell: CGFloat = n <= 9 ? 30 : n <= 12 ? 24 : 18
-        return HStack(spacing: 3) {
-            ForEach(0..<n, id: \.self) { i in
-                ZStack {
-                    Text("Mg").fixedSize().hidden()  // a line's height, so cells sit like text
-                    if game.shown(i) || game.lost {
-                        Text(String(shown[i])).fixedSize()
-                            .foregroundStyle(game.won ? Color.brandText : game.shown(i) ? Color.primary : .red)
-                            .transition(.scale(scale: 0.2).combined(with: .opacity))
+        let cell: CGFloat = n <= 9 ? 30 : 24
+        return VStack(spacing: 8) {
+            ForEach(Self.rows(item.word), id: \.lowerBound) { row in
+                HStack(spacing: 3) {
+                    ForEach(row, id: \.self) { i in
+                        ZStack {
+                            Text("Mg").fixedSize().hidden()  // a line's height, so cells sit like text
+                            if game.shown(i) || game.lost {
+                                Text(String(shown[i])).fixedSize()
+                                    .foregroundStyle(game.won ? Color.brandText : game.shown(i) ? Color.primary : .red)
+                                    .transition(.scale(scale: 0.2).combined(with: .opacity))
+                            }
+                        }
+                        .frame(width: cell)
                     }
                 }
-                .frame(width: cell)
+                .background {
+                    Stardust(empty: row.map { game.isKey($0) && !game.shown($0) && !game.lost },
+                             tiles: row.map(game.isKey), cell: cell, gutter: 3,
+                             mist: Double(game.wrong) / Double(HangmanGame.lives), still: reduceMotion)
+                }
             }
         }
         .font(.system(size: cell * 0.9, weight: game.won ? .bold : .regular, design: .serif)).fontDesign(.serif)
-        .background {
-            Stardust(empty: (0..<n).map { game.isKey($0) && !game.shown($0) && !game.lost },
-                     tiles: (0..<n).map(game.isKey), cell: cell, gutter: 3,
-                     mist: Double(game.wrong) / Double(HangmanGame.lives), still: reduceMotion)
-        }
         .animation(.spring(response: 0.3, dampingFraction: 0.55), value: game.guesses)
         .keyframeAnimator(initialValue: 0.0, trigger: game.wrong) { view, x in
             view.offset(x: reduceMotion ? 0 : x)

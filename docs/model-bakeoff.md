@@ -580,7 +580,7 @@ mercury-2.5: every call 404 (stale slug), not scored.
 - **Caveat:** gold is an LLM's labels, not a human's; the founder's blind labels would replace them
   (`RETAIN_SENTENCE_GOLD=founder`, the default).
 
-**Jev as a gate on fixes (2026-12-05, not shipped).** Jev scored every fix shown on a wrong / could-be-better verdict
+**Jev as a gate on fixes (2026-12-05; shipped at 0.5, D83).** Jev scored every fix shown on a wrong / could-be-better verdict
 in run 29 (n = 62: 22 retried, 40 first-try), given the word's shown meaning; $0.0013 in all. Labels are Claude
 Opus 5.5's read of each fix, not a human's: 13 bad, 9 borderline, 40 good.
 
@@ -596,3 +596,8 @@ Opus 5.5's read of each fix, not a human's: 13 bad, 9 borderline, 40 good.
 - The single-meaning limit shows: "An uncouth person ruined our picnic" scored 0.61 against the shown meaning
   "Clumsy, awkward", while it uses the "rude" meaning.
 - Caveat: the 0.5 cut-off is chosen on these same 62 fixes, which is too few to fix a number; re-check on a fresh run.
+- **Fresh run with the gate on (run 30, n = 145, 58 non-natural verdicts):** 0 of 40 misses, fixes keeping the word 100%,
+  15 of 58 fixes hidden (26%), $0.00010/grade, p50 0.8 s. Of the 7 hidden first-try fixes Claude could read, 3 bad
+  ("Lol, my cat totally eschewed her food"), 2 borderline, 2 good (a published quotation on *adversity*, "She showed great
+  temerity by interrupting the speaker"); the 8 hidden retried fixes were not stored. Of the 43 shown, about 2 weak
+  ("We had a precarious situation during dinner", "The hotel staff were perfunctory but polite").
