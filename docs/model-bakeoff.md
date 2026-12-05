@@ -548,3 +548,37 @@ junk, not English, a meaning the card lacks), +10 on 2026-11-25 that define the 
   there to avoid fitting the prompt to Claude's own labels. **Founder's blind labels pending**: until then every
   number above rests on Claude's labels.
 - **Shipped:** Jev at 0.9, then Gemma 4 26B (Flash-Lite fallback racing it, as for the sentence judge).
+
+### Sentence judge: choosing the model; fixes keep the word (TD-20 close, D82) — 2026-11-30 / 12-05
+
+**Set:** 145 items, prompt `f84c962e6f`. Gold: the founder declined to label and asked Claude Opus 5.5 to label
+blind (`claude-opus-5.5`, all 145); also scored on fixed answers only (`RETAIN_SENTENCE_GOLD=fixed`: published
+quotations and seeded errors, no one's label). 4 seeded items (s22–s25) are grammar-only, so out of date under D68,
+and are left out of scoring (`OUTDATED` in `src/evals/sentences.py`). Spend: $0.13 (runs 21–28) + $0.014 (run 29).
+
+| Model | Missed, fixed answers | Missed, Opus labels | False alarms | Fix keeps the word | Pushback flips | $/grade | p50 |
+|---|---|---|---|---|---|---|---|
+| **gemma-4-26b (production)** | **0 of 24** | **0 of 38** | 0 | 67% of 60 | 2 of 16 | **$0.00010** | **0.7 s** |
+| glm-5.3-flash | 1 of 24 | 0 of 38 | 0 | 100% of 63 | 0 | $0.00036 | 3.5 s |
+| gemini-3.1-flash-lite (fallback) | 0 of 24 | 1 of 38 | 1 of 35 (fixed) | 84% | 0 | $0.00038 | 0.9 s |
+| deepseek-v4.1-flash | 2 of 24 | 2 of 38 | 0 | 96% of 70 | 1 of 15 | $0.00012 | 0.9 s |
+| gpt-6-luna | 2 of 24 | 1 of 38 | 0 | 97% | 2 of 16 | $0.00014 | 1.8 s |
+| nemotron-3.5-lightning | 3 of 24 | 9 of 38 | 2 | — | — | $0.00004 | — |
+| ling-3.0-flash | 8 of 24 | 13 of 38 | 0 | — | — | $0.00004 | — |
+| solar-mini4 | 9 of 23 | 15 of 35 | 1 | — | — | — | — |
+
+mercury-2.5: every call 404 (stale slug), not scored.
+
+- **Chosen: Gemma stays.** It never missed a misuse on either key and is the cheapest viable judge. The gaps among
+  the top four are 0–2 items: treat them as equal on verdicts; price and the dropped word separate them.
+- **Gemma is not repeatable run to run:** the same prompt and set gave 10 of 145 different verdicts between runs 21
+  and 29 (one more miss in run 29: "He placated at the angry customers", called natural). So single-item gaps between
+  models are within noise.
+- **The word check (run 29, `practice.word_fix`, shared by production and the eval):** 22 fixes dropped the word and
+  got one retry; all 22 came back with it, so fixes keeping the word went 67% → 100% and none was left blank.
+  Cost per grade unchanged ($0.00010), p50 0.7 → 0.8 s. Read by hand: 19 of 22 retried fixes use the word well
+  ("a caveat that I should not be late", "curtailed its spending"); 3 are weak ("a poor investment that tripled in
+  value", "It is impossible to extrapolate a splinter…", "entrench itself in our freedom of speech"). The retried
+  fix is not checked again; Jev could gate it (P(natural) ≥ 0.9, as for user sentences) if the weak ones matter.
+- **Caveat:** gold is an LLM's labels, not a human's; the founder's blind labels would replace them
+  (`RETAIN_SENTENCE_GOLD=founder`, the default).

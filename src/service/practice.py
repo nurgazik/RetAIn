@@ -400,10 +400,37 @@ def shown_fix(d: dict, sentence: str) -> str | None:
     return d.get("fix") or d.get("polished") or None
 
 
+def fix_retry_message(user: str, raw: str, word: str) -> str:
+    """The one follow-up when a fix dropped the target word (D82). The eval (src/evals/sentences.py) sends exactly this."""
+    return (f"{user}\n\nYour earlier answer:\n{raw.strip()}\n\nYour fix does not use the target word \"{word}\". "
+            f"Give the fix again: the smallest edit that makes the usage natural, and it must use \"{word}\" "
+            f"(any form). Keep your verdict. Answer with JSON only.")
+
+
+def word_fix(d: dict, sentence: str, word: str, retry) -> str | None:
+    """The fix the user sees, only if it still uses their word (D82): a fix that swaps the word teaches nothing
+    about it (TD-20: Gemma swapped it in 23 of 74 fixes). A dropped word on a "wrong" / "could-be-better" verdict
+    gets one retry (`retry(): raw model text`); still dropped, or a polished "natural" sentence without the word
+    → no fix. The verdict never changes."""
+    fix = shown_fix(d, sentence)
+    if not fix or uses_word(fix, word):
+        return fix
+    if d.get("verdict") == "natural":
+        return None
+    try:
+        raw = retry()
+        second, _ = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
+        fix = (second.get("fix") or "").strip() or None
+    except Exception as exc:
+        print(f"[practice] fix retry failed ({exc})")
+        return None
+    return fix if fix and uses_word(fix, word) else None
+
+
 def judge_sentence(word: str, definition: str, sentence: str, env: dict, meanings: list | None = None) -> tuple:
     """Jev first: ✓ when P(natural) ≥ NATURAL_AT (it only ever accepts, so one meaning is enough for it).
-    Otherwise the LLM gives verdict, reason, fix, seeing every meaning (D67). Jev failing falls
-    through to the LLM. → (result dict, call rows)."""
+    Otherwise the LLM gives verdict, reason, fix, seeing every meaning (D67); a fix must keep the word (D82).
+    Jev failing falls through to the LLM. → (result dict, call rows)."""
     calls = []
     try:
         p, row = typesafe.p_natural(word, definition, sentence)
@@ -413,12 +440,17 @@ def judge_sentence(word: str, definition: str, sentence: str, env: dict, meaning
     except Exception as exc:
         print(f"[practice] Jev failed, LLM judges ({exc})")
         p = None
-    raw, _ = G.call_model(JUDGE_PROMPT, judge_message(word, meanings or [definition], sentence), env,
-                          purpose="feedback")
+    user = judge_message(word, meanings or [definition], sentence)
+    raw, _ = G.call_model(JUDGE_PROMPT, user, env, purpose="feedback")
     calls.append(G.last_call())
     d, _ = json.JSONDecoder().raw_decode(raw[raw.index("{"):])
     verdict = d.get("verdict") if d.get("verdict") in ("natural", "could-be-better", "wrong") else "could-be-better"
-    return {"verdict": verdict, "reason": d.get("reason"), "fix": shown_fix(d | {"verdict": verdict}, sentence),
+
+    def retry():
+        text, _ = G.call_model(JUDGE_PROMPT, fix_retry_message(user, raw, word), env, purpose="feedback")
+        calls.append(G.last_call())
+        return text
+    return {"verdict": verdict, "reason": d.get("reason"), "fix": word_fix(d | {"verdict": verdict}, sentence, word, retry),
             "by": "llm", "p_natural": p}, calls
 
 

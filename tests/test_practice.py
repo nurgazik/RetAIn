@@ -28,7 +28,7 @@ def stubs(client, monkeypatch):
             return log(json.dumps({"sentence": f"The new plan will {word} the team's confidence this year.",
                                    "answer": word}))
         state["llm"] += 1
-        raw = json.dumps({"verdict": state["verdict"], "reason": "r", "fix": "f"})
+        raw = json.dumps({"verdict": state["verdict"], "reason": "r", "fix": "f " + word.split("\n")[0]})  # D82: keeps the word
         return log(raw)
 
     monkeypatch.setattr(practice.G, "call_model", fake_model)
@@ -115,7 +115,7 @@ def test_unsure_jev_hands_the_sentence_to_the_llm(client, stubs):
     stubs["p"] = 0.4
     item = today(client)["items"][0]
     r = client.post("/v1/practice/write", json={"word_id": item["word_id"], "answer": f"They {item['word']} it badly."})
-    assert {k: answer(r)[k] for k in ("verdict", "reason", "fix")} == {"verdict": "wrong", "reason": "r", "fix": "f"}
+    assert {k: answer(r)[k] for k in ("verdict", "reason", "fix")} == {"verdict": "wrong", "reason": "r", "fix": "f " + item["word"]}
     assert stubs["llm"] == 1
 
 
@@ -531,6 +531,23 @@ def test_the_shown_sentence_is_polish_when_the_meaning_is_right():
     assert shown_fix({"verdict": "wrong", "polished": polished, "fix": "usage fix"}, s) == "usage fix"
     assert shown_fix({"verdict": "could-be-better", "polished": polished, "fix": None}, s) == polished
 
+
+
+def test_a_fix_must_keep_the_word():
+    """D82: a fix that swaps the target word teaches nothing about it: one retry, then no fix at all."""
+    from service.practice import word_fix
+    s = "He abdicated the bus at the last stop."
+    wrong = {"verdict": "wrong", "polished": s, "fix": "He abandoned the bus at the last stop."}
+    asked = []
+    retry = lambda: (asked.append(1), '{"fix": "He abdicated his seat on the bus at the last stop."}')[1]
+    assert word_fix(wrong, s, "abdicate", retry) == "He abdicated his seat on the bus at the last stop."
+    assert word_fix(wrong, s, "abdicate", lambda: '{"fix": "He left the bus."}') is None      # dropped again
+    assert word_fix(wrong, s, "abdicate", lambda: "not json") is None                         # retry broke
+    asked.clear()
+    kept = {"verdict": "could-be-better", "polished": s, "fix": "He abdicated responsibility on the bus."}
+    assert word_fix(kept, s, "abdicate", retry) == kept["fix"] and not asked                   # no retry needed
+    natural = {"verdict": "natural", "polished": "The bus left.", "fix": None}
+    assert word_fix(natural, s, "abdicate", retry) is None and not asked                      # polish only: dropped
 
 # ---------------------------------------------------------------- D69: hangman
 

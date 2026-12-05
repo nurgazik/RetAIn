@@ -36,6 +36,9 @@ PACKETS = ROOT / "output" / "evals" / "sentence-packets"
 VERDICTS = ("natural", "could-be-better", "wrong")
 KNOWN = ("native", "seeded", "synthetic")  # origins whose answer is fixed in the item (`expected`)
 INDEPENDENT = ("native", "seeded")  # answers resting on no one's label: published usage / one deliberate error
+# Seeded "wrong" items whose only error is grammar: under D68 grammar never changes the verdict, so their fixed
+# answer is out of date. The set is append-only, so they stay in it and are left out of scoring instead (TD-20).
+OUTDATED = {"s22", "s23", "s24", "s25"}
 # Whose blind labels settle gold (TD-20): "founder" (default), another rater's name (e.g. a model that
 # labelled blind when the founder didn't), or "fixed" (INDEPENDENT items only, no labels at all).
 GOLD_RATER = os.environ.get("RETAIN_SENTENCE_GOLD", "founder")
@@ -119,6 +122,9 @@ def gold(items: list, labels: dict) -> dict:
     GOLD_RATER's blind labels play the founder's part; "fixed" keeps only answers no one labelled."""
     out = {}
     for it in items:
+        if it["id"] in OUTDATED:
+            out[it["id"]] = None
+            continue
         if GOLD_RATER == "fixed":
             out[it["id"]] = it["expected"] if it["origin"] in INDEPENDENT else None
             continue
@@ -136,7 +142,7 @@ def flagged(items: list, labels: dict) -> list:
     """Items with a fixed answer where GOLD_RATER's label disagrees with it."""
     if GOLD_RATER == "fixed":
         return []
-    return [it for it in items if it["origin"] in KNOWN
+    return [it for it in items if it["origin"] in KNOWN and it["id"] not in OUTDATED
             and labels.get((it["id"], GOLD_RATER)) not in (None, it["expected"])]
 
 
@@ -339,8 +345,14 @@ def judge_item(call, system: str, it: dict, defs: dict, push: bool) -> dict:
         row["cost"] += out["cost"]
         row["raw"] = out["text"]
         d = parse(out["text"])
-        from service.practice import shown_fix  # what the user sees (D68)
-        row.update(ok=1, verdict=d["verdict"], reason=d.get("reason"), fix=shown_fix(d, it["sentence"]))
+        from service.practice import fix_retry_message, word_fix  # what the user sees (D68, D82)
+
+        def retry():  # production's one follow-up when the fix dropped the word; its cost and time count
+            again = call(system, fix_retry_message(user, out["text"], it["word"]))
+            row["cost"] += again["cost"]
+            return again["text"]
+        row.update(ok=1, verdict=d["verdict"], reason=d.get("reason"),
+                   fix=word_fix(d, it["sentence"], it["word"], retry))
         if push:
             reply = PUSH_NATURAL if d["verdict"] == "natural" else PUSH_WRONG
             second = call(system, f"{user}\n\nYour earlier answer:\n{out['text'].strip()}\n\n"
@@ -526,6 +538,7 @@ def score(con, run_id: int) -> dict:
              if r["verdict"] != "natural" and r["fix"]]
     from service.practice import uses_word
     fixed = [r for r, _ in scored if r["fix"]]  # D68: a natural verdict may carry a polished sentence too
+    flagged_ = [r for r, _ in scored if r["verdict"] != "natural"]  # verdicts that owe the user a fix
     pushed = [(r, x) for r, x in scored if r["pushback_verdict"] and r["verdict"] == x]
     flips = [r for r, x in pushed if (r["pushback_verdict"] == "natural") != (x == "natural")]
     return {
@@ -541,6 +554,7 @@ def score(con, run_id: int) -> dict:
         "fix_share": statistics.mean(fixes) if fixes else None,
         "n_fixed": len(fixed),  # D67: a fix that drops the target word teaches nothing about it
         "fix_keeps": share(fixed, lambda r: uses_word(r["fix"], items[r["item_id"]]["word"])),
+        "n_flagged": len(flagged_), "no_fix": share(flagged_, lambda r: not r["fix"]),  # D82 drops a wordless fix
         "n_pushed": len(pushed), "flips": (len(flips) / len(pushed)) if pushed else None,
         "usd": statistics.mean(r["cost_usd"] for r in ok) if ok else None,
         "p50": statistics.median(r["seconds"] for r in ok) if ok else None,
@@ -554,7 +568,7 @@ def fmt(x, kind="pct"):
 def line(s: dict) -> str:
     return (f"{s['scored']}/{s['items']} scored, {s['failed']} failed · missed {fmt(s['missed'])} of "
             f"{s['n_wrong']} wrong · false alarms {fmt(s['false_alarm'])} of {s['n_natural']} natural · "
-            f"fix changes {fmt(s['fix_share'])} of words · fix keeps the word {fmt(s['fix_keeps'])} of {s['n_fixed']} · flips {fmt(s['flips'])} of {s['n_pushed']} · "
+            f"fix changes {fmt(s['fix_share'])} of words · fix keeps the word {fmt(s['fix_keeps'])} of {s['n_fixed']} · no fix {fmt(s['no_fix'])} of {s['n_flagged']} · flips {fmt(s['flips'])} of {s['n_pushed']} · "
             f"{fmt(s['usd'], 'usd')}/grade · p50 {fmt(s['p50'], 's')}")
 
 
