@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-05: exercise types research (UX-32).** What RetAIn doesn't test yet, with evidence: docs/exercise-types-research.md. Strongest gaps: collocation practice (no consumer app has it), "which meaning?" inside the reader, one paragraph with several words, a word's other meanings. Your own 62 sentences: 16 of 23 problems with the word were how it's used, not what it means. **Nothing decided: founder to answer §6.**
 **2026-12-05 (D83, D84): Jev checks fixes; Hangman wraps long words.** A "Try:" fix Jev scores below 0.5 is hidden (verdict and reason stay; 26% hidden on a fresh eval run); Jev down → fix shown. Words over 12 letters wrap onto rows of ≤12 (UX-30, hangman part). Service restarted; **not yet checked by the founder.**
 **2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Jev gate on every fix tested, not built: at a 0.5 cut-off it hides 12 of 13 bad fixes and 1 of 40 good (n = 62).
 **2026-11-30 (D81): long word cards show 5 meanings, then "Show all N meanings"** (UX-31 built); the buttons sit under meaning 5. None of the founder's 35 words has more than 5 meanings yet. **Checked by the founder in the simulator 2026-11-30.**
@@ -282,6 +283,18 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-05 — Exercise types research (UX-32)
+
+- Founder asked which exercise types help retention that RetAIn fundamentally lacks, before moving to TestFlight work.
+- Two research passes (learning science; 24 products, 5 exams, 2 teaching sources, 35 formats) → docs/exercise-types-research.md:
+  gap map on Nation's 18 aspects of knowing a word, evidence per candidate, candidates A–H scored against our rules, open questions.
+- Checked at the source: ILH Plus (composition +21.0% vs sentence +11.5% delayed), glossing meta-analysis (multiple-choice
+  glosses best), collocation meta-analysis (d = 1.415, N = 3,859), acquisition order (n = 314), second meanings (n = 66).
+  Cambridge handbook wording not fetched (PDF over 10 MB): marked unverified.
+- Founder's data (read only): fill-in 132/159, hangman 37/44, sentences 37 natural / 12 could be better / 13 wrong of 62;
+  the 25 non-natural reasons sorted by hand (one rater): collocation 9, word's grammar pattern 7, meaning 7, other 2.
+- Backlog UX-32 added. No code, no decision.
 
 ### 2026-12-05 — Jev checks fixes (D83); Hangman wraps long words (D84, UX-30)
 
