@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-06 (D90): four rarity bands, one word each.** Common ●●●● · Occasional ●●●○ (was "Advanced") · Uncommon ●●○○ · Rare ●○○○ (Rare and Very rare merged: less than once every 100 books). Server restarted and serving the new bands; app + tests updated. **Needs a fresh install from Xcode** (until then the old app shows "occasional" words as "Very rare"). Figma to follow (founder). **Figma drafts (same day):** word card with synonym pills + "with your note" screen (Light screens); Daily streak welcome screen, streak calendar and flame components in "Claude's drafts". Open: what the flame shows on a 1-day streak.
 **2026-12-06 (D89): synonyms on the word card.** Up to 3 pills under each meaning, most common first; only the synonyms Wiktionary's editors wrote (the Thesaurus-page clusters, 74% of links, are skipped as noise). No model, no cost. 179 of your 274 cards (278 of 961 meanings) have some; filled on the server already. Reference file rebuilt from a fresh dump (kaikki 2026-10-30, kept in `data/dictionary/`). Server live; **not yet checked by the founder** (simulator or phone). Pre-existing failing test, unrelated: ReaderPopupTests.testHeaderShowsDekAndSourceLine (date off by a day).
 **2026-12-06: Figma set up for the founder's screen design.** File "Incubator Projects - Personal", page RetAIn: colour variables (two one-mode collections, RetAIn Light / RetAIn Dark: the Starter plan allows one mode per collection), 12 text styles, 9 components on each light/dark board, a foundations section (colour + type), and 13 light screens built from fresh simulator screenshots (Practice flow, Words, word card, My Reads, reader, Profile, Settings). Founder iterating now. Dark screens wait for the holistic redesign (founder 2026-12-06). Open: Starter vs upgrade; two dark-mode contrast bugs found (right fill-in word 1.3:1, highlighter chip 2.7:1), no backlog item: founder will fix them in the holistic UI refresh.
 **2026-12-06: direction change: the founder designs screens in Figma; the assistant advises on UI.** Slice 1 (D88) stays (founder: "not bad for now"); slice 2 (end screen + streak tick) and later slices paused. The streak's place on the end screen was proposed, not decided. Figma MCP connected (account Nurgazy, Starter plan).
@@ -289,6 +290,20 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-06 — Figma: word card, Daily streak draft; rarity bands (D90)
+
+- Figma (Light screens): the word card now shows *uncouth* (real data; *abdicate* has no synonyms) with D89's synonym pills
+  (Light/Chip); new screen "Word card · with your note" (the founder's real note); Light/Dark Note card gained a "Show edit" link.
+- Figma ("Claude's drafts"): Daily streak welcome screen (flame with the streak number, month calendar in a paper card, Commence);
+  draft components: Light/Streak flame (Digits=1–2 / Digits=3, e.g. 289), Light/Icon/flame.fill, Light/Streak day
+  (Missed / Active = a single day, no flame / Streak = a run of 2+, joined by a band / Today / Future). Calendar is illustrative.
+  Flame hand-drawn (Figma AI illustration not used: it costs credits). Open: what the flame shows on a 1-day streak.
+- Rarity (D90, amends D61): "Advanced" named a learner level, not a frequency. Now four bands, one word each:
+  Common · Occasional · Uncommon · Rare, 4 dots. `src/service/rarity.py`, `Models.swift`, tests; service restarted, API checked
+  (dev account: 139 occasional, 94 uncommon, 1 rare, 1 common). Server tests 145/145; iOS 101/102 + 1 skipped (the known
+  ReaderPopupTests date failure). Needs a fresh install from Xcode. Correction: the 235-word account is the dev account; the
+  founder's is the 42-word one.
 
 ### 2026-12-05 — Micro-interactions: research (D87) and slice 1 (D88)
 

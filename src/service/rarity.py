@@ -1,4 +1,4 @@
-"""How common a word is (PRD D61): wordfreq's Zipf score of the word family, shown as five bands.
+"""How common a word is (PRD D61): wordfreq's Zipf score of the word family, shown as four bands (D90).
 
 Zipf = log10 of how often a word appears per billion words of mixed English (books, subtitles, news,
 web; wordfreq 3.1.1, data frozen around 2021, CC BY-SA 4.0). The family is the saved word plus the
@@ -12,8 +12,9 @@ from wordfreq import word_frequency
 from . import dictionary
 
 # (lowest Zipf, band), most common first. On an ~90,000-word book: Zipf 4 ≈ once a book,
-# 3 ≈ once in 10 books, 2 ≈ once in 100, 1 ≈ once in 1,000. Agreed with the founder 2026-10-29.
-BANDS = [(4.0, "common"), (3.0, "advanced"), (2.0, "uncommon"), (1.0, "rare"), (float("-inf"), "very-rare")]
+# 3 ≈ once in 10 books, 2 ≈ once in 100. Agreed with the founder 2026-10-29 (D61, five bands);
+# D90 (2026-12-06): four, one word each: "advanced" → "occasional", "very-rare" merged into "rare".
+BANDS = [(4.0, "common"), (3.0, "occasional"), (2.0, "uncommon"), (float("-inf"), "rare")]
 
 
 def zipf(word: str) -> float:

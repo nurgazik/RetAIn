@@ -40,24 +40,24 @@ struct Card: Codable, Hashable {
 }
 
 /// How common a word is (D61): wordfreq's Zipf score of the word family (src/service/rarity.py),
-/// in five bands. More filled dots = more common, as in Collins' frequency bands.
+/// in four bands, one word each (D90). More filled dots = more common, as in Collins' frequency bands.
 struct Rarity: Codable, Hashable {
     let zipf: Double
-    let band: String              // common | advanced | uncommon | rare | very-rare
+    let band: String              // common | occasional | uncommon | rare
 
+    static let levels = 4
     private var info: (label: String, level: Int, often: String) {
         switch band {
-        case "common": ("Common", 5, "about once a book or more")
-        case "advanced": ("Advanced", 4, "about once every 1–10 books")
-        case "uncommon": ("Uncommon", 3, "about once every 10–100 books")
-        case "rare": ("Rare", 2, "about once every 100–1,000 books")
-        default: ("Very rare", 1, "less than once in 1,000 books")
+        case "common": ("Common", 4, "about once a book or more")
+        case "occasional": ("Occasional", 3, "about once every 1–10 books")
+        case "uncommon": ("Uncommon", 2, "about once every 10–100 books")
+        default: ("Rare", 1, "less than once every 100 books")
         }
     }
     var label: String { info.label }
     /// "You'd meet it …", on an ~90,000-word book.
     var often: String { info.often }
-    var dots: String { String(repeating: "●", count: info.level) + String(repeating: "○", count: 5 - info.level) }
+    var dots: String { String(repeating: "●", count: info.level) + String(repeating: "○", count: Self.levels - info.level) }
 }
 
 struct Piece: Codable, Identifiable, Hashable {

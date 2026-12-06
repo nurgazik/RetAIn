@@ -145,12 +145,12 @@ def test_rarity_counts_the_word_family(dictionary):
 def test_rarity_bands():
     from service.rarity import band
     assert [band(z) for z in (5.6, 4.0, 3.99, 3.0, 2.0, 1.99, 1.0, 0.99, 0.0)] == [
-        "common", "common", "advanced", "advanced", "uncommon", "rare", "rare", "very-rare", "very-rare"]
+        "common", "common", "occasional", "occasional", "uncommon", "rare", "rare", "rare", "rare"]
 
 
 def test_every_card_carries_its_rarity(client, dictionary):
     w = client.post("/v1/words", json={"word": "linchpin"}).json()
-    assert w["card"]["rarity"]["band"] in ("advanced", "uncommon") and w["card"]["rarity"]["zipf"] > 2
+    assert w["card"]["rarity"]["band"] in ("occasional", "uncommon") and w["card"]["rarity"]["zipf"] > 2
     rizz = client.post("/v1/words", json={"word": "rizz"}).json()  # a model-written card is scored too
     assert rizz["card"]["rarity"] is not None
     bad = client.post("/v1/words", json={"word": "zzqx"}).json()   # unverified: no card, no rarity

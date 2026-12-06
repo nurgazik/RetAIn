@@ -41,7 +41,7 @@ a Jev candidate, D54).
 - **Siri's spelling check is the unverified flag.** A misheard word usually isn't in the
   dictionary, so Siri says "check the spelling" and shows what it saved.
 - **At most one model call per new word, zero for a word already in the shared list.**
-- **Rarity is data, not a model.** Every card gets a band (Common … Very rare) from wordfreq's
+- **Rarity is data, not a model.** Every card gets a band (Common … Rare; four since D90) from wordfreq's
   frequency of the word and its inflections, so a rare find like "agelast" says so at once.
 - **Saving a deleted word again starts fresh** (D62): learning, no old note, a new schedule.
 - **The note is the user's, and stays theirs.** It lives on their own word row, never on the

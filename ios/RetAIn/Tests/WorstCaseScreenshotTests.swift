@@ -17,7 +17,7 @@ final class WorstCaseScreenshotTests: XCTestCase {
     func testWordCardWithSeventeenMeanings() throws {
         let card = Card(headword: "undercut", source: "wiktionary", ipa: [.init(ipa: "/ˈʌndə(ɹ)kʌt/", tags: [])],
                         sourceUrl: "https://en.wiktionary.org/wiki/undercut", senses: try Self.undercutSenses(),
-                        rarity: Rarity(zipf: 3.28, band: "advanced"))
+                        rarity: Rarity(zipf: 3.28, band: "occasional"))
         let word = Word(id: 1, word: "undercut", pos: nil, definition: "", status: "learning", added: "2026-11-30",
                         servings: 3, card: card)
         for (name, size) in Self.sizes {
@@ -48,7 +48,7 @@ final class WorstCaseScreenshotTests: XCTestCase {
                                        tags: [], examples: [],
                                        synonyms: ["throw away", "make ducks and drakes of", "play ducks and drakes with"]),
                                  .init(pos: "verb", gloss: "To scatter.", tags: [], examples: [], synonyms: ["waste", "blow", "lavish"])],
-                        rarity: Rarity(zipf: 3.23, band: "advanced"))
+                        rarity: Rarity(zipf: 3.23, band: "occasional"))
         let word = Word(id: 3, word: "squander", pos: nil, definition: "", status: "learning", added: "2026-12-06",
                         servings: 0, card: card)
         for (name, size) in Self.sizes {

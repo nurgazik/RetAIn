@@ -43,15 +43,19 @@ final class WordCardTests: XCTestCase {
         XCTAssertFalse(w.isUnverified)
     }
 
-    /// D61: the server's band → dots, label and "how often" line; a card cached before D61 has none.
+    /// D61/D90: the server's band → dots, label and "how often" line; a card cached before D61 has none.
     func testRarityBands() throws {
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
         let card = #"{"headword":"exigency","source":"wiktionary","ipa":[],"senses":[],"rarity":{"zipf":2.3,"band":"uncommon"}}"#
         let r = try XCTUnwrap(try d.decode(Card.self, from: Data(card.utf8)).rarity)
-        XCTAssertEqual(r.dots, "●●●○○"); XCTAssertEqual(r.label, "Uncommon")
+        XCTAssertEqual(r.dots, "●●○○"); XCTAssertEqual(r.label, "Uncommon")
         XCTAssertEqual(r.often, "about once every 10–100 books")
-        XCTAssertEqual(Rarity(zipf: 0, band: "very-rare").dots, "●○○○○")
-        XCTAssertEqual(Rarity(zipf: 5, band: "common").dots, "●●●●●")
+        let occasional = Rarity(zipf: 3.3, band: "occasional")
+        XCTAssertEqual(occasional.dots, "●●●○"); XCTAssertEqual(occasional.label, "Occasional")
+        let rare = Rarity(zipf: 0, band: "rare")
+        XCTAssertEqual(rare.dots, "●○○○"); XCTAssertEqual(rare.label, "Rare")
+        XCTAssertEqual(rare.often, "less than once every 100 books")
+        XCTAssertEqual(Rarity(zipf: 5, band: "common").dots, "●●●●")
         XCTAssertNil(try d.decode(Card.self, from: Data(#"{"headword":"x","source":"model","ipa":[],"senses":[]}"#.utf8)).rarity)
     }
 
