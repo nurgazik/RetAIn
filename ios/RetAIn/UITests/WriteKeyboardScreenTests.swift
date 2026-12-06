@@ -1,19 +1,13 @@
 import XCTest
 
 /// "Use it or explain it": with the keyboard up, the field and Check stay in view (2026-11-16).
-/// Screenshots go to $SHOTS_DIR/retain-write-keyboard.
+/// Reached through today's practice (D86). Screenshots go to $SHOTS_DIR/retain-write-keyboard.
 final class WriteKeyboardScreenTests: XCTestCase {
     func testTheFieldStaysAboveTheKeyboard() throws {
         let app = XCUIApplication()
         app.launch()
-        let tab = app.tabBars.buttons["Practice"]
-        guard tab.waitForExistence(timeout: 10) else { throw XCTSkip("not signed in on this simulator") }
-        tab.tap()
-        if app.alerts.firstMatch.waitForExistence(timeout: 3) { app.alerts.buttons["Not now"].tap() }
-        let card = app.buttons.containing(.staticText, identifier: "Use it or explain it").firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 60), "chooser didn't load")
-        guard card.isEnabled else { throw XCTSkip("no sentence left today") }
-        card.tap()
+        guard app.openPractice() else { throw XCTSkip("not signed in on this simulator") }
+        guard app.goToPracticeCard("write") else { throw XCTSkip("no sentence came up") }
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 30))
         let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory())

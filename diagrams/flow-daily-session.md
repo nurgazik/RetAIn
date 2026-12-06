@@ -1,12 +1,12 @@
 # User flow: today's practice (the daily session)
 
-**Status: built 2026-12-05** (PRD D85; backlog UX-33): `ios/RetAIn/App/PracticeView.swift` (`DailySession`, the
+**Status: built 2026-12-05** (PRD D85, D86; backlog UX-33): `ios/RetAIn/App/PracticeView.swift` (`DailySession`, the
 session screen and end screen). No server change, no model calls of its own: each card is one of the existing
 exercises ([fill-in](flow-fill-in-the-word.md), [hangman](flow-hangman.md), [use it or explain it](flow-use-it-or-explain-it.md)).
 
 ```mermaid
 flowchart TD
-    O([You open Practice]) --> CARD["Today's practice card<br/>goal = 15, or everything available today if less<br/>done = exercises answered today, any way (D85)"]:::code
+    O([You open Practice]) --> CARD["Today's practice card<br/>goal = 15, or everything available today if less<br/>done = exercises answered today (D85)"]:::code
     CARD -- "done < goal" --> START([Start / Continue])
     CARD -- "done ≥ goal" --> KG([Done for today ✓ · Keep going])
     START --> PICK{"Code: next in the cycle<br/>fill-in → hangman → use it<br/>(position = done mod 3)"}:::code
@@ -31,6 +31,6 @@ flowchart TD
 - **Each exercise keeps its own rounds (D79):** the session takes one word at a time from each exercise's claimed
   round, so the three usually see different words; with few words they share, and every exercise still does a word
   at most once a day.
-- **The single exercises stay** under "Practise one exercise" with their rounds of 5 and the "Round done"
-  checkpoint (D57); answers there count toward the 15 too.
+- **The session is the only way in (D86):** the Practice tab is just this card; the single-exercise tiles and the
+  list of today's words were removed.
 - **Streak and XP unchanged** (D74, D76): any answer keeps the streak; the session is a separate daily win.

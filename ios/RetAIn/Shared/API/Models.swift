@@ -126,11 +126,6 @@ struct PracticeSet: Codable {
     var remaining: [String: Int]? = nil
 
     var left: Int { remaining?.values.reduce(0, +) ?? 0 }
-    /// Words practised today (either exercise, or retained) / every learning word in the list.
-    var wordProgress: (done: Int, total: Int) { (items.filter(\.practised).count, items.count + left) }
-    var isDone: Bool { let p = wordProgress; return p.done == p.total }
-    /// Words in today's rounds still untouched that have no fill-in sentence (the checks rejected them all).
-    var withoutFill: [PracticeItem] { items.filter { $0.fill == nil && !$0.practised } }
 }
 struct PracticeItem: Codable, Identifiable, Hashable {
     let wordId: Int
@@ -144,9 +139,6 @@ struct PracticeItem: Codable, Identifiable, Hashable {
     var part: String? = nil   // today | ahead: due when it joined or not (the server's schedule rule, D66)
     var rounds: [String: Int]? = nil   // D79: the exercises that claimed it (by raw value), each with its round number
     var id: Int { wordId }
-    var practised: Bool {
-        attempts.fill != nil || attempts.write != nil || attempts.hangman != nil || attempts.meaning != nil || status == "retained"
-    }
     struct Fill: Codable, Hashable {
         let text: String; let source: String; let answer: String?
         var letters: Int? = nil     // the answer's length, for the gap's letter slots (D65); the word stays hidden

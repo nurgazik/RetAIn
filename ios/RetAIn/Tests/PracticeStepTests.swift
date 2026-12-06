@@ -1,7 +1,7 @@
 import XCTest
 @testable import RetAIn
 
-/// The exercises are independent (D57): each has its own next word and progress, and its own rounds (D79).
+/// Each exercise has its own next word and its own rounds (D79); today's practice (D85) cycles through them.
 final class PracticeStepTests: XCTestCase {
     /// By default every exercise has claimed the word in its round `round` (D79); `claimed` narrows that.
     private func item(_ id: Int, fill: Bool = true, filled: Bool = false, written: Bool = false,
@@ -14,26 +14,10 @@ final class PracticeStepTests: XCTestCase {
                             rounds: Dictionary(uniqueKeysWithValues: claimed.map { ($0.rawValue, round) }))
     }
 
-    // D66: one list — due and not-yet-due words walk together; words not yet in a round count as left.
+    // D66: one list — due and not-yet-due words walk together.
     func testOneListWalksInOrder() {
         let items = [item(1, filled: true), item(2, part: "ahead"), item(3)]
         XCTAssertEqual(PracticeExercise.fill.next(items), 1)
-        let p = PracticeExercise.fill.progress(items, remaining: 7)
-        XCTAssertEqual(p.done, 1); XCTAssertEqual(p.total, 10)
-    }
-
-    func testTheListIsDoneOnlyWhenEveryWordIsPractisedAndNoneAreLeft() {
-        var set = PracticeSet(day: "2026-10-28", items: [item(1, filled: true), item(2, written: true), item(3, status: "retained"),
-                                                       item(4, part: "ahead")], remaining: ["today": 0, "ahead": 12])
-        XCTAssertFalse(set.isDone)  // not-yet-due words are still on the list: no gate, no "done for today"
-        XCTAssertEqual(set.wordProgress.done, 3); XCTAssertEqual(set.wordProgress.total, 16)
-        set.items[3].attempts.write = set.items[1].attempts.write; set.remaining = ["today": 0, "ahead": 0]
-        XCTAssertTrue(set.isDone)
-    }
-
-    func testAWordWithoutAFillInIsListed() {
-        let set = PracticeSet(day: "2026-10-31", items: [item(1, fill: false), item(2, fill: false, written: true), item(3)])
-        XCTAssertEqual(set.withoutFill.map(\.wordId), [1])  // once written, it's practised: no longer listed
     }
 
     func testDecodesRemainingAndPart() throws {
@@ -76,7 +60,6 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertNil(PracticeExercise.hangman.next(items))  // nothing claimed yet: the app asks for a round
         XCTAssertEqual(PracticeExercise.hangman.more(set), 13)
         XCTAssertEqual(PracticeExercise.write.more(set), 8)    // fill's five + three not yet in the set
-        XCTAssertEqual(PracticeExercise.write.progress(items, remaining: set.left).total, 13)  // still the whole list
     }
 
     /// D79: a finished round → the checkpoint while words are left for this exercise, else back to the chooser.
@@ -101,7 +84,6 @@ final class PracticeStepTests: XCTestCase {
     func testAWordWithoutAFillInIsOnlyInWriting() {
         let items = [item(1, fill: false)]
         XCTAssertNil(PracticeExercise.fill.next(items))
-        XCTAssertEqual(PracticeExercise.fill.progress(items).total, 0)
         XCTAssertEqual(PracticeExercise.write.next(items), 0)
     }
 
@@ -110,27 +92,18 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertNil(PracticeExercise.fill.next(items)); XCTAssertNil(PracticeExercise.write.next(items))
     }
 
-    func testProgressIsPerExercise() {
-        let items = [item(1, filled: true), item(2, fill: false), item(3, written: true)]
-        let f = PracticeExercise.fill.progress(items), w = PracticeExercise.write.progress(items)
-        XCTAssertEqual(f.done, 1); XCTAssertEqual(f.total, 2)
-        XCTAssertEqual(w.done, 1); XCTAssertEqual(w.total, 3)
-    }
-
     // D78: "Use it or explain it" needs no fill-in sentence; an explanation or a sentence both finish the word there.
     func testAnExplanationFinishesUseItOrExplainIt() throws {
         let items = [item(1, fill: false), item(2, filled: true)]
         XCTAssertEqual(PracticeExercise.write.next(items), 0)
-        XCTAssertEqual(PracticeExercise.write.progress(items).total, 2)
         let json = #"{"day":"2026-11-25","items":[{"word_id":3,"word":"affable","definition":"d","box":0,"fill":null,"#
             + #""attempts":{"meaning":{"correct":null,"verdict":"close","reason":"r","fix":null,"answer":"polite"}},"#
             + #""status":"learning"}]}"#
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
         let s = try d.decode(PracticeSet.self, from: Data(json.utf8))
         XCTAssertEqual(s.items[0].attempts.meaning?.verdict, "close")
-        XCTAssertTrue(s.items[0].practised)
         XCTAssertNil(PracticeExercise.write.next(s.items))
-        XCTAssertEqual(PracticeExercise.write.progress(s.items).done, 1)
+        XCTAssertTrue(PracticeExercise.write.done(s.items[0]))
         let r = try d.decode(WriteResult.self, from: Data(
             #"{"kind":"meaning","verdict":"right","reason":null,"fix":null,"meanings":["(adj) a"]}"#.utf8))
         XCTAssertEqual(r.kind, "meaning"); XCTAssertEqual(r.meanings, ["(adj) a"])

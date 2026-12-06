@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D85); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D86); this file is the narrative timeline.
 
 ---
 
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-05 (D85): Today's practice built (UX-33).** Practice opens on a "Today's practice" card: 15 exercises (or everything available if fewer), ~7 min, cycling fill-in → hangman → use it; an end screen (exercises, words, XP, words back tomorrow) with Keep going (one more cycle of 3, then a light "+3" checkpoint) or Finish; "That's everything for today" when nothing is left. The single exercises stay below without the "N of M left" counts. App only, no server change; streak unchanged. Research: docs/daily-session-research.md. **Not yet checked by the founder** (simulator or phone).
+**2026-12-05 (D85): Today's practice built (UX-33).** Practice opens on a "Today's practice" card: 15 exercises (or everything available if fewer), ~7 min, cycling fill-in → hangman → use it; an end screen (exercises, words, XP, words back tomorrow) with Keep going (one more cycle of 3, then a light "+3" checkpoint) or Finish; "That's everything for today" when nothing is left. **D86 (same day): Practice is just that card** — the single-exercise tiles and "Words so far today" removed (Mark retained stays on the word card and in Words). App only, no server change; streak unchanged. Research: docs/daily-session-research.md. **Not yet checked by the founder** (simulator or phone).
 **2026-12-05: exercise types research (UX-32).** What RetAIn doesn't test yet, with evidence: docs/exercise-types-research.md. Strongest gaps: collocation practice (no consumer app has it), "which meaning?" inside the reader, one paragraph with several words, a word's other meanings. Your own 62 sentences: 16 of 23 problems with the word were how it's used, not what it means. **Nothing decided: founder to answer §6.**
 **2026-12-05 (D83, D84): Jev checks fixes; Hangman wraps long words.** A "Try:" fix Jev scores below 0.5 is hidden (verdict and reason stay; 26% hidden on a fresh eval run); Jev down → fix shown. Words over 12 letters wrap onto rows of ≤12 (UX-30, hangman part). Service restarted; **not yet checked by the founder.**
 **2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Jev gate on every fix tested, not built: at a 0.5 cut-off it hides 12 of 13 bad fixes and 1 of 40 good (n = 62).
@@ -284,6 +284,17 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-05 — Practice is one card (D86)
+
+- Founder: drop the three exercise tiles and "Words so far today" now that the session exists. Assistant agreed, named
+  the trade-offs (D57's free choice gone; one fewer place to mark retained; tests harder to aim). Streak on the tab: not decided, not added.
+- Built: `PracticeView.swift` loses the single-exercise screen, its checkpoint, the tiles and the word list; the session
+  card is centred and larger. Unused helpers removed (`progress`, `wordProgress`, `isDone`, `withoutFill`, `practised`).
+- UI tests now reach an exercise through the session (`UITests/PracticeUI.swift`): `DailySessionScreenTests`,
+  `SwipeBackScreenTests` (3), `WriteKeyboardScreenTests`, `PracticeScreenTests` (adds leave mid-session → Continue) pass;
+  17 `PracticeStepTests` pass. **Not passing, not from this change:** `HangmanNoteScreenTests` (the dev account has no
+  notes on its 235 learning words; the tests need some) and `ReaderPopupTests` (time-zone date bug, see the D85 entry).
 
 ### 2026-12-05 — Today's practice: a daily session with a finish line (D85, UX-33)
 
