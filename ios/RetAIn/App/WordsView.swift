@@ -127,7 +127,7 @@ struct WordsView: View {
             VStack(alignment: .leading) {
                 HStack {
                     Text(highlighted(w.word)).font(.body.weight(.bold))
-                    if let r = w.rarity { Text(r.dots).font(.caption2).foregroundStyle(.secondary).accessibilityLabel(r.label) }
+                    if let r = w.rarity { RarityIcon(band: r.band, scale: 0.6).accessibilityLabel(r.label) }
                     if let n = w.servings, n > 0 { Text("· \(n)").foregroundStyle(.secondary).font(.caption) }
                     if w.isUnverified { Text("Unverified").font(.caption2).foregroundStyle(.orange) }
                     if w.note?.isEmpty == false { Image(systemName: "note.text").font(.caption).foregroundStyle(.secondary).accessibilityLabel("Has a note") }

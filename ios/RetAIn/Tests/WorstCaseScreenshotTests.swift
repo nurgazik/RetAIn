@@ -40,6 +40,14 @@ final class WorstCaseScreenshotTests: XCTestCase {
         }
     }
 
+    /// D90: the rarity legend popover's content (all four icons, this word's band marked), at every text size:
+    /// its width is fixed, so large text must wrap rather than clip.
+    func testRarityLegend() throws {
+        for (name, size) in Self.sizes {
+            try shoot("rarity-legend-\(name)", RarityLegend(current: "uncommon").background(Color.card), width: Self.narrow, size: size)
+        }
+    }
+
     /// D89: synonym pills under a meaning. Worst real case: squander's two longest editor-written synonyms,
     /// which must stack rather than run off the edge at narrow width and large text.
     func testWordCardSynonymPills() throws {

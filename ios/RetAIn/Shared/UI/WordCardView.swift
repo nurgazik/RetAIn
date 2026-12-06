@@ -93,16 +93,9 @@ struct WordCardView: View {
                     } label: { Image(systemName: "speaker.wave.2") }
                         .buttonStyle(.borderless).accessibilityLabel("Pronounce")
                 }
+                if let r = word.rarity { RarityButton(rarity: r) }  // D61/D90: how often you'd meet it; tap for the legend
                 if word.card?.source == "model" { badge("Written by AI") }
                 if word.isUnverified { badge("Unverified") }
-            }
-            if let r = word.rarity {  // D61: how often you'd meet it
-                HStack(spacing: 6) {
-                    Text(r.dots).font(.caption).foregroundStyle(.tint)
-                    Text("\(r.label) · \(r.often)").font(.caption).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine).accessibilityLabel("\(r.label): you'd meet it \(r.often)")
-                .accessibilityIdentifier("rarity")
             }
         }
     }
