@@ -247,3 +247,27 @@ Ruled out:
   Oxford's, licensed to Apple.
 - **dictionaryapi.dev** — no data license, no SLA, returned HTTP 522 when tested.
 - **English Vocabulary Profile** — terms bar commercial use.
+
+### Synonyms from the same source (spike 2026-12-06, not yet a decision)
+
+Question: can a word card show synonyms without a new source? Wiktextract carries them
+(`synonyms` on a sense when Wiktionary ties them to a meaning, on the entry when it doesn't);
+our reference file drops them in `dictionary._trim`, so nothing downstream has them.
+Spike `spikes/wiktionary_synonyms.py` on the 274 shared cards (961 kept meanings; kaikki build
+2026-10-30, now kept in `data/dictionary/`; meanings matched by gloss: 960/961):
+
+- **Meaning-tied synonyms: 181/274 cards (66%), 290/961 meanings (30%); first meaning 51%.**
+  Word-level only (not tied to a meaning): 22 more cards. None at all: 71 (26%).
+- **74% of synonym links (2,587 of 3,477) are merged in from Wiktionary's Thesaurus pages**
+  (`source: "Thesaurus:complain"`): whole word clusters, up to 130 per meaning, mixed register
+  (bemoan → bitch, bellyache, grotch). The 890 links editors wrote on the entry itself are clean
+  (austere → stern, strict, forbidding, ascetic; squander → waste, lavish, splurge, throw away).
+- **Editor-written only: 179/274 cards, 278 meanings, first meaning 136/274; median 2 per
+  meaning (max 17)** — dropping Thesaurus costs 2 cards. Small residue: the headword itself in
+  its own list, untagged archaic words (sith), "see Thesaurus:…" text.
+- "More common than the word" (wordfreq) as the only filter is weak: it keeps homographs that
+  are common in another sense (bemoan → mean, keen; outstrip → cap, breach). Better as an order
+  than a filter.
+- Build path if chosen: keep synonyms in `_trim`, rebuild the reference file, a `synonyms`
+  column on `senses`, backfill (lookup only, no model), API → card. Licence unchanged (same
+  CC BY-SA source, attribution link already on every card).
