@@ -40,6 +40,22 @@ final class WorstCaseScreenshotTests: XCTestCase {
         }
     }
 
+    /// D89: synonym pills under a meaning. Worst real case: squander's two longest editor-written synonyms,
+    /// which must stack rather than run off the edge at narrow width and large text.
+    func testWordCardSynonymPills() throws {
+        let card = Card(headword: "squander", source: "wiktionary", ipa: [], sourceUrl: "https://en.wiktionary.org/wiki/squander",
+                        senses: [.init(pos: "verb", gloss: "To waste, lavish, splurge; to spend lavishly or profusely.",
+                                       tags: [], examples: [],
+                                       synonyms: ["throw away", "make ducks and drakes of", "play ducks and drakes with"]),
+                                 .init(pos: "verb", gloss: "To scatter.", tags: [], examples: [], synonyms: ["waste", "blow", "lavish"])],
+                        rarity: Rarity(zipf: 3.23, band: "advanced"))
+        let word = Word(id: 3, word: "squander", pos: nil, definition: "", status: "learning", added: "2026-12-06",
+                        servings: 0, card: card)
+        for (name, size) in Self.sizes {
+            try shoot("card-synonyms-\(name)", WordCardView(word: word, onStatus: { _ in }), width: Self.narrow, size: size)
+        }
+    }
+
     /// Hangman's tiles: 13 letters (the longest saved word today), then 18 and 19; over 12 they wrap (D84).
     func testHangmanLongWords() throws {
         for w in ["anachronistic", "disproportionately", "incomprehensibility"] {

@@ -3,7 +3,8 @@ examples, a shared card per headword reused by every user.
 
 Reference data: data/dictionary/wiktionary.db — a read-only SQLite file built once from
 kaikki.org's Wiktextract English dump (CC BY-SA 4.0), one row per English entry, trimmed to
-the fields a card needs. It is not app state: rebuilt wholesale when the dump is refreshed.
+the fields a card needs (incl. editor-written synonyms, D89). It is not app state: rebuilt
+wholesale when the dump is refreshed.
 
   python -m service.dictionary build [dump.jsonl]   build the reference file (~1 min)
   python -m service.dictionary backfill             cards for every word without one; fill
@@ -14,6 +15,8 @@ import re
 import sqlite3
 import sys
 
+from wordfreq import zipf_frequency
+
 from . import db
 from .config import ROOT
 
@@ -21,6 +24,7 @@ DICT_DIR = ROOT / "data" / "dictionary"
 DICT_PATH = DICT_DIR / "wiktionary.db"
 DROP = {"archaic", "obsolete", "rare", "dated"}  # senses a learner doesn't need (spike 2026-09-27)
 MAX_EXAMPLE_SENSES = 5  # the model writes examples for the first five meanings; undercut has 17
+MAX_SYNONYMS = 3        # pills per meaning on the card (D89)
 US, UK = {"US", "General-American"}, {"UK", "Received-Pronunciation"}
 
 EXAMPLES_SYSTEM = """You write example sentences for an advanced ESL learner's vocabulary card.
@@ -42,6 +46,21 @@ or {"real": false}"""
 
 # ---- reference file ------------------------------------------------------------------
 
+def _synonyms(links: list, word: str) -> list:
+    """Synonyms Wiktionary's editors wrote on this meaning (D89). Skipped: the word clusters merged in
+    from Thesaurus pages (they carry `source`; 74% of links, noisy: bemoan → bitch), archaic/obsolete/
+    rare/dated ones, pointers ("see Thesaurus:…") and the word itself. Wiktionary's order, no repeats."""
+    out = []
+    for x in links:
+        w = (x.get("word") or "").strip()
+        if (x.get("source") or not w or w.lower() == word or w.lower().startswith(("see ", "thesaurus:"))
+                or DROP & set(x.get("tags", []))):
+            continue
+        if w.lower() not in {o.lower() for o in out}:
+            out.append(w)
+    return out
+
+
 def _trim(e: dict) -> dict:
     """Keep what a card needs; the raw entry carries translations, etymology, templates…"""
     return {
@@ -50,6 +69,7 @@ def _trim(e: dict) -> dict:
             "glosses": s.get("glosses"), "tags": s.get("tags"),
             "form_of": [f["word"] for f in s.get("form_of", []) if f.get("word")],
             "alt_of": [f["word"] for f in s.get("alt_of", []) if f.get("word")],
+            "synonyms": _synonyms(s.get("synonyms", []), e["word"].lower()),
         }.items() if v} for s in e.get("senses", [])],
         "sounds": [{"ipa": x["ipa"], "tags": x.get("tags", [])} for x in e.get("sounds", []) if x.get("ipa")],
     }
@@ -78,6 +98,7 @@ def build(dump: pathlib.Path) -> None:
         n += len(batch)
     con.execute("CREATE INDEX idx_word ON entries (word)")
     con.execute("INSERT INTO meta VALUES ('dump', ?)", (dump.name,))
+    con.execute("INSERT INTO meta VALUES ('synonyms', '1')")  # built with D89's synonyms (see backfill_synonyms)
     con.commit()
     con.close()
     tmp.replace(DICT_PATH)
@@ -97,11 +118,17 @@ def _redirect(s: dict) -> list:
 def _kept(es: list) -> list:
     """A card's meanings: Wiktionary order, minus redirects, proper names (lowercasing merges
     "Ran" the surname into "ran") and archaic/obsolete/rare/dated senses."""
-    senses = [{"pos": e["pos"], "gloss": s["glosses"][-1], "tags": s.get("tags", [])}
+    senses = [{"pos": e["pos"], "gloss": s["glosses"][-1], "tags": s.get("tags", []),
+               "synonyms": ranked(s.get("synonyms", []))}
               for e in es if e["pos"] != "name" for s in e["senses"]
               if s.get("glosses") and not _redirect(s) and "form-of" not in s.get("tags", [])]
     # a heading note like "(obsolete except …)" can tag every sense (fraught): then keep them all
     return [s for s in senses if not DROP & set(s["tags"])] or senses
+
+
+def ranked(words: list) -> list:
+    """Most common first (wordfreq Zipf of the word or phrase as written); ties keep Wiktionary's order (D89)."""
+    return sorted(words, key=lambda w: -zipf_frequency(w, "en"))
 
 
 def lookup(word: str) -> dict | None:
@@ -177,9 +204,11 @@ def _insert_lexicon(con, headword: str, source: str, ipa: list, url: str | None,
                                                  rarity.zipf(headword)))
     lid = con.execute("SELECT id FROM lexicon WHERE headword=?", (headword,)).fetchone()[0]
     if cur.rowcount:
-        con.executemany("INSERT INTO senses (lexicon_id, ord, pos, gloss, tags, examples) VALUES (?,?,?,?,?,?)",
+        con.executemany("INSERT INTO senses (lexicon_id, ord, pos, gloss, tags, examples, synonyms) "
+                        "VALUES (?,?,?,?,?,?,?)",
                         [(lid, i, s["pos"], s["gloss"], json.dumps(s.get("tags", [])),
-                          json.dumps(s["examples"]) if s.get("examples") else None)
+                          json.dumps(s["examples"]) if s.get("examples") else None,
+                          json.dumps(s["synonyms"]) if "synonyms" in s else None)
                          for i, s in enumerate(senses, 1)])
     con.commit()
     return lid
@@ -257,8 +286,31 @@ def cards(con, lexicon_ids: set) -> dict:
     for s in con.execute(f"SELECT * FROM senses WHERE lexicon_id IN ({marks}) ORDER BY lexicon_id, ord", ids):
         out[s["lexicon_id"]]["senses"].append({"pos": s["pos"], "gloss": s["gloss"],
                                                "tags": json.loads(s["tags"] or "[]"),
-                                               "examples": json.loads(s["examples"] or "[]")})
+                                               "examples": json.loads(s["examples"] or "[]"),
+                                               "synonyms": json.loads(s["synonyms"] or "[]")[:MAX_SYNONYMS]})
     return out
+
+
+def backfill_synonyms(con) -> int:
+    """Synonyms for Wiktionary cards from before D89, matched to their meanings by gloss (a lookup, no
+    model). Waits for a reference file built with synonyms, so an old one can't fill everything with [].
+    Idempotent; returns the number of cards filled."""
+    if not DICT_PATH.exists():
+        return 0
+    ref = sqlite3.connect(f"file:{DICT_PATH}?mode=ro", uri=True)
+    try:
+        if not ref.execute("SELECT 1 FROM meta WHERE key='synonyms'").fetchone():
+            return 0
+    finally:
+        ref.close()
+    rows = con.execute("SELECT DISTINCT l.id, l.headword FROM lexicon l JOIN senses s ON s.lexicon_id = l.id "
+                       "WHERE l.source='wiktionary' AND s.synonyms IS NULL").fetchall()
+    for r in rows:
+        by_gloss = {s["gloss"]: s["synonyms"] for s in (lookup(r["headword"]) or {}).get("senses", [])}
+        for s in con.execute("SELECT id, gloss FROM senses WHERE lexicon_id=? AND synonyms IS NULL", (r["id"],)).fetchall():
+            con.execute("UPDATE senses SET synonyms=? WHERE id=?", (json.dumps(by_gloss.get(s["gloss"], [])), s["id"]))
+    con.commit()
+    return len(rows)
 
 
 def backfill() -> None:

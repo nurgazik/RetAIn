@@ -15,8 +15,9 @@ from .config import DAILY_CAP, MAX_CHARS, MIN_WORDS
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init()
-    con = db.connect()  # cards from before D61 get their rarity (local data, no model)
+    con = db.connect()  # cards from before D61 get their rarity, before D89 their synonyms (local data, no model)
     rarity.backfill(con)
+    dictionary.backfill_synonyms(con)
     con.close()
     # Recovery: a piece caught mid-generation by a restart is re-queued (generation is idempotent).
     con = db.connect()

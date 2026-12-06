@@ -20,6 +20,16 @@ final class WordCardTests: XCTestCase {
         XCTAssertEqual(w.firstDefinition, "To move quickly.")
         XCTAssertEqual(w.card?.senses.count, 2)
         XCTAssertFalse(w.isUnverified)
+        XCTAssertNil(w.card?.senses[0].synonyms)   // D89: cards cached before synonyms still decode
+    }
+
+    /// D89: each meaning carries up to 3 synonyms, most common first, as the server sends them.
+    func testSensesDecodeSynonyms() throws {
+        let card = #"{"headword":"austere","source":"wiktionary","ipa":[],"senses":[{"pos":"adj","gloss":"Grim.","tags":[],"examples":[],"synonyms":["strict","stern","forbidding"]},{"pos":"adj","gloss":"Harsh.","tags":[],"examples":[],"synonyms":[]}]}"#
+        let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
+        let c = try d.decode(Card.self, from: Data(card.utf8))
+        XCTAssertEqual(c.senses[0].synonyms, ["strict", "stern", "forbidding"])
+        XCTAssertEqual(c.senses[1].synonyms, [])
     }
 
     /// The widget reads words.json written by an older build (no card, no unverified).

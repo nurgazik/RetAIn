@@ -160,6 +160,7 @@ struct WordCardView: View {
                             .font(.caption.smallCaps()).foregroundStyle(.tint)
                     }
                     Text(s.gloss).font(.body)
+                    if let synonyms = s.synonyms, !synonyms.isEmpty { self.synonyms(synonyms) }
                     ForEach(s.examples, id: \.self) { Text("“\($0)”").font(.callout.italic()).foregroundStyle(.secondary) }
                 }
             }
@@ -204,6 +205,19 @@ struct WordCardView: View {
             }
             .font(.caption2).foregroundStyle(.secondary).padding(.top, 6)
         }
+    }
+
+    /// D89: the meaning's synonyms as pills, in one row; stacked when a long phrase or a large text size won't fit.
+    private func synonyms(_ words: [String]) -> some View {
+        let pills = ForEach(words, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true).chip() }  // wrap, never "…"
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { pills }
+            VStack(alignment: .leading, spacing: 4) { pills }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Synonyms: \(words.joined(separator: ", "))")
+        .accessibilityIdentifier("synonyms")
     }
 
     private func badge(_ s: String) -> some View {

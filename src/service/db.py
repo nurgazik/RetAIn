@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS senses (
     gloss       TEXT NOT NULL,
     tags        TEXT,                -- JSON ["formal", "figuratively", ...]
     examples    TEXT,                -- JSON ["...", ...] written by the model; NULL = not written yet
+    synonyms    TEXT,                -- JSON [...] editor-written Wiktionary synonyms, most common first (D89); NULL = not looked up
     UNIQUE (lexicon_id, ord)
 );
 CREATE TABLE IF NOT EXISTS pieces (
@@ -337,6 +338,7 @@ def init() -> None:
                  "ALTER TABLE practice_attempts ADD COLUMN hint TEXT",           # fill hint (D58)
                  "ALTER TABLE words ADD COLUMN note TEXT",                       # the user's note (D59)
                  "ALTER TABLE lexicon ADD COLUMN zipf REAL",                     # rarity (D61)
+                 "ALTER TABLE senses ADD COLUMN synonyms TEXT",                  # synonyms (D89)
                  "ALTER TABLE practice_sentences ADD COLUMN topic TEXT",         # fill-in setting (D73)
                  "ALTER TABLE practice_attempts ADD COLUMN box_before INTEGER",  # review log (D74)
                  "ALTER TABLE practice_attempts ADD COLUMN box_after INTEGER",

@@ -33,7 +33,10 @@ struct Card: Codable, Hashable {
     let senses: [Sense]
     var rarity: Rarity? = nil     // D61; nil on cards cached before it
     struct Pronunciation: Codable, Hashable { let ipa: String; let tags: [String] }
-    struct Sense: Codable, Hashable { let pos: String?; let gloss: String; let tags: [String]; let examples: [String] }
+    struct Sense: Codable, Hashable {
+        let pos: String?; let gloss: String; let tags: [String]; let examples: [String]
+        var synonyms: [String]? = nil   // D89: up to 3 editor-written Wiktionary synonyms, most common first; nil on cards cached before it
+    }
 }
 
 /// How common a word is (D61): wordfreq's Zipf score of the word family (src/service/rarity.py),

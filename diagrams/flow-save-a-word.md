@@ -1,6 +1,6 @@
 # User flow: save a word → its word card
 
-Decisions: PRD D48 (2026-09-27); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
+Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
 "Dictionary sources for word cards".
 
 ```mermaid
@@ -11,7 +11,7 @@ flowchart TD
     A([POST /v1/words]) --> B{Already in the<br/>shared list?}
     B -- yes --> Z([Return the saved card<br/>no model call, instant])
     B -- no --> C["Look up in Wiktionary<br/>(stored on our server;<br/>follows ran→run and spelling variants)"]
-    C -- found --> D["<b>From Wiktionary</b><br/>meanings in Wiktionary order<br/>part of speech · labels<br/>pronunciation · audio"]
+    C -- found --> D["<b>From Wiktionary</b><br/>meanings in Wiktionary order<br/>part of speech · labels<br/>pronunciation · audio<br/>synonyms per meaning (editor-written,<br/>most common first, 3 shown)"]
     D --> E["<b>Model adds only</b><br/>2–3 modern examples per meaning"]
     C -- not found --> F{"Model: is this a<br/>real English word?"}
     F -- yes --> G["<b>Model writes everything</b><br/>meaning(s) · part of speech · examples<br/>badge: written by AI"]
@@ -48,5 +48,8 @@ a Jev candidate, D54).
   shared card, and no model ever sees it. Saving the word again keeps it.
 - **Unverified words stay private.** They never enter the shared list, so one user's typo
   cannot become everyone's entry.
+- **Synonyms are the dictionary's, never the model's** (D89). Only the ones Wiktionary's editors
+  wrote on a meaning; Thesaurus-page clusters are skipped as noise. Ranked by wordfreq, 3 shown as
+  pills. A model-written card (word not in Wiktionary) has none.
 - **Meaning order is Wiktionary's**, minus senses tagged archaic, obsolete, rare or dated.
   Picking the meaning the user intended (from the sentence it came from) is deferred.

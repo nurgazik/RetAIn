@@ -7,7 +7,11 @@ import pytest
 FIXTURE = [  # Wiktextract-shaped entries
     {"word": "linchpin", "lang_code": "en", "pos": "noun",
      "senses": [{"glosses": ["A pin through an axle."]},
-                {"glosses": ["A person or thing critical to a system."], "tags": ["figuratively"]}],
+                {"glosses": ["A person or thing critical to a system."], "tags": ["figuratively"],
+                 "synonyms": [{"word": "keystone"}, {"word": "cornerstone"}, {"word": "mainstay"},
+                              {"word": "anchor"}, {"word": "Linchpin"}, {"word": "see Thesaurus:core"},
+                              {"word": "kingbolt", "tags": ["obsolete"]},
+                              {"word": "heart", "source": "Thesaurus:core"}]}],
      "sounds": [{"ipa": "/ˈlɪnt͡ʃˌpɪn/"}]},
     {"word": "run", "lang_code": "en", "pos": "verb", "senses": [{"glosses": ["To move quickly on foot."]}],
      "sounds": [{"ipa": "/ɹʌn/", "tags": ["US"]}]},
@@ -161,4 +165,40 @@ def test_cards_from_before_rarity_are_scored_on_startup(client, dictionary):
     con.execute("UPDATE lexicon SET zipf=NULL"); con.commit()
     assert rarity.backfill(con) >= 1 and rarity.backfill(con) == 0  # idempotent
     assert con.execute("SELECT zipf FROM lexicon WHERE headword='linchpin'").fetchone()[0] > 2
+    con.close()
+
+
+def test_cards_show_editor_written_synonyms_most_common_first(client, dictionary):
+    """D89: synonyms Wiktionary's editors wrote on a meaning, not Thesaurus clusters, archaic ones,
+    pointers or the word itself; most common first, at most 3 on the card."""
+    senses = client.post("/v1/words", json={"word": "linchpin"}).json()["card"]["senses"]
+    assert senses[0]["synonyms"] == []
+    assert senses[1]["synonyms"] == ["anchor", "keystone", "cornerstone"]  # wordfreq Zipf 4.02, 3.45, 3.39; mainstay (3.06) is 4th
+    assert len(dictionary) == 1  # still one model call (examples); synonyms are a lookup
+
+
+def test_cards_from_before_synonyms_get_them_on_startup(client, dictionary):
+    import service.db as db
+    import service.dictionary as D
+    client.post("/v1/words", json={"word": "linchpin"})
+    con = db.connect()
+    con.execute("UPDATE senses SET synonyms=NULL"); con.commit()
+    assert D.backfill_synonyms(con) == 1 and D.backfill_synonyms(con) == 0  # idempotent
+    rows = [r[0] for r in con.execute("SELECT synonyms FROM senses s JOIN lexicon l ON l.id = s.lexicon_id "
+                                      "WHERE l.headword='linchpin' ORDER BY ord")]
+    assert rows == ["[]", '["anchor", "keystone", "cornerstone", "mainstay"]']
+    con.close()
+
+
+def test_synonym_backfill_waits_for_a_reference_file_with_synonyms(client, dictionary):
+    import sqlite3
+    import service.db as db
+    import service.dictionary as D
+    client.post("/v1/words", json={"word": "linchpin"})
+    ref = sqlite3.connect(D.DICT_PATH)
+    ref.execute("DELETE FROM meta WHERE key='synonyms'"); ref.commit(); ref.close()  # an old build
+    con = db.connect()
+    con.execute("UPDATE senses SET synonyms=NULL"); con.commit()
+    assert D.backfill_synonyms(con) == 0
+    assert con.execute("SELECT COUNT(*) FROM senses WHERE synonyms IS NULL").fetchone()[0] > 0
     con.close()
