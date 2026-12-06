@@ -71,11 +71,13 @@ struct PointsChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let gained {
+                if let gained {   // D88: "+N" rises in and fades; no haptic (the answer already had one)
                     Text("+\(gained)").fontWeight(.semibold).foregroundStyle(Color.brandText)
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                        .transition(.asymmetric(insertion: .offset(y: 8).combined(with: .opacity),
+                                                removal: .offset(y: -6).combined(with: .opacity)))
                 }
                 Text(label).foregroundStyle(.primary)
+                    .contentTransition(.numericText(value: Double(points?.today ?? 0)))   // the total rolls
             }
             .font(.subheadline.monospacedDigit())
         }

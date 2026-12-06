@@ -46,6 +46,89 @@ extension Font {
     }
 }
 
+// MARK: motion and feedback (D88; docs/micro-interactions-research.md §6)
+// The more often a moment happens, the less motion it gets. Three springs, used everywhere; under Reduce Motion
+// every one becomes a short fade (callers pass `reduce`). Each haptic means one thing across the app.
+
+enum Motion {
+    /// Small confirmations: a letter landing, a mark appearing, a hint unfolding.
+    static let quick = Animation.snappy(duration: 0.2)
+    /// Anything that travels: the progress bar, card to card, numbers rolling.
+    static let move = Animation.smooth(duration: 0.35)
+    /// Once-a-day moments only; the one place with bounce.
+    static let celebrate = Animation.spring(duration: 0.5, bounce: 0.2)
+    /// What every token becomes under Reduce Motion.
+    static let fade = Animation.easeOut(duration: 0.2)
+
+    static func quick(_ reduce: Bool) -> Animation { reduce ? fade : quick }
+    static func move(_ reduce: Bool) -> Animation { reduce ? fade : move }
+}
+
+extension SensoryFeedback {
+    /// You got it: a right answer, a won game, the session done.
+    static let gotIt = SensoryFeedback.success
+    /// Nearly: "could be better", "close".
+    static let nearly = SensoryFeedback.warning
+    /// Not this time: a wrong answer or a wrong try.
+    static let notThisTime = SensoryFeedback.error
+    /// A value changed: a right hangman letter.
+    static let ticked = SensoryFeedback.selection
+    // Nothing on typing, the next card, hints, XP or opening the app.
+}
+
+extension View {
+    /// A right answer (D88): a highlighter stroke sweeps in behind the content, left to right (Reduce Motion: fades in).
+    func highlighterSweep(_ on: Bool = true) -> some View { modifier(HighlighterSweep(on: on)) }
+    /// A wrong try (D88): a red-pencil line draws across the content, left to right (Reduce Motion: fades in).
+    func pencilStrike() -> some View { modifier(PencilStrike()) }
+}
+
+private struct HighlighterSweep: ViewModifier {
+    let on: Bool
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    func body(content: Content) -> some View {
+        content
+            .background(alignment: .leading) {
+                GeometryReader { g in
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(Color.highlighter.opacity(0.85))
+                        .frame(width: (drawn || reduce) ? g.size.width + 8 : 0, height: g.size.height * 0.62)
+                        .opacity(reduce && !drawn ? 0 : 1)
+                        .offset(x: -4, y: g.size.height * 0.3)
+                }
+                .accessibilityHidden(true)
+            }
+            .onAppear { if on { draw() } }
+            .onChange(of: on) { _, now in if now { draw() } else { drawn = false } }
+    }
+
+    private func draw() {
+        withAnimation(reduce ? Motion.fade : .easeOut(duration: 0.18)) { drawn = true }
+    }
+}
+
+private struct PencilStrike: ViewModifier {
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .leading) {
+                GeometryReader { g in
+                    Capsule().fill(Color.red.opacity(0.85))
+                        .frame(width: (drawn || reduce) ? g.size.width + 4 : 0, height: 2)
+                        .opacity(reduce && !drawn ? 0 : 1)
+                        .rotationEffect(.degrees(-3))
+                        .offset(x: -2, y: g.size.height * 0.52)
+                }
+                .accessibilityHidden(true)
+            }
+            .onAppear { withAnimation(reduce ? Motion.fade : .easeOut(duration: 0.15)) { drawn = true } }
+    }
+}
+
 /// A chunky button: the face sits on a solid edge 4 pt below it and presses down onto it.
 struct ChunkyButtonStyle: ButtonStyle {
     enum Kind { case primary, secondary, destructive }
@@ -70,7 +153,7 @@ struct ChunkyButtonStyle: ButtonStyle {
             .padding(.bottom, 4)
             .opacity(enabled ? 1 : 0.45)
             .animation(.spring(response: 0.18, dampingFraction: 0.6), value: pressed)
-            .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: pressed) { _, now in now }   // snapped into place (D88)
     }
 }
 
@@ -127,10 +210,11 @@ extension View {
     }
 }
 
-/// A chunky progress bar: an ink-outlined track filled with highlighter.
+/// A chunky progress bar: an ink-outlined track filled with highlighter; it glides with the move spring (D88).
 struct InkProgress: View {
     let value: Double
     let total: Double
+    @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         GeometryReader { geo in
@@ -142,7 +226,7 @@ struct InkProgress: View {
             }
         }
         .frame(height: 14)
-        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: value)
+        .animation(Motion.move(reduce), value: value)
         .accessibilityElement()
         .accessibilityValue("\(Int(value)) of \(Int(total))")
     }

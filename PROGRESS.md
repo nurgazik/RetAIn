@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D87); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D88); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-05 (D88): motion system + in-session feedback built (slice 1).** Three springs and a haptic map in `Brand.swift`; right answers get a highlighter sweep + success haptic, wrong fill-in tries a red-pencil strike (no more shakes), sentence verdicts get haptics, cards slide like pages, XP rises and rolls, hints unfold. **Not yet checked by the founder on the phone** (feel can only be judged there). Next slices: end screen + streak; retained / share-sheet / Sounds toggle; audit the rest.
 **2026-12-05 (D87): look and feel direction + micro-interactions research.** Minimal UI, crafted micro-interactions, no mascot or characters, XP and streak only, sound off by default. Research and a proposed motion system (tokens, haptic map, moments map, build order; iOS 17 built-ins, no new dependency): docs/micro-interactions-research.md. **Nothing decided beyond D87: founder to react to §6.**
 **2026-12-05 (D85): Today's practice built (UX-33).** Practice opens on a "Today's practice" card: 15 exercises (or everything available if fewer), ~7 min, cycling fill-in → hangman → use it; an end screen (exercises, words, XP, words back tomorrow) with Keep going (one more cycle of 3, then a light "+3" checkpoint) or Finish; "That's everything for today" when nothing is left. **D86 (same day): Practice is just that card** — the single-exercise tiles and "Words so far today" removed (Mark retained stays on the word card and in Words). App only, no server change; streak unchanged. Research: docs/daily-session-research.md. **Not yet checked by the founder** (simulator or phone).
 **2026-12-05: exercise types research (UX-32).** What RetAIn doesn't test yet, with evidence: docs/exercise-types-research.md. Strongest gaps: collocation practice (no consumer app has it), "which meaning?" inside the reader, one paragraph with several words, a word's other meanings. Your own 62 sentences: 16 of 23 problems with the word were how it's used, not what it means. **Nothing decided: founder to answer §6.**
@@ -285,6 +286,17 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-05 — Micro-interactions: research (D87) and slice 1 (D88)
+
+- Founder: the app should feel crafted like Duolingo, but minimal: no mascot or characters, XP and streak only, sound off by default (D87).
+- Research (2 parallel passes; Apple HIG and Family quotes checked): docs/micro-interactions-research.md. Rule: the more often a
+  moment happens, the less motion it gets. iOS 17 built-ins cover everything; Pow/Lottie/Rive/Vortex not needed.
+- Built slice 1 (D88): `Motion` springs, `SensoryFeedback` meanings, `highlighterSweep` and `pencilStrike` in `Brand.swift`;
+  `FillSentence.swift` and `HangmanView.swift` lose their shakes; `PracticeView.swift` adds verdict haptics, page slides, XP roll, hint
+  unfolding; `ProfileView.swift` PointsChip rolls its number.
+- Tests: 104 pass (unit + DailySession, PracticeScreen, SwipeBack, WriteKeyboard UI tests); screenshots show the sweep and the strike.
+  Only failure: TD-15's reader date. Animations and haptics themselves can only be judged on the phone.
 
 ### 2026-12-05 — Practice is one card (D86)
 

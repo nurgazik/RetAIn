@@ -96,7 +96,7 @@ the app before copying anything.
 
 ---
 
-## 6. Proposed motion system (assistant's proposal; nothing decided)
+## 6. Motion system (proposed by the assistant; slice 1 built 2026-12-05, D88; the founder reacts on the phone)
 
 ### Motion tokens (one place: `Shared/UI/Brand.swift`)
 

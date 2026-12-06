@@ -18,6 +18,8 @@ struct HangmanGame: Equatable {
     /// A keyboard letter (spaces, hyphens and the like are shown from the start).
     func isKey(_ i: Int) -> Bool { Self.keys.contains(chars[i]) }
     func shown(_ i: Int) -> Bool { !isKey(i) || guesses.contains(chars[i]) }
+    /// Letters revealed so far (for the right-letter haptic, D88).
+    var shownCount: Int { letters.intersection(guesses).count }
 
     /// → whether the letter is in the word; repeats and guesses after the end are ignored.
     @discardableResult mutating func guess(_ c: Character) -> Bool {
@@ -65,7 +67,7 @@ struct HangmanCard: View {
                     .paperCard(radius: 14, edge: 2)
             } else if item.fill != nil {
                 Button {
-                    hinted = true
+                    withAnimation(Motion.quick(reduceMotion)) { hinted = true }   // the hint unfolds (D88)
                     EventQueue.shared.hinted(exercise: "hangman", wordId: item.wordId,
                                              detail: item.note?.isEmpty == false ? "sentence+note" : "sentence")
                 } label: { Label("Hint", systemImage: "lightbulb").frame(maxWidth: .infinity) }
@@ -145,19 +147,13 @@ struct HangmanCard: View {
             }
         }
         .font(.system(size: cell * 0.9, weight: game.won ? .bold : .regular, design: .serif)).fontDesign(.serif)
+        .highlighterSweep(game.won)   // D88: a won word gets the right answer's highlighter stroke
         .animation(.spring(response: 0.3, dampingFraction: 0.55), value: game.guesses)
-        .keyframeAnimator(initialValue: 0.0, trigger: game.wrong) { view, x in
-            view.offset(x: reduceMotion ? 0 : x)
-        } keyframes: { _ in
-            KeyframeTrack {
-                CubicKeyframe(-10, duration: 0.06)
-                CubicKeyframe(9, duration: 0.08)
-                CubicKeyframe(-6, duration: 0.08)
-                CubicKeyframe(0, duration: 0.1)
-            }
-        }
-        .sensoryFeedback(.error, trigger: game.wrong)
-        .sensoryFeedback(.success, trigger: game.won)
+        // D88: no shake; a wrong letter dims a life, thickens the mist and flattens its key, with the error haptic.
+        // A right letter ticks (selection); the win is the success haptic.
+        .sensoryFeedback(.notThisTime, trigger: game.wrong)
+        .sensoryFeedback(.ticked, trigger: game.shownCount) { old, new in new > old && !game.won }
+        .sensoryFeedback(.gotIt, trigger: game.won) { _, now in now }
         .contentShape(Rectangle())
         .onTapGesture { if game.over { onOpenCard() } }  // the word's card, as in fill-in (D65)
         .accessibilityElement(children: .ignore)

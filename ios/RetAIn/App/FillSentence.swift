@@ -1,16 +1,16 @@
 import SwiftUI
 
 /// The fill-in sentence with a live gap (D65): one misty, stardusted tile per letter of the answer; typed
-/// letters condense out of the dust, with no judgment while typing. A wrong try shakes the gap and shows
-/// the wrong word in red (tap: its meaning, D58); a right one shows the word bold in the brand colour
-/// (tap: its card). Words and gap wrap
+/// letters condense out of the dust, with no judgment while typing. A wrong try shows the wrong word in red with a
+/// red-pencil line drawn through it (tap: its meaning, D58); a right one shows the word bold with a highlighter stroke
+/// swept in behind it (tap: its card). D88 replaced D65's shake: errors are quiet and corrective. Words and gap wrap
 /// together (FlowLayout), so the gap is a real view with a real width and can't hang off a line end.
 struct FillSentence: View {
     enum Gap: Equatable { case typing(String), wrong(String), solved(String) }
     let text: String            // the sentence with "_____" where the word goes
     let letters: Int
     let gap: Gap
-    var misses = 0              // wrong tries so far: each new one shakes the gap
+    var misses = 0              // wrong tries so far: each new one draws the strike again and plays the error haptic
     var active = false          // the keyboard is up: a caret blinks in the next cell
     var onTapWrong: () -> Void = {}
     var onTapSolved: () -> Void = {}
@@ -51,19 +51,8 @@ private struct LetterGap: View {
     var body: some View {
         content
             .padding(.horizontal, 2)
-            .keyframeAnimator(initialValue: 0.0, trigger: misses) { view, x in
-                view.offset(x: reduceMotion ? 0 : x)
-            } keyframes: { _ in
-                KeyframeTrack {
-                    CubicKeyframe(-10, duration: 0.06)
-                    CubicKeyframe(9, duration: 0.08)
-                    CubicKeyframe(-6, duration: 0.08)
-                    CubicKeyframe(3, duration: 0.08)
-                    CubicKeyframe(0, duration: 0.1)
-                }
-            }
-            .sensoryFeedback(.error, trigger: misses)
-            .sensoryFeedback(.success, trigger: solved)
+            .sensoryFeedback(.notThisTime, trigger: misses)
+            .sensoryFeedback(.gotIt, trigger: solved) { _, now in now }
     }
 
     private var solved: Bool { if case .solved = gap { true } else { false } }
@@ -72,12 +61,15 @@ private struct LetterGap: View {
         switch gap {
         case .solved(let word):
             Text(word).bold().foregroundStyle(Color.brandText)   // tap: the word's card
+                .highlighterSweep()
                 .onTapGesture(perform: onTapSolved)
                 .accessibilityIdentifier("solved-word")
                 .accessibilityAddTraits(.isButton)
-                .transition(.scale(scale: 0.7).combined(with: .opacity))
+                .transition(.opacity)
         case .wrong(let word):
-            Text(word).foregroundStyle(.red).underline()
+            Text(word).foregroundStyle(.red)
+                .pencilStrike()
+                .id(misses)   // each wrong try draws its line again
                 .onTapGesture(perform: onTapWrong)
                 .accessibilityAddTraits(.isButton)
         case .typing(let typed):

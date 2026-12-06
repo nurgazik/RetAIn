@@ -11,7 +11,7 @@ flowchart TD
     H -.-> G
     G --> C{"Phone: in the word?"}:::code
     C -- yes --> R["Every place it occurs condenses out of the dust"]:::code --> W{"Every letter shown?"}:::code
-    C -- no --> M["The row shakes · the mist thickens · a star dims"]:::code --> L{"6 wrong?"}:::code
+    C -- no --> M["The mist thickens · a star dims · the key goes flat (no shake, D88)"]:::code --> L{"6 wrong?"}:::code
     W -- no --> G
     L -- no --> G
     W -- yes --> WON([Won: the word in bold teal · tap it for its card])

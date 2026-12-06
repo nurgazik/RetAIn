@@ -112,6 +112,7 @@ struct PracticeView: View {
     @FocusState private var typing: Bool
     private static let writeInput = "write-input"   // the sentence field + Check, kept above the keyboard
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -201,11 +202,17 @@ struct PracticeView: View {
                     .padding(.horizontal).padding(.top, 4)
                 ScrollViewReader { proxy in
                     ScrollView {
-                        switch exercise {
-                        case .fill: fillCard(set.items[i])
-                        case .write: writeCard(set.items[i])
-                        case .hangman: hangmanCard(set.items[i])
+                        Group {
+                            switch exercise {
+                            case .fill: fillCard(set.items[i])
+                            case .write: writeCard(set.items[i])
+                            case .hangman: hangmanCard(set.items[i])
+                            }
                         }
+                        .id("\(exercise.rawValue)-\(set.items[i].wordId)")   // a new card is a new page (D88)
+                        .transition(reduceMotion ? .opacity : .asymmetric(
+                            insertion: .move(edge: .trailing).combined(with: .opacity),
+                            removal: .move(edge: .leading).combined(with: .opacity)))
                     }
                     .scrollDismissesKeyboard(.interactively)
                     // SwiftUI only scrolls a focused field until its caret peeks above the keyboard; the sentence
@@ -345,7 +352,9 @@ struct PracticeView: View {
         let hasNote = !(item.note ?? "").isEmpty
         return VStack(alignment: .leading, spacing: 16) {
             label("Use it or explain it", nil)
-            Text(item.word).font(.system(.largeTitle, design: .serif)).fontDesign(.serif).bold().accessibilityIdentifier("practice-word")
+            Text(item.word).font(.system(.largeTitle, design: .serif)).fontDesign(.serif).bold()
+                .highlighterSweep(["natural", "right"].contains(writeResult?.verdict ?? ""))   // a right answer (D88)
+                .accessibilityIdentifier("practice-word")
             if let r = writeResult {
                 Text(answer).font(.system(.body, design: .serif)).fontDesign(.serif).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -396,6 +405,14 @@ struct PracticeView: View {
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
         }
         .padding()
+        .sensoryFeedback(trigger: writeResult) { _, r in   // D88: one haptic per verdict, on the frame it shows
+            switch r?.verdict {
+            case "natural", "right": .gotIt
+            case "wrong": .notThisTime
+            case nil: nil
+            default: .nearly   // could be better, close
+            }
+        }
     }
 
     /// Every meaning on the word's card, shown after any answer (D78).
@@ -557,7 +574,7 @@ struct PracticeView: View {
                                                             seconds: Date().timeIntervalSince(appearedAt))
             inputError = nil; shown = index(item); took(r.points)
             if r.correct {  // done; ✓ in the summary only if right first time (D58)
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { fillResult = r }
+                withAnimation(Motion.quick(reduceMotion)) { fillResult = r }
                 let firstTry = item.fill?.wrong?.isEmpty ?? true
                 update(item.wordId) { $0.attempts.fill = .init(correct: firstTry ? 1 : 0, verdict: nil, reason: nil, fix: nil, answer: answer) }
             } else {  // try again: the word stays hidden; the wrong one goes in the blank
@@ -589,12 +606,12 @@ struct PracticeView: View {
     private func took(_ new: Points?) {
         guard let new else { return }
         let added = points.map { new.day == $0.day ? new.today - $0.today : new.today } ?? 0
-        points = new
+        withAnimation(Motion.move(reduceMotion)) { points = new }   // the total rolls (D88)
         guard added > 0 else { return }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { gained = added }
+        withAnimation(Motion.quick(reduceMotion)) { gained = added }   // "+N" rises in…
         Task {
-            try? await Task.sleep(for: .seconds(2))
-            withAnimation(.easeOut(duration: 0.3)) { if gained == added { gained = nil } }
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(Motion.fade) { if gained == added { gained = nil } }   // …and fades
         }
     }
 
@@ -604,7 +621,7 @@ struct PracticeView: View {
         do {
             let r = try await RetAInClient.shared.practiceHint(wordId: item.wordId)
             inputError = nil
-            update(item.wordId) { $0.fill?.hint = r.options }
+            withAnimation(Motion.quick(reduceMotion)) { update(item.wordId) { $0.fill?.hint = r.options } }   // pills unfold (D88)
             let shown = (try? JSONEncoder().encode(r.options)).flatMap { String(data: $0, encoding: .utf8) }
             EventQueue.shared.hinted(exercise: "fill", wordId: item.wordId, detail: shown, at: asked)
         } catch { inputError = error.localizedDescription }
@@ -625,7 +642,7 @@ struct PracticeView: View {
 
     /// The next hint (D78): the meaning, then the note. Logged like the other exercises' hints (D74).
     private func showHint(_ item: PracticeItem) {
-        hints += 1
+        withAnimation(Motion.quick(reduceMotion)) { hints += 1 }   // the hint unfolds (D88)
         EventQueue.shared.hinted(exercise: "write", wordId: item.wordId, detail: hints == 1 ? "meaning" : "note",
                                  at: EventQueue.now())
     }
@@ -633,8 +650,10 @@ struct PracticeView: View {
     /// On to the next word in this exercise; at the end of a round with more to come, the checkpoint;
     /// when the list is finished, back to the chooser (the reminder is offered the first time).
     private func advance() {
-        fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
-        exercise = nil; sessionStep()   // the next in the cycle, or a pause
+        withAnimation(Motion.move(reduceMotion)) {   // the next card slides in like a page (D88)
+            fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
+            exercise = nil; sessionStep()   // the next in the cycle, or a pause
+        }
     }
 
     private func offerReminder() {
