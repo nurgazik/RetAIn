@@ -6,6 +6,8 @@ import SwiftUI
 /// One list, no limit (D66): every learning word, due ones first; the user goes as far as they like, in
 /// rounds of five with a checkpoint between them. Each exercise claims its own rounds (D79), so each starts on words
 /// no exercise has had today. Words so far sit below, with Mark retained.
+/// On top, today's practice (D85, `DailySession`): 15 exercises cycling fill-in → hangman → use it, an end screen,
+/// then Keep going in cycles of 3; the single exercises stay below it.
 enum PracticeExercise: String, Hashable {
     case fill, write, hangman   // write: "Use it or explain it" (D78), answered by a sentence or an explanation
 
@@ -13,7 +15,8 @@ enum PracticeExercise: String, Hashable {
     func pending(_ item: PracticeItem) -> Bool {
         item.status == "learning" && !done(item) && (self != .fill || item.fill != nil)
     }
-    private func done(_ item: PracticeItem) -> Bool {
+    /// Whether this word has had this exercise today.
+    func done(_ item: PracticeItem) -> Bool {
         switch self {
         case .fill: item.attempts.fill != nil
         case .write: item.attempts.write != nil || item.attempts.meaning != nil
@@ -57,6 +60,36 @@ enum PracticeExercise: String, Hashable {
     }
 }
 
+/// Today's practice (D85; diagrams/flow-daily-session.md): 15 exercises a day, or everything available if less,
+/// cycling fill-in → hangman → use it. Worked out from today's answers, never stored (D74), so reopening the app
+/// resumes it; every answer today counts, whichever way it was reached.
+struct DailySession {
+    static let size = 15
+    static let cycle: [PracticeExercise] = [.fill, .hangman, .write]   // fastest first: the bar moves early (D85)
+    let practice: PracticeSet
+
+    /// Exercises answered today: one per word per exercise.
+    var done: Int { practice.items.reduce(0) { n, item in n + Self.cycle.filter { $0.done(item) }.count } }
+    /// Exercises still possible today: each exercise once per word, words not yet in the set included
+    /// (`left`, assumed to get a fill-in sentence).
+    var open: Int { Self.cycle.reduce(0) { n, e in n + practice.items.filter(e.pending).count } + Self.cycle.count * practice.left }
+    var goal: Int { min(Self.size, done + open) }
+    var reached: Bool { done >= goal }
+    /// About 27 s an exercise: the founder's mean answer times (fill-in 16, hangman 35, use it 30; n = 202).
+    var minutes: Int { max(1, Int((Double(goal) * 27 / 60).rounded())) }
+    /// The cycle from where today's count leaves it, so leaving and coming back keeps the turn.
+    var order: [PracticeExercise] { (0..<Self.cycle.count).map { Self.cycle[(done + $0) % Self.cycle.count] } }
+    /// Words with a miss today (any exercise): they come back tomorrow.
+    var missed: [PracticeItem] {
+        practice.items.filter { i in
+            let a = i.attempts
+            return a.fill?.correct == 0 || a.hangman?.correct == 0 || a.write?.verdict == "wrong" || a.meaning?.verdict == "wrong"
+        }
+    }
+    /// Words with at least one exercise today.
+    var words: Int { practice.items.filter { i in Self.cycle.contains { $0.done(i) } }.count }
+}
+
 struct PracticeView: View {
     var openProfile: () -> Void = {}
     @State private var points: Points?               // D76: today's XP against the best day, at the top
@@ -64,7 +97,19 @@ struct PracticeView: View {
     @State private var set: PracticeSet?
     @State private var error: String?
     @State private var loading = false
-    @State private var exercise: PracticeExercise?   // nil: the chooser
+    /// What's pushed over the chooser: one exercise (D57), or today's practice (D85).
+    enum Route: Hashable { case one(PracticeExercise), session }
+    /// Where today's practice paused: the 15 done, a Keep-going cycle of 3 done, or nothing left at all.
+    enum Stop { case goal, extra, empty }
+    @State private var route: Route?                 // nil: the chooser
+    @State private var sessionKind: PracticeExercise? // the session's card on screen
+    @State private var stop: Stop?
+    @State private var extraUntil: Int?              // Keep going: pause again at this many answers today
+    @State private var dry: Set<PracticeExercise> = [] // claimed a round and got nothing: skipped this session
+    /// The exercise on screen, in either route.
+    private var exercise: PracticeExercise? {
+        switch route { case .one(let k): k; case .session: sessionKind; case nil: nil }
+    }
     @State private var preparing = false             // a round is being prepared
     @State private var shown: Int?                   // the word on screen (stays while a result is shown)
     @State private var answer = ""
@@ -96,14 +141,19 @@ struct PracticeView: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             // An exercise is a real pushed screen: the system back button and edge swipe come with it.
             // (Until 2026-11-16 it swapped in place behind a hand-made "<", which had no swipe.)
-            .navigationDestination(item: $exercise) { kind in
-                exerciseScreen(kind)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.paper.ignoresSafeArea())
-                    .navigationTitle("Practice")
-                    .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
+            .navigationDestination(item: $route) { r in
+                Group {
+                    switch r {
+                    case .one(let kind): exerciseScreen(kind)
+                    case .session: sessionScreen()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.paper.ignoresSafeArea())
+                .navigationTitle(r == .session ? "Today's practice" : "Practice")
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             }
-            .onChange(of: exercise) { _, now in if now == nil { reset() } }   // back by button, swipe or code
+            .onChange(of: route) { _, now in if now == nil { reset() } }   // back by button, swipe or code
             .task { await load() }
             .onChange(of: scenePhase) { _, p in if p == .active, set != nil { Task { await load() } } }
             .sheet(item: $card) { w in  // as the reader's word sheet (D48)
@@ -137,8 +187,41 @@ struct PracticeView: View {
             checkpoint(set, exercise)
         } else if let set, let i = shown ?? exercise.next(set.items, day: set.day) {
             let p = exercise.progress(set.items, remaining: set.left)
+            exerciseBody(exercise, set, i, progress: (p.done, max(p.total, 1)))
+        } else {
+            Color.clear.task { leave() }   // nothing left in this exercise: back to the chooser
+        }
+    }
+
+    /// Today's practice (D85): the next card in the cycle, or where it paused.
+    @ViewBuilder private func sessionScreen() -> some View {
+        if let set, let stop {
+            sessionEnd(set, stop)
+        } else if let set, let k = sessionKind, let i = shown ?? k.next(set.items, day: set.day) {
+            exerciseBody(k, set, i, progress: sessionProgress(DailySession(practice: set)))
+        } else if let error = inputError {
+            VStack(spacing: 16) {
+                Text(error).font(.callout).foregroundStyle(.red)
+                Button { sessionStep() } label: { Text("Try again").frame(maxWidth: .infinity) }
+                    .buttonStyle(ChunkyButtonStyle())
+            }
+            .padding().frame(maxHeight: .infinity)
+        } else {
+            ProgressView("Getting your next words…")
+        }
+    }
+
+    /// The bar: towards the 15, then towards the end of the Keep-going cycle of 3.
+    private func sessionProgress(_ s: DailySession) -> (done: Int, total: Int) {
+        if let e = extraUntil { return (max(s.done - (e - DailySession.cycle.count), 0), DailySession.cycle.count) }
+        return (min(s.done, s.goal), max(s.goal, 1))
+    }
+
+    /// One exercise card under its progress bar; the same in a single exercise and in today's practice.
+    private func exerciseBody(_ exercise: PracticeExercise, _ set: PracticeSet, _ i: Int,
+                              progress p: (done: Int, total: Int)) -> some View {
             VStack(spacing: 0) {
-                InkProgress(value: Double(p.done), total: Double(max(p.total, 1)))
+                InkProgress(value: Double(p.done), total: Double(p.total))
                     .padding(.horizontal).padding(.top, 4)
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -165,9 +248,6 @@ struct PracticeView: View {
                     EventQueue.shared.shownInPractice(exercise: exercise.rawValue, wordId: set.items[i].wordId)
                 }
             }
-        } else {
-            Color.clear.task { leave() }   // nothing left in this exercise: back to the chooser
-        }
     }
 
     // MARK: fill in the word
@@ -378,24 +458,17 @@ struct PracticeView: View {
 
     // MARK: chooser
 
+    /// Today's practice on top (D85), the single exercises below it (D57), then today's words.
     private func chooser(_ set: PracticeSet) -> some View {
-        let words = set.wordProgress
-        return VStack(alignment: .leading, spacing: 14) {
-            Text("YOUR WORDS").font(.caption.bold()).foregroundStyle(.secondary)
-            if set.isDone {
-                Label("Every word practised today · \(words.total)", systemImage: "checkmark.seal.fill")
-                    .font(.title3.bold()).foregroundStyle(.green)
-            } else {
-                Text("\(words.done) of \(words.total) words practised today")
-                    .font(.callout).foregroundStyle(.secondary)
-                InkProgress(value: Double(words.done), total: Double(words.total)).accessibilityIdentifier("today-progress")
-                exerciseCard(.write, "Use it or explain it", "Use it in a sentence, or explain what it means", set)
-                exerciseCard(.fill, "Fill in the word", "Recall it from a sentence", set)
-                exerciseCard(.hangman, "Hangman", "Guess it letter by letter", set)
-                if !set.withoutFill.isEmpty {  // D66: say so rather than count them as done
-                    Text("No fill-in sentence today for \(set.withoutFill.map(\.word).joined(separator: ", ")): try \(set.withoutFill.count == 1 ? "it" : "them") in a sentence.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+        VStack(alignment: .leading, spacing: 14) {
+            sessionCard(DailySession(practice: set))
+            Text("PRACTISE ONE EXERCISE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 8)
+            exerciseCard(.write, "Use it or explain it", "Use it in a sentence, or explain what it means", set)
+            exerciseCard(.fill, "Fill in the word", "Recall it from a sentence", set)
+            exerciseCard(.hangman, "Hangman", "Guess it letter by letter", set)
+            if !set.withoutFill.isEmpty {  // D66: say so rather than count them as done
+                Text("No fill-in sentence today for \(set.withoutFill.map(\.word).joined(separator: ", ")): try \(set.withoutFill.count == 1 ? "it" : "them") in a sentence.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
             if !set.items.isEmpty {
@@ -420,6 +493,70 @@ struct PracticeView: View {
             }
         }
         .padding()
+    }
+
+    /// Today's practice (D85): its goal and progress, or done with Keep going.
+    private func sessionCard(_ s: DailySession) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("TODAY'S PRACTICE").font(.caption.bold()).foregroundStyle(.secondary)
+            if s.reached {
+                Label(s.open == 0 ? "That's everything for today" : "Done for today", systemImage: "checkmark.seal.fill")
+                    .font(.title3.bold()).foregroundStyle(.green)
+                Text("\(s.done) exercise\(s.done == 1 ? "" : "s") today").font(.callout).foregroundStyle(.secondary)
+                if s.open > 0 {
+                    Button { startSession() } label: { Text("Keep going").frame(maxWidth: .infinity) }
+                        .buttonStyle(ChunkyButtonStyle(kind: .secondary)).accessibilityIdentifier("session-start")
+                }
+            } else {
+                Text("\(s.goal) exercises · about \(s.minutes) min").font(.headline)
+                Text("Fill in, guess, then use it: one word each, in turn").font(.callout).foregroundStyle(.secondary)
+                InkProgress(value: Double(s.done), total: Double(s.goal)).accessibilityIdentifier("session-progress")
+                Button { startSession() } label: {
+                    Text(s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ChunkyButtonStyle()).disabled(preparing).accessibilityIdentifier("session-start")
+            }
+        }
+        .padding().frame(maxWidth: .infinity, alignment: .leading)
+        .paperCard()
+    }
+
+    /// Where today's practice pauses (D85): the full end screen at the goal or when nothing is left;
+    /// a light checkpoint after each Keep-going cycle of 3.
+    private func sessionEnd(_ set: PracticeSet, _ stop: Stop) -> some View {
+        let s = DailySession(practice: set)
+        let finished = stop == .empty || s.open == 0
+        return ScrollView {
+            VStack(spacing: 16) {
+                if stop == .extra && !finished {
+                    Label("+\(DailySession.cycle.count) more done", systemImage: "plus.circle.fill").font(.title2.bold())
+                    Text("\(s.done) exercises today").font(.callout).foregroundStyle(.secondary)
+                } else {
+                    Image(systemName: finished ? "checkmark.seal.fill" : "flag.checkered")
+                        .font(.system(size: 56)).foregroundStyle(Color.highlighter)
+                    Text(finished ? "That's everything for today" : "Done for today").font(.title.bold())
+                        .multilineTextAlignment(.center).accessibilityIdentifier("session-done")
+                    Text("\(s.done) exercise\(s.done == 1 ? "" : "s") · \(s.words) word\(s.words == 1 ? "" : "s")")
+                        .font(.headline)
+                    if let xp = points?.today { Text("\(xp) XP today").font(.callout).foregroundStyle(.secondary) }
+                    if !s.missed.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("BACK TOMORROW").font(.caption.bold()).foregroundStyle(.secondary)
+                            Text(s.missed.map(\.word).joined(separator: " · ")).font(.callout)
+                        }
+                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                        .paperCard(radius: 16)
+                    }
+                }
+                if !finished {
+                    Button { keepGoing() } label: { Text("Keep going").frame(maxWidth: .infinity) }
+                        .buttonStyle(ChunkyButtonStyle()).accessibilityIdentifier("keep-going")
+                }
+                Button { leave() } label: { Text("Finish").frame(maxWidth: .infinity) }
+                    .buttonStyle(ChunkyButtonStyle(kind: finished ? .primary : .secondary)).accessibilityIdentifier("session-finish")
+            }
+            .padding()
+        }
     }
 
     /// Between rounds (D60): the next five, or back to the exercises.
@@ -456,8 +593,7 @@ struct PracticeView: View {
                 } else if left == 0 {
                     Label(p.total == 0 ? "None today" : "Done", systemImage: p.total == 0 ? "minus" : "checkmark")
                         .font(.callout).foregroundStyle(p.total == 0 ? Color.secondary : .green)
-                } else {
-                    Text("\(left) of \(p.total) left").font(.callout).foregroundStyle(.secondary)
+                } else {  // no "N of M left": the count against the whole list is gone (D85)
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                 }
             }
@@ -527,7 +663,7 @@ struct PracticeView: View {
         do {
             let s = try await RetAInClient.shared.practiceToday()
             if let p = try? await RetAInClient.shared.points() { points = p }
-            if s.day != set?.day { exercise = nil; shown = nil; fillResult = nil; writeResult = nil; hints = 0; answer = "" }
+            if s.day != set?.day { route = nil; shown = nil; fillResult = nil; writeResult = nil; hints = 0; answer = "" }
             set = s; error = nil
         } catch { if set == nil { self.error = error.localizedDescription } }
     }
@@ -616,9 +752,14 @@ struct PracticeView: View {
     /// when the list is finished, back to the chooser (the reminder is offered the first time).
     private func advance() {
         fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
+        if route == .session { sessionKind = nil; sessionStep(); return }   // today's practice: the next in the cycle
         guard let exercise, exercise.next(set?.items ?? [], day: set?.day ?? "") == nil else { return }
         if let set, exercise.more(set) > 0 { return }  // the checkpoint shows
-        self.exercise = nil
+        route = nil
+        offerReminder()
+    }
+
+    private func offerReminder() {
         if !PracticeReminder.asked { PracticeReminder.asked = true; askReminder = true }
     }
 
@@ -628,7 +769,45 @@ struct PracticeView: View {
         if let set, kind.next(set.items, day: set.day) == nil, kind.more(set) > 0 {
             guard await nextRound(kind) else { return }
         }
-        exercise = kind
+        route = .one(kind)
+    }
+
+    /// Into today's practice (D85): towards the goal, or, once it's reached, one Keep-going cycle of 3.
+    private func startSession() {
+        guard let set else { return }
+        let s = DailySession(practice: set)
+        inputError = nil; stop = nil; sessionKind = nil; dry = []
+        extraUntil = s.reached ? s.done + DailySession.cycle.count : nil
+        route = .session
+        sessionStep()
+    }
+
+    private func keepGoing() {
+        guard let set else { return }
+        stop = nil; extraUntil = DailySession(practice: set).done + DailySession.cycle.count
+        sessionStep()
+    }
+
+    /// The session's next move (D85): pause at the goal or the end of a Keep-going cycle; otherwise the next exercise
+    /// in the cycle that has a word, claiming its next round when its claimed words are used up (D79). An exercise
+    /// with nothing left today is skipped; none left at all → "That's everything for today".
+    private func sessionStep() {
+        guard let set else { return }
+        let s = DailySession(practice: set)
+        inputError = nil
+        if extraUntil == nil, s.reached { stop = .goal; offerReminder(); return }
+        if let e = extraUntil, s.done >= e { stop = .extra; return }
+        for k in s.order where !dry.contains(k) {
+            if k.next(set.items, day: set.day) != nil { sessionKind = k; return }
+            if k.more(set) > 0 { Task { await claim(k) }; return }
+        }
+        stop = .empty
+    }
+
+    private func claim(_ k: PracticeExercise) async {
+        guard await nextRound(k), let set else { return }   // on failure the error shows with Try again
+        if k.next(set.items, day: set.day) == nil { dry.insert(k) }   // the round brought nothing: don't ask again
+        sessionStep()
     }
 
     @discardableResult private func nextRound(_ kind: PracticeExercise) async -> Bool {
@@ -637,12 +816,13 @@ struct PracticeView: View {
         catch { inputError = error.localizedDescription; return false }
     }
 
-    private func leave() { exercise = nil }   // pops the exercise screen; reset() follows
+    private func leave() { route = nil }   // pops the exercise screen; reset() follows
 
     /// What an exercise leaves behind, cleared however the user goes back (button, edge swipe, end of the list).
     private func reset() {
         typing = false; fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil
         shown = nil; misses = 0
+        sessionKind = nil; stop = nil; extraUntil = nil; dry = []
     }
 
     /// The word's full card, from the user's word list (cards aren't part of the practice set).

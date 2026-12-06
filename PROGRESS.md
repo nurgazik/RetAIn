@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D84); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D85); this file is the narrative timeline.
 
 ---
 
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-05: daily session research.** Founder: Practice ("35 of 35 left" ×3) has no daily finish line or sense of accomplishment. Evidence in docs/daily-session-research.md: every comparable app has a small bounded daily unit with a soft stop; Duolingo found shorter lessons *lowered* total learning; no study tests mixing exercise types; reaching a goal lowers effort right after it (a real trade-off). Assistant's proposal: one "Today's practice" of 15 (5 fill-in → 5 hangman → 5 use it, different words per D79, ~7 min), an end screen, Keep going; streak rule unchanged. **Nothing decided: founder to answer §4; then D85.**
+**2026-12-05 (D85): Today's practice built (UX-33).** Practice opens on a "Today's practice" card: 15 exercises (or everything available if fewer), ~7 min, cycling fill-in → hangman → use it; an end screen (exercises, words, XP, words back tomorrow) with Keep going (one more cycle of 3, then a light "+3" checkpoint) or Finish; "That's everything for today" when nothing is left. The single exercises stay below without the "N of M left" counts. App only, no server change; streak unchanged. Research: docs/daily-session-research.md. **Not yet checked by the founder** (simulator or phone).
 **2026-12-05: exercise types research (UX-32).** What RetAIn doesn't test yet, with evidence: docs/exercise-types-research.md. Strongest gaps: collocation practice (no consumer app has it), "which meaning?" inside the reader, one paragraph with several words, a word's other meanings. Your own 62 sentences: 16 of 23 problems with the word were how it's used, not what it means. **Nothing decided: founder to answer §6.**
 **2026-12-05 (D83, D84): Jev checks fixes; Hangman wraps long words.** A "Try:" fix Jev scores below 0.5 is hidden (verdict and reason stay; 26% hidden on a fresh eval run); Jev down → fix shown. Words over 12 letters wrap onto rows of ≤12 (UX-30, hangman part). Service restarted; **not yet checked by the founder.**
 **2026-12-05 (D82): sentence judge chosen (TD-20 closed).** Gemma 4 26B stays (0 missed misuses, cheapest viable of 8 models); a fix that drops your word now gets one retry, else no fix (fixes keeping the word 67% → 100%). Service restarted. **Not yet checked by the founder.** Jev gate on every fix tested, not built: at a 0.5 cut-off it hides 12 of 13 bad fixes and 1 of 40 good (n = 62).
@@ -284,6 +284,20 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-05 — Today's practice: a daily session with a finish line (D85, UX-33)
+
+- Founder: Practice ("235 of 235 left" ×3, rounds) had no sense of accomplishment. Research (2 parallel passes, 2 key
+  claims re-checked on the page): docs/daily-session-research.md. Founder decided: 15, a cycle of 3, streak unchanged,
+  Keep going = 1 + 1 + 1. Assistant's picks, approved: fill-in first in the cycle, 15-or-what's-available, a light
+  checkpoint for Keep going. Not discussed: answers from single exercises count toward the 15.
+- Built in `PracticeView.swift`: `DailySession` (count derived from today's answers, nothing stored), a session route
+  that reuses the exercise cards and each exercise's claimed rounds (D79), the end screen, the top card; the tiles' "left"
+  counts and D66's whole-list bar removed. PRD D85, backlog UX-33, diagrams/flow-daily-session.md.
+- Tests: 4 new `PracticeStepTests` (20 pass); new UI test `DailySessionScreenTests` (dev account: 15 cards in cycle order
+  to "Done for today", Keep going → exactly 3 → "+3 more done", Finish) and `SwipeBackScreenTests` pass; screenshots in
+  /tmp/retain-session checked by eye. **Pre-existing failure, not from this change:** `ReaderPopupTests`
+  `displayDate("2026-09-26")` shows "Sep 25, 2026" in a US time zone (a date-only publish date is read as UTC midnight).
 
 ### 2026-12-05 — Exercise types research (UX-32)
 

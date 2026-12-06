@@ -155,6 +155,45 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertFalse(r.correct); XCTAssertNil(r.expected)
     }
 
+    // MARK: today's practice (D85)
+
+    func testTheSessionIsFifteenWhenTheListIsLong() {
+        let set = PracticeSet(day: "2026-12-05", items: (1...5).map { item($0) }, remaining: ["today": 0, "ahead": 30])
+        let s = DailySession(practice: set)
+        XCTAssertEqual(s.done, 0); XCTAssertEqual(s.goal, 15); XCTAssertFalse(s.reached)
+        XCTAssertEqual(s.minutes, 7)
+        XCTAssertEqual(s.order, [.fill, .hangman, .write])
+    }
+
+    func testFewWordsMakeAShorterSession() {
+        let s = DailySession(practice: PracticeSet(day: "2026-12-05", items: (1...4).map { item($0) }, remaining: [:]))
+        XCTAssertEqual(s.goal, 12)  // 4 words × 3 exercises
+        let noFill = DailySession(practice: PracticeSet(day: "2026-12-05", items: [item(1, fill: false)], remaining: [:]))
+        XCTAssertEqual(noFill.goal, 2)  // no fill-in sentence: hangman and use it only
+    }
+
+    /// Every answer today counts, whichever way it came; the cycle carries on from the count.
+    func testTheCountComesFromTodaysAnswers() {
+        var items = (1...10).map { item($0) }
+        let a = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
+        items[0].attempts.fill = a; items[1].attempts.hangman = a; items[2].attempts.meaning = a; items[3].attempts.fill = a
+        let s = DailySession(practice: PracticeSet(day: "2026-12-05", items: items, remaining: ["ahead": 20]))
+        XCTAssertEqual(s.done, 4); XCTAssertEqual(s.words, 4)
+        XCTAssertEqual(s.order.first, .hangman)  // 4 done: the cycle's second turn
+    }
+
+    func testTheGoalIsReachedAndMissesComeBack() {
+        var items = (1...5).map { item($0) }
+        let right = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
+        let wrong = PracticeItem.Attempt(correct: 0, verdict: "wrong", reason: nil, fix: nil, answer: "x")
+        for i in items.indices { items[i].attempts = .init(fill: right, write: right, hangman: right) }
+        items[2].attempts.hangman = wrong
+        let s = DailySession(practice: PracticeSet(day: "2026-12-05", items: items, remaining: ["ahead": 30]))
+        XCTAssertEqual(s.done, 15); XCTAssertTrue(s.reached); XCTAssertEqual(s.goal, 15)
+        XCTAssertEqual(s.missed.map(\.wordId), [3])
+        XCTAssertGreaterThan(s.open, 0)  // Keep going is offered
+    }
+
     func testDecodesAHintAlreadyAskedFor() throws {
         let json = #"{"text":"It takes _____.","source":"model","hint":["acumen","album","cumin","acorn"]}"#
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
