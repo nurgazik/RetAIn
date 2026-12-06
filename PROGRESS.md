@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D88); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-12-05)
+## NOW (as of 2026-12-06)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-06: direction change: the founder designs screens in Figma; the assistant advises on UI.** Slice 1 (D88) stays (founder: "not bad for now"); slice 2 (end screen + streak tick) and later slices paused. The streak's place on the end screen was proposed, not decided. Figma MCP connected (account Nurgazy, Starter plan).
 **2026-12-05 (D88): motion system + in-session feedback built (slice 1).** Three springs and a haptic map in `Brand.swift`; right answers get a highlighter sweep + success haptic, wrong fill-in tries a red-pencil strike (no more shakes), sentence verdicts get haptics, cards slide like pages, XP rises and rolls, hints unfold. **Not yet checked by the founder on the phone** (feel can only be judged there). Next slices: end screen + streak; retained / share-sheet / Sounds toggle; audit the rest.
 **2026-12-05 (D87): look and feel direction + micro-interactions research.** Minimal UI, crafted micro-interactions, no mascot or characters, XP and streak only, sound off by default. Research and a proposed motion system (tokens, haptic map, moments map, build order; iOS 17 built-ins, no new dependency): docs/micro-interactions-research.md. **Nothing decided beyond D87: founder to react to §6.**
 **2026-12-05 (D85): Today's practice built (UX-33).** Practice opens on a "Today's practice" card: 15 exercises (or everything available if fewer), ~7 min, cycling fill-in → hangman → use it; an end screen (exercises, words, XP, words back tomorrow) with Keep going (one more cycle of 3, then a light "+3" checkpoint) or Finish; "That's everything for today" when nothing is left. **D86 (same day): Practice is just that card** — the single-exercise tiles and "Words so far today" removed (Mark retained stays on the word card and in Words). App only, no server change; streak unchanged. Research: docs/daily-session-research.md. **Not yet checked by the founder** (simulator or phone).
