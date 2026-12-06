@@ -93,10 +93,7 @@ struct RarityLegend: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 7).padding(.horizontal, 8)
-                    .background(here ? Color.highlighter.opacity(0.4) : .clear, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(alignment: .topTrailing) {   // floats, so it never squeezes the "how often" line
-                        if here && !big { Text("this word").font(.caption.weight(.bold)).foregroundStyle(Color.onHighlighter).padding(8) }
-                    }
+                    .background(here ? Color.highlighter.opacity(0.4) : .clear, in: RoundedRectangle(cornerRadius: 8))   // the highlight is the marker
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(here ? .isSelected : [])
                 }
