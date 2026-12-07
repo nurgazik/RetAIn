@@ -1,7 +1,7 @@
 import XCTest
 
 /// D92: a similar word on the card opens a popover with its meaning, rarity, an example (written on first tap,
-/// option A) and "Add to my words". Doesn't tap Add, so it saves nothing; the first run may write the
+/// option A) and "Retain it" (D93). Doesn't tap it, so it saves nothing; the first run may write the
 /// shared card's examples (one model call, ~$0.0001). Uses the dev account's "acquiesce" (similar: submit).
 /// Screenshots go to $SHOTS_DIR/retain-synonyms.
 final class SynonymPopoverScreenTests: XCTestCase {
@@ -30,8 +30,8 @@ final class SynonymPopoverScreenTests: XCTestCase {
 
         XCTAssertTrue(app.otherElements["synonym-popover"].waitForExistence(timeout: 5) ||
                       app.staticTexts["submit"].waitForExistence(timeout: 5), "the popover didn't open")
-        let cta = app.buttons["Add to my words"], saved = app.staticTexts["In your words"]
-        XCTAssertTrue(cta.waitForExistence(timeout: 10) || saved.exists, "no Add button or 'In your words'")
+        let cta = app.buttons["Retain it"], saved = app.staticTexts["Already retaining"]
+        XCTAssertTrue(cta.waitForExistence(timeout: 10) || saved.exists, "no Retain it button or 'Already retaining'")
         XCTAssertFalse(app.staticTexts["Writing an example…"].waitForExistence(timeout: 1) &&
                        app.staticTexts["Writing an example…"].waitForNonExistence(timeout: 20) == false,
                        "the example never arrived")

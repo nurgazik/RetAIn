@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The reader for a finished piece. Tapping a highlight records the tap ("didn't remember")
-/// and opens the word's card in a bottom-half sheet (D48), with "Mark retained"
+/// and opens the word's card in a bottom-half sheet (D48), with "Mark as retained"
 /// (D12). Used by the share sheet and by My Reads.
 struct ReaderView: View {
     let piece: Piece

@@ -6,7 +6,7 @@ import SwiftUI
 /// Used by the word list, the capture screen and the reader's bottom sheet.
 struct WordCardView: View {
     let word: Word
-    /// Status buttons ("Mark retained", "Delete" → "deleted", D62) and "See it in action" (D75); nil hides them
+    /// Status buttons ("Mark as retained", "Delete" → "deleted", D62) and "See it in action" (D75); nil hides them
     /// (capture screen).
     var onStatus: ((String) -> Void)?
     /// Saves the note and returns the saved word; nil makes the note read-only.
@@ -83,7 +83,7 @@ struct WordCardView: View {
                 Text(word.card?.headword ?? word.word).font(.system(.largeTitle, design: .rounded).weight(.heavy))
                 if let h = word.card?.headword, h != word.word { Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary) }
                 Spacer()
-                Text(word.status).chip()
+                Text(Word.statusLabel(word.status)).chip()
             }
             HStack(spacing: 8) {
                 if let ipa = word.card?.ipa, !ipa.isEmpty {
@@ -193,14 +193,16 @@ struct WordCardView: View {
         }
     }
 
-    /// Wiktionary's qualifiers ("transitive", "formal"), quiet, before the definition, as dictionaries print them.
+    /// Wiktionary's qualifiers ("countable", "transitive"), quiet and after the definition (founder, D93): the
+    /// meaning comes first.
     private func gloss(_ s: Card.Sense) -> AttributedString {
         let labels = s.tags.filter { !Self.noiseTags.contains($0) }
         var out = AttributedString(s.gloss)
         if !labels.isEmpty {
-            var l = AttributedString("(\(labels.joined(separator: ", "))) ")
+            var l = AttributedString("  " + labels.joined(separator: " · "))
             l.foregroundColor = Color.secondary
-            out = l + out
+            l.font = Font.footnote
+            out += l
         }
         return out
     }
@@ -218,10 +220,10 @@ struct WordCardView: View {
                 }
             HStack {   // the status buttons split the width
                 if !word.isUnverified, word.status == "learning" {
-                    Button("Mark retained") { onStatus("retained") }.buttonStyle(ChunkyButtonStyle(height: 48))
+                    Button("Mark as retained") { onStatus("retained") }.buttonStyle(ChunkyButtonStyle(height: 48))
                 }
                 if word.status == "retained" {  // D71: back into practice, starting over like a new word
-                    Button("Learn again") { onStatus("learning") }.buttonStyle(ChunkyButtonStyle(height: 48))
+                    Button("Retain again") { onStatus("learning") }.buttonStyle(ChunkyButtonStyle(height: 48))
                         .accessibilityIdentifier("learn-again")
                 }
                 Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(ChunkyButtonStyle(kind: .destructive, height: 48))

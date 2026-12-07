@@ -68,7 +68,7 @@ struct CaptureView: View {
             Group {
                 if let w = result { WordCardView(word: w, onNote: { try await RetAInClient.shared.setNote(w.id, $0) }) }
                 else if let e = error { Text(e).foregroundStyle(.secondary).padding() }
-                else { ProgressView("Adding “\(word)”…") }
+                else { ProgressView("Retaining “\(word)”…") }
             }
             .navigationTitle("Captured").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { onDone() } } }

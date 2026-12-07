@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// D92: a meaning's similar words as pills that wrap; each opens a popover with that word's meanings, rarity,
-/// an example and "Add to my words". Lighter than the status chip (no ink outline), so they don't read as one.
+/// an example and "Retain it" (D93). Lighter than the status chip (no ink outline), so they don't read as one.
 struct SynonymRow: View {
     let words: [String]
     /// The card's word: what a word added from here is recorded as coming from.
@@ -42,7 +42,7 @@ struct SynonymPill: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(saved ? "In your words" : "")
+        .accessibilityValue(saved ? "Already retaining" : "")
         .accessibilityHint("Shows its meaning")
         .accessibilityIdentifier("synonym-\(word)")
         .popover(isPresented: $showing) {
@@ -120,12 +120,12 @@ struct SynonymPopover: View {
                 .font(.footnote).foregroundStyle(.secondary)
         }
         if l.saved != nil || added {
-            Label(added ? "Added to your words" : "In your words", systemImage: "checkmark.circle.fill")
+            Label(added ? "Retaining it" : "Already retaining", systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandText)
                 .padding(.top, 2).accessibilityIdentifier("synonym-saved")
         } else {
             Button { Task { await add(l.card.headword) } } label: {
-                HStack { if adding { ProgressView() } else { Text("Add to my words") } }.frame(maxWidth: .infinity)
+                HStack { if adding { ProgressView() } else { Text("Retain it") } }.frame(maxWidth: .infinity)
             }
             .buttonStyle(ChunkyButtonStyle(height: 44)).disabled(adding)
             .padding(.top, 2).accessibilityIdentifier("synonym-add")

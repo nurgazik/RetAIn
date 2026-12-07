@@ -1,6 +1,6 @@
 import XCTest
 
-/// D71: the Words menu (Show · Sort by) and bringing a retained word back with "Learn again". Marks one word
+/// D71: the Words menu (Show · Sort by) and bringing a retained word back with "Retain again". Marks one word
 /// retained and back, so its schedule starts over (dev account only). Screenshots in /tmp/retain-retained/.
 final class RetainedWordScreenTests: XCTestCase {
     private let out = URL(fileURLWithPath: "/tmp/retain-retained")
@@ -18,13 +18,13 @@ final class RetainedWordScreenTests: XCTestCase {
         func choose(_ option: String) { menu.tap(); let b = app.buttons[option]; XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap(); sleep(1) }  // let the menu close before the next tap
 
         // a learning word → retained, from its card
-        choose("Learning")
+        choose("Retaining")
         let first = app.cells.element(boundBy: 2)  // 0: the Add row, 1: the section header
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         let word = first.staticTexts.firstMatch.label
         first.tap()
-        XCTAssertTrue(app.buttons["Mark retained"].waitForExistence(timeout: 10))
-        app.buttons["Mark retained"].tap()
+        XCTAssertTrue(app.buttons["Mark as retained"].waitForExistence(timeout: 10))
+        app.buttons["Mark as retained"].tap()
 
         choose("Retained")
         menu.tap(); sleep(1); shot("1-menu"); app.tap()

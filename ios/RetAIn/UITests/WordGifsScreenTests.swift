@@ -12,7 +12,7 @@ final class WordGifsScreenTests: XCTestCase {
         tab.tap()
         let menu = app.buttons["words-filter"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
-        menu.tap(); app.buttons["Learning"].tap(); sleep(1)
+        menu.tap(); app.buttons["Retaining"].tap(); sleep(1)
         let first = app.cells.element(boundBy: 2)  // 0: the Add row, 1: the section header
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         first.tap()

@@ -719,7 +719,7 @@ struct PracticeView: View {
         catch { inputError = error.localizedDescription }
     }
 
-    /// Mark retained or Delete from the card: as on the Words tab; a deleted word leaves today's set (D62).
+    /// Mark as retained or Delete from the card: as on the Words tab; a deleted word leaves today's set (D62).
     private func cardStatus(_ w: Word, _ status: String) async {
         card = nil
         if status == "deleted" {

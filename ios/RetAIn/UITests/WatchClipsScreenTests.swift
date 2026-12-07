@@ -13,7 +13,7 @@ final class WatchClipsScreenTests: XCTestCase {
         tab.tap()
         let menu = app.buttons["words-filter"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
-        menu.tap(); app.buttons["Learning"].tap(); sleep(1)
+        menu.tap(); app.buttons["Retaining"].tap(); sleep(1)
         let first = app.cells.element(boundBy: 2)  // 0: the Add row, 1: the section header
         XCTAssertTrue(first.waitForExistence(timeout: 10))
         first.tap()
@@ -22,12 +22,12 @@ final class WatchClipsScreenTests: XCTestCase {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
         let watch = app.buttons["see-it-in-action"]
-        let retain = app.buttons["Mark retained"], delete = app.buttons["delete-word"]
+        let retain = app.buttons["Mark as retained"], delete = app.buttons["delete-word"]
         XCTAssertTrue(watch.waitForExistence(timeout: 10), "no See it in action on the card")
         if !retain.isHittable { app.swipeUp() }
         XCTAssertTrue(retain.exists && delete.exists)
         XCTAssertLessThan(watch.frame.maxY, retain.frame.minY, "See it in action isn't above the status buttons")
-        XCTAssertEqual(retain.frame.width, delete.frame.width, accuracy: 2, "Mark retained and Delete don't split 50/50")
+        XCTAssertEqual(retain.frame.width, delete.frame.width, accuracy: 2, "Mark as retained and Delete don't split 50/50")
         try? app.screenshot().pngRepresentation.write(to: dir.appending(path: "1-word-card.png"))
 
         watch.tap()

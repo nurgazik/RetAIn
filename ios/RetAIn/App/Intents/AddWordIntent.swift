@@ -23,8 +23,8 @@ struct AddWordIntent: AppIntent {
         }
         // Siri may have misheard: the server's unverified flag is the spelling check.
         let dialog: IntentDialog = saved.isUnverified
-            ? "Saved \(saved.word), but I couldn't find it in the dictionary. Check the spelling."
-            : "Added \(saved.word)."
+            ? "Retaining \(saved.word), but I couldn't find it in the dictionary. Check the spelling."
+            : "Retaining \(saved.word)."
         return .result(dialog: dialog, view: AddedWordSnippet(word: saved))
     }
 }

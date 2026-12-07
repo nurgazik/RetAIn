@@ -21,6 +21,8 @@ struct Word: Codable, Identifiable, Hashable {
     /// The widget's line and the list's subtitle: the card's first meaning, else the stored one.
     var firstDefinition: String { card?.senses.first?.gloss ?? definition }
     var rarity: Rarity? { card?.rarity }
+    /// D93: what a status is called on screen: retain it → retaining → retained. The server keeps "learning".
+    static func statusLabel(_ status: String) -> String { status == "learning" ? "retaining" : status }
     var isUnverified: Bool { unverified ?? false }
 }
 

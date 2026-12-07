@@ -8,7 +8,7 @@ flowchart TD
     W([Words list]) --> C
     P([Practice: a solved word]) --> C
     R([Reader: a highlighted word]) --> C
-    C["<b>Word card</b><br/>… meanings …<br/>[ See it in action ]<br/>[ Mark retained | Delete ]"]
+    C["<b>Word card</b><br/>… meanings …<br/>[ See it in action ]<br/>[ Mark as retained | Delete ]"]
     C -- See it in action --> E["Code: log a <b>watch</b> event<br/>(a look-up, tagged words · practice · reader)"]
     E --> S["Apple's in-app browser opens<br/>playphrase.me/#/search?q=&lt;word&gt;&language=en"]
     S --> PP([PlayPhrase plays its clips:<br/>many films and shows per word])
@@ -22,7 +22,7 @@ flowchart TD
 ## Tested by
 
 No model step, so no eval (D55). Unit test `PlayPhraseTests` (the link's encoding) and the screen
-test `WatchClipsScreenTests` (the button sits above Mark retained · Delete, which split the width;
+test `WatchClipsScreenTests` (the button sits above Mark as retained · Delete, which split the width;
 PlayPhrase loads; Close comes back to the card).
 
 ## Rules the diagram encodes

@@ -36,7 +36,7 @@ final class PracticeScreenTests: XCTestCase {
         XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 20))
         shot("fill-result")
         app.descendants(matching: .any)["solved-word"].tap()
-        XCTAssertTrue(app.buttons["Mark retained"].waitForExistence(timeout: 15), "word card didn't open")
+        XCTAssertTrue(app.buttons["Mark as retained"].waitForExistence(timeout: 15), "word card didn't open")
         shot("word-card")
         app.swipeDown(velocity: .fast)
         XCTAssertTrue(app.buttons["Next"].waitForExistence(timeout: 5))

@@ -4,7 +4,7 @@ import WidgetKit
 /// What the Words list shows and in what order (D71); both remembered between launches.
 enum WordsShow: String, CaseIterable {
     case all, learning, retained
-    var label: String { ["all": "All", "learning": "Learning", "retained": "Retained"][rawValue]! }
+    var label: String { ["all": "All", "learning": "Retaining", "retained": "Retained"][rawValue]! }
 }
 enum WordsSort: String, CaseIterable {
     case az, newest, oldest
@@ -73,9 +73,9 @@ struct WordsView: View {
     @ViewBuilder private var allWords: some View {
         Section {
             HStack {
-                TextField("Add a word", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("A word to retain", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .onSubmit { Task { await add(newWord) } }
-                Button("Add") { Task { await add(newWord) } }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty || busy)
+                Button("Retain") { Task { await add(newWord) } }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     .buttonStyle(ChunkyButtonStyle(height: 36)).frame(width: 76)
             }
             .listRowBackground(Color.card)
@@ -85,7 +85,7 @@ struct WordsView: View {
                 .listRowBackground(Color.card)
         }
         ForEach(groups, id: \.0) { status, list in
-            Section("\(status) · \(list.count)") {
+            Section("\(Word.statusLabel(status)) · \(list.count)") {
                 ForEach(list) { w in row(w, nil) }
             }
             .listRowBackground(Color.card)
@@ -115,7 +115,7 @@ struct WordsView: View {
         if !WordSearch.hasExact(words, typed), !hits.contains(where: { $0.tier == 2 }), !typed.contains(" ") {
             Section {
                 Button { Task { await add(typed) } } label: {
-                    HStack { Label("Add “\(typed.lowercased())”", systemImage: "plus.circle"); if busy { Spacer(); ProgressView() } }
+                    HStack { Label("Retain “\(typed.lowercased())”", systemImage: "plus.circle"); if busy { Spacer(); ProgressView() } }
                 }
                 .disabled(busy).accessibilityIdentifier("search-add")
             }
@@ -144,7 +144,7 @@ struct WordsView: View {
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { Task { await set(w, "deleted") } }
             if w.status != "retained" { Button("Retained") { Task { await set(w, "retained") } }.tint(.green) }
-            if w.status != "learning" { Button("Learn again") { Task { await set(w, "learning") } }.tint(.orange) }  // D71: starts over
+            if w.status != "learning" { Button("Retain again") { Task { await set(w, "learning") } }.tint(.orange) }  // D71: starts over
         }
     }
 
