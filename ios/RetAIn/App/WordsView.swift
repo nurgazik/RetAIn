@@ -79,9 +79,9 @@ struct WordsView: View {
     @ViewBuilder private var allWords: some View {
         Section {
             HStack {
-                TextField("A word to retain", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Add new word", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .onSubmit { preview(newWord) }
-                Button("Retain") { preview(newWord) }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)   // D94: look first
+                Button("Add") { preview(newWord) }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)   // D94: look first
                     .buttonStyle(ChunkyButtonStyle(height: 36)).frame(width: 76)
             }
             .listRowBackground(Color.card)
