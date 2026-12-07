@@ -418,3 +418,15 @@ When there's something to buy (a streak save first, D74), the currency is a **se
   before launch. Whether to sell it is P2 (monetization).
 - **Leaderboards:** scored on the server only (already true for every answer; hangman's guess log is
   re-checked). Weekly and all-time, once other users exist (D45–47 gate).
+
+### Word lookup without saving (D92, 2026-12-06)
+
+A similar word tapped on a card shows its own card in a popover, with "Add to my words".
+- `GET /v1/lookup?word=` → `{card, saved: {id, status} | null}`: the shared card if one exists (with examples),
+  else Wiktionary's meanings + rarity read on the spot. No model call, nothing written. 404 when the local
+  Wiktionary doesn't have the word.
+- `POST /v1/lookup {word}` → the same, after writing the shared card's examples if missing (the existing
+  card-examples step; one model call, recorded in `calls`). Creates the `lexicon` row, so a later save is free.
+  404 instead of the model fallback: no model-written card for a word nobody saved.
+- `POST /v1/words` gains `via` (the card's word); stored in `words.via`, kept from the first save (cleared only
+  when a deleted word is saved again).

@@ -24,6 +24,13 @@ struct Word: Codable, Identifiable, Hashable {
     var isUnverified: Bool { unverified ?? false }
 }
 
+/// D92: a word's card without saving it (a synonym tapped on a card), and the user's own row if they've saved it.
+struct Lookup: Decodable {
+    let card: Card
+    let saved: Saved?
+    struct Saved: Decodable { let id: Int; let status: String }
+}
+
 /// A word card (D48): meanings in Wiktionary's order, examples written by the model.
 struct Card: Codable, Hashable {
     let headword: String

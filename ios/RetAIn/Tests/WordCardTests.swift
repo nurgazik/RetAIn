@@ -59,6 +59,30 @@ final class WordCardTests: XCTestCase {
         XCTAssertNil(try d.decode(Card.self, from: Data(#"{"headword":"x","source":"model","ipa":[],"senses":[]}"#.utf8)).rarity)
     }
 
+    /// Meanings group under their word type in Wiktionary's order; a type that comes back starts a new group.
+    func testMeaningsGroupByWordType() {
+        func s(_ pos: String?) -> Card.Sense { .init(pos: pos, gloss: "g", tags: [], examples: []) }
+        let g = WordCardView.groups([s("noun"), s("noun"), s("verb"), s("adj"), s("noun")])
+        XCTAssertEqual(g.map(\.pos), ["noun", "verb", "adj", "noun"])
+        XCTAssertEqual(g.map(\.senses.count), [2, 1, 1, 1])
+        XCTAssertEqual(g.map(\.first), [0, 2, 3, 4])
+        XCTAssertEqual(WordCardView.posName("adj"), "adjective")
+        XCTAssertEqual(WordCardView.posName("noun"), "noun")
+    }
+
+    /// The word marked in an example: the headword, its forms (a dropped final "e" too), a phrase; never a short
+    /// word that merely starts the same.
+    func testExampleMarksTheWord() {
+        func marks(_ text: String, _ h: String) -> [String] { WordCardView.wordRanges(in: text, headword: h).map { String(text[$0]) } }
+        XCTAssertEqual(marks("His uncouth movements were Uncouth.", "uncouth"), ["uncouth", "Uncouth"])
+        XCTAssertEqual(marks("They were reneging on the deal.", "renege"), ["reneging"])
+        XCTAssertEqual(marks("The sheer cajoling of stakeholders.", "cajole"), ["cajoling"])
+        XCTAssertEqual(marks("She bolstered the case.", "bolster"), ["bolstered"])
+        XCTAssertEqual(marks("Let us use it.", "use"), ["use"])
+        XCTAssertEqual(marks("Click to return to the Home Page.", "home page"), ["Home Page"])
+        XCTAssertEqual(marks("A blurry smear of colors.", "myopic"), [])
+    }
+
     func testReaderMatchesPrintedFormToTheWord() {
         let words = [Word(id: 1, word: "bolster", pos: nil, definition: "", status: "learning", added: "", servings: nil),
                      Word(id: 2, word: "bolsterer", pos: nil, definition: "", status: "learning", added: "", servings: nil)]

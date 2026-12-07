@@ -48,8 +48,8 @@ final class WorstCaseScreenshotTests: XCTestCase {
         }
     }
 
-    /// D89: synonym pills under a meaning. Worst real case: squander's two longest editor-written synonyms,
-    /// which must stack rather than run off the edge at narrow width and large text.
+    /// D89: the "similar" line under a meaning. Worst real case: squander's two longest editor-written synonyms,
+    /// which must wrap rather than run off the edge at narrow width and large text.
     func testWordCardSynonymPills() throws {
         let card = Card(headword: "squander", source: "wiktionary", ipa: [], sourceUrl: "https://en.wiktionary.org/wiki/squander",
                         senses: [.init(pos: "verb", gloss: "To waste, lavish, splurge; to spend lavishly or profusely.",
@@ -61,6 +61,27 @@ final class WorstCaseScreenshotTests: XCTestCase {
                         servings: 0, card: card)
         for (name, size) in Self.sizes {
             try shoot("card-synonyms-\(name)", WordCardView(word: word, onStatus: { _ in }), width: Self.narrow, size: size)
+        }
+    }
+
+    /// The card's layout (word type headings, a "similar" line, one example then "N more"), on real data:
+    /// uncouth from the dev account, two adjective meanings with 3 examples each.
+    func testWordCardUncouth() throws {
+        let ex1 = ["His uncouth movements during the formal gala made it clear he was entirely out of his element.",
+                   "She felt terribly uncouth when she accidentally knocked over the crystal glasses with her heavy-handed gestures.",
+                   "The protagonist's uncouth attempts at dancing only served to heighten the tension in the ballroom."]
+        let ex2 = ["Despite his immense wealth, his uncouth jokes and lack of manners alienated his high-society peers.",
+                   "The critic dismissed the film for its uncouth dialogue and reliance on cheap shock value.",
+                   "They were taken aback by his uncouth behavior, which seemed wildly inappropriate for such a sophisticated setting."]
+        let card = Card(headword: "uncouth", source: "wiktionary", ipa: [.init(ipa: "/ʌnˈkuːθ/", tags: [])],
+                        sourceUrl: "https://en.wiktionary.org/wiki/uncouth",
+                        senses: [.init(pos: "adj", gloss: "Clumsy, awkward.", tags: [], examples: ex1, synonyms: ["inept", "bumbling"]),
+                                 .init(pos: "adj", gloss: "Unrefined, crude.", tags: [], examples: ex2, synonyms: ["uncivil", "churlish", "bumptious"])],
+                        rarity: Rarity(zipf: 2.52, band: "uncommon"))
+        var word = Word(id: 4, word: "uncouth", pos: nil, definition: "", status: "learning", added: "2026-12-06", servings: 2, card: card)
+        word.note = "Неотесанный, невоспитанный"
+        for (name, size) in Self.sizes {
+            try shoot("card-uncouth-\(name)", WordCardView(word: word, onStatus: { _ in }), width: Self.wide, size: size)
         }
     }
 

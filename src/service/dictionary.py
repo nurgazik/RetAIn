@@ -267,6 +267,37 @@ def build_card(con, word: str, env: dict) -> tuple:
     return lid, parsed["definition"], calls
 
 
+def look_up(con, word: str) -> tuple | None:
+    """A word's card without saving it (D92: a synonym tapped on a card) → (card, lexicon_id | None), or None
+    when the reference file doesn't have it. The shared card when one exists (with its examples); otherwise
+    Wiktionary's meanings and the rarity, read on the spot: no model call, nothing written."""
+    from . import rarity
+    found = lookup(word)
+    if not found:
+        return None
+    row = con.execute("SELECT id FROM lexicon WHERE headword=?", (found["headword"],)).fetchone()
+    if row:
+        return cards(con, {row["id"]})[row["id"]], row["id"]
+    z = rarity.zipf(found["headword"])
+    return {"headword": found["headword"], "source": "wiktionary", "ipa": found["ipa"], "source_url": found["source_url"],
+            "senses": [{"pos": s["pos"], "gloss": s["gloss"], "tags": s.get("tags", []), "examples": [],
+                        "synonyms": s["synonyms"][:MAX_SYNONYMS]} for s in found["senses"]],
+            "rarity": {"zipf": z, "band": rarity.band(z)}}, None
+
+
+def share_card(con, word: str, env: dict) -> tuple | None:
+    """D92 (option A): the shared card with its model examples, written now so a tapped synonym shows one
+    and a later save reuses it free → (lexicon_id, call rows), or None when Wiktionary doesn't have the
+    word (no model-written card for a word nobody saved)."""
+    found = lookup(word)
+    if not found:
+        return None
+    row = con.execute("SELECT id FROM lexicon WHERE headword=?", (found["headword"],)).fetchone()
+    lid = row["id"] if row else _insert_lexicon(con, found["headword"], "wiktionary", found["ipa"],
+                                                 found["source_url"], found["dump"], found["senses"])
+    return lid, write_examples(con, lid, found["headword"], env)   # [] when every meaning has its examples
+
+
 def first_gloss(con, lexicon_id: int) -> str:
     r = con.execute("SELECT gloss FROM senses WHERE lexicon_id=? ORDER BY ord LIMIT 1", (lexicon_id,)).fetchone()
     return r[0] if r else ""

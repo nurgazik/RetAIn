@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D88); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D92); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-06 (D92): a calmer word card; similar words you can tap and add.** Meanings grouped under *adjective* / *verb*; one example each (word highlighted) with "N more examples ⌄"; "Seen in N reads" gone. Similar words are light pills: tap one for its meaning, rarity, an example (written on first tap, ~2–5 s, then kept) and **Add to my words**; words added that way remember the card they came from. Server restarted; checked in the simulator.
 **2026-12-06 (D91): rarity is a reading-distance icon.** One icon beside the pronunciation (book · stack · shelf · bookcase), no dots, no rarity line; tap it for a popover listing all four bands with this word's marked. Words list shows the icon too. Verified in the simulator (UI test opens and closes the popover; screenshots at three text sizes). **Needs a fresh install from Xcode.** Figma screens still show dots (founder to update).
 **2026-12-06 (D90): four rarity bands, one word each.** Common ●●●● · Occasional ●●●○ (was "Advanced") · Uncommon ●●○○ · Rare ●○○○ (Rare and Very rare merged: less than once every 100 books). Server restarted and serving the new bands; app + tests updated. **Needs a fresh install from Xcode** (until then the old app shows "occasional" words as "Very rare"). Figma to follow (founder). **Figma drafts (same day):** word card with synonym pills + "with your note" screen (Light screens); Daily streak welcome screen, streak calendar and flame components in "Claude's drafts". Open: what the flame shows on a 1-day streak.
 **2026-12-06 (D89): synonyms on the word card.** Up to 3 pills under each meaning, most common first; only the synonyms Wiktionary's editors wrote (the Thesaurus-page clusters, 74% of links, are skipped as noise). No model, no cost. 179 of your 274 cards (278 of 961 meanings) have some; filled on the server already. Reference file rebuilt from a fresh dump (kaikki 2026-10-30, kept in `data/dictionary/`). Server live; **not yet checked by the founder** (simulator or phone). Pre-existing failing test, unrelated: ReaderPopupTests.testHeaderShowsDekAndSourceLine (date off by a day).
@@ -291,6 +292,19 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-06 — Word card declutter + tappable similar words (D92)
+
+- Founder: the card was busy (part of speech, pills, 2–3 examples per meaning, all at one weight). Built in the app first (cheaper than
+  Figma; the founder reacts in the simulator): meanings grouped by word type, one example with the word highlighted (the stem rule finds
+  it in 795/805 first examples before the "-e" tweak), "N more examples ⌄" link (founder asked for a chevron and more room), similar words
+  as a quiet line, then (founder) as tappable pills; "Seen in N reads" removed (founder).
+- Synonym popover (option A, founder): `GET /v1/lookup` (local Wiktionary, 0.11 s) + `POST /v1/lookup` (writes examples once: 1.6 s on
+  *churlish*); 745/751 synonyms found. `words.via` records the card a word was added from. `FlowLayout` moved to `Shared/UI` (the share
+  extension compiles the card) and now wraps an over-wide item inside itself.
+- Tests: server 148/148; iOS unit 104 passed, 1 skipped, 1 known failure (ReaderPopupTests date); UI tests for "more examples" and the
+  synonym popover pass (the popover test doesn't tap Add, so nothing was saved; it wrote *submit*'s examples once, ~$0.0001).
+- Not checked: Add from the popover end to end in the app (server test covers it); dark mode.
 
 ### 2026-12-06 — Figma: word card, Daily streak draft; rarity bands (D90)
 

@@ -64,6 +64,7 @@ struct WordsView: View {
             .refreshable { await load() }
             .task { await load() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await load() } } }
+            .onReceive(NotificationCenter.default.publisher(for: .wordsChanged)) { _ in Task { await load() } }   // D92
         }
     }
 

@@ -202,3 +202,40 @@ def test_synonym_backfill_waits_for_a_reference_file_with_synonyms(client, dicti
     assert D.backfill_synonyms(con) == 0
     assert con.execute("SELECT COUNT(*) FROM senses WHERE synonyms IS NULL").fetchone()[0] > 0
     con.close()
+
+
+def test_looking_up_a_synonym_saves_nothing_and_calls_no_model(client, dictionary):
+    """D92: tapping a synonym shows its card at once (meanings, rarity), no examples yet, nothing written."""
+    r = client.get("/v1/lookup", params={"word": "Protract"})   # not in the seeded list (data/words.json)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["saved"] is None and body["card"]["headword"] == "protract"
+    assert body["card"]["senses"][0]["gloss"] == "To prolong."
+    assert body["card"]["rarity"]["band"] in ("common", "occasional", "uncommon", "rare")
+    assert all(s["examples"] == [] for s in body["card"]["senses"])
+    assert len(dictionary) == 0
+    assert "protract" not in [w["word"] for w in client.get("/v1/words").json()["words"]]
+    assert client.get("/v1/lookup", params={"word": "zzqx"}).status_code == 404
+
+
+def test_examples_are_written_once_and_kept_for_the_save(client, dictionary):
+    """D92 option A: the second call writes the shared card's examples (one model call); a later tap and the
+    save reuse them free."""
+    card = client.post("/v1/lookup", json={"word": "linchpin"}).json()["card"]
+    assert card["senses"][1]["examples"] == ["example 2a", "example 2b"]
+    assert len(dictionary) == 1
+    assert client.get("/v1/lookup", params={"word": "linchpin"}).json()["card"]["senses"][1]["examples"]
+    client.post("/v1/lookup", json={"word": "linchpin"})
+    assert client.post("/v1/words", json={"word": "linchpin"}).status_code == 201
+    assert len(dictionary) == 1  # neither the second tap nor the save called the model
+    assert client.post("/v1/lookup", json={"word": "zzqx"}).status_code == 404  # no model-written card for it
+
+
+def test_a_word_saved_from_a_synonym_remembers_where(client, dictionary):
+    """D92: `via` records the word whose synonyms it came from; the lookup then says it's saved; saving it
+    again some other way keeps where it first came from."""
+    w = client.post("/v1/words", json={"word": "protract", "via": "Prolong"}).json()
+    assert w["via"] == "prolong"
+    assert client.get("/v1/lookup", params={"word": "protract"}).json()["saved"] == {"id": w["id"], "status": "learning"}
+    assert client.post("/v1/words", json={"word": "protract"}).json()["via"] == "prolong"
+    assert client.post("/v1/words", json={"word": "ran"}).json()["via"] is None

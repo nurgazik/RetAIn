@@ -52,9 +52,11 @@ final class RetAInClient {
     // MARK: words
     private struct WordsEnvelope: Decodable { let words: [Word] }
     func words() async throws -> [Word] { try await send(request("v1/words"), as: WordsEnvelope.self).words }
-    func addWord(_ word: String, definition: String? = nil) async throws -> Word {
+    /// `via`: the word whose synonyms it was added from (D92).
+    func addWord(_ word: String, definition: String? = nil, via: String? = nil) async throws -> Word {
         var body: [String: Any] = ["word": word]
         if let definition, !definition.isEmpty { body["definition"] = definition }
+        if let via { body["via"] = via }
         return try await send(request("v1/words", method: "POST", body: body), as: Word.self)
     }
     func setWordStatus(_ id: Int, _ status: String) async throws -> Word {
@@ -65,6 +67,15 @@ final class RetAInClient {
         try await send(request("v1/words/\(id)", method: "DELETE"), as: Word.self)
     }
     /// The user's note (D59); blank clears it.
+    /// D92: a word's card without saving it, at once (no examples unless the shared card has them); 404 when
+    /// the dictionary doesn't have it.
+    func lookup(_ word: String) async throws -> Lookup {
+        try await send(request("v1/lookup", query: [URLQueryItem(name: "word", value: word)]), as: Lookup.self)
+    }
+    /// The same after the server writes the examples (one model call, ~2–5 s; kept for everyone).
+    func lookupWithExamples(_ word: String) async throws -> Lookup {
+        try await send(request("v1/lookup", method: "POST", body: ["word": word]), as: Lookup.self)
+    }
     func setNote(_ id: Int, _ note: String) async throws -> Word {
         try await send(request("v1/words/\(id)", method: "PATCH", body: ["note": note]), as: Word.self)
     }

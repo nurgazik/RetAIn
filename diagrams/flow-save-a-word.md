@@ -1,6 +1,6 @@
 # User flow: save a word → its word card
 
-Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
+Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
 "Dictionary sources for word cards".
 
 ```mermaid
@@ -8,6 +8,7 @@ flowchart TD
     SH([Share sheet:<br/>one highlighted word]) --> A
     SI(["Siri: “Add a word to RetAIn”<br/>→ “Which word?”"]) --> A
     WL([Word list:<br/>Add field]) --> A
+    SY(["Word card: tap a similar word<br/>→ popover (GET /v1/lookup: meanings, rarity;<br/>POST /v1/lookup: writes its examples once)<br/>→ <b>Add to my words</b>, via = the card's word"]) --> A
     A([POST /v1/words]) --> B{Already in the<br/>shared list?}
     B -- yes --> Z([Return the saved card<br/>no model call, instant])
     B -- no --> C["Look up in Wiktionary<br/>(stored on our server;<br/>follows ran→run and spelling variants)"]
@@ -16,7 +17,7 @@ flowchart TD
     C -- not found --> F{"Model: is this a<br/>real English word?"}
     F -- yes --> G["<b>Model writes everything</b><br/>meaning(s) · part of speech · examples<br/>badge: written by AI"]
     F -- no --> H["Save the word only<br/>flag: UNVERIFIED<br/>(user checks later; not used in rewrites)"]
-    E --> R["Code: how common is it?<br/>wordfreq score of the word family → 5 bands<br/>(no model)"]
+    E --> R["Code: how common is it?<br/>wordfreq score of the word family → 4 bands (D90)<br/>(no model)"]
     G --> R
     R --> S[("Shared list<br/>next user gets it free")]
     S --> U[("User's word list")]

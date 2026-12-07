@@ -339,6 +339,7 @@ def init() -> None:
                  "ALTER TABLE words ADD COLUMN note TEXT",                       # the user's note (D59)
                  "ALTER TABLE lexicon ADD COLUMN zipf REAL",                     # rarity (D61)
                  "ALTER TABLE senses ADD COLUMN synonyms TEXT",                  # synonyms (D89)
+                 "ALTER TABLE words ADD COLUMN via TEXT",                        # saved from this word's synonyms (D92)
                  "ALTER TABLE practice_sentences ADD COLUMN topic TEXT",         # fill-in setting (D73)
                  "ALTER TABLE practice_attempts ADD COLUMN box_before INTEGER",  # review log (D74)
                  "ALTER TABLE practice_attempts ADD COLUMN box_after INTEGER",

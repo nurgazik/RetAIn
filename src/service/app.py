@@ -81,6 +81,11 @@ class WordIn(BaseModel):
     word: str = Field(min_length=1, max_length=60)
     definition: str | None = None
     pos: str | None = None
+    via: str | None = Field(None, max_length=60)  # D92: saved from this word's synonyms; kept from the first save
+
+
+class LookupIn(BaseModel):
+    word: str = Field(min_length=1, max_length=60)
 
 
 class WordPatch(BaseModel):
@@ -123,15 +128,17 @@ def add_word(body: WordIn, user=Depends(auth.current_user)):
                 pos = dictionary.cards(con, {lexicon_id})[lexicon_id]["senses"][0]["pos"]
         # saved again: back to learning; a deleted word starts fresh (D62: no old note, schedule or date);
         # a retained one starts its schedule over (D71) and keeps its note and date
-        con.execute("INSERT INTO words (user_id, word, pos, definition, status, added, lexicon_id, day) "
-                    "VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(user_id, word) DO UPDATE SET status='learning', "
+        con.execute("INSERT INTO words (user_id, word, pos, definition, status, added, lexicon_id, day, via) "
+                    "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id, word) DO UPDATE SET status='learning', "
+                    "via=CASE WHEN words.status='deleted' THEN excluded.via ELSE words.via END, "
                     "pos=excluded.pos, definition=excluded.definition, lexicon_id=excluded.lexicon_id, "
                     "note=CASE WHEN words.status='deleted' THEN NULL ELSE words.note END, "
                     "box=CASE WHEN words.status IN ('deleted', 'retained') THEN 0 ELSE words.box END, "
                     "due_day=CASE WHEN words.status IN ('deleted', 'retained') THEN NULL ELSE words.due_day END, "
                     "added=CASE WHEN words.status='deleted' THEN excluded.added ELSE words.added END, "
                     "day=CASE WHEN words.status='deleted' THEN excluded.day ELSE words.day END",
-                    (user["id"], word, pos, definition, "learning", db.now(), lexicon_id, user["day"]))
+                    (user["id"], word, pos, definition, "learning", db.now(), lexicon_id, user["day"],
+                     (body.via or "").strip().lower() or None))
         row = dict(con.execute("SELECT * FROM words WHERE user_id=? AND word=?", (user["id"], word)).fetchone())
         if existing is None:  # word history (D74), committed with the save
             stats.log_word(con, user, row["id"], "added", None, "learning", None, 0)
@@ -140,6 +147,45 @@ def add_word(body: WordIn, user=Depends(auth.current_user)):
                            existing["box"], row["box"])
         con.commit()
         return with_cards(con, [row])[0]
+    finally:
+        con.close()
+
+
+def _looked_up(con, user, word: str) -> dict:
+    """The lookup response: the card, and the user's own row for it if they've saved it (any form of it)."""
+    found = dictionary.look_up(con, word)
+    if not found:
+        raise HTTPException(404, "not in the dictionary")
+    card, _ = found
+    saved = con.execute("SELECT id, status FROM words WHERE user_id=? AND word IN (?, ?) AND status!='deleted'",
+                        (user["id"], dictionary.lemma(word), card["headword"])).fetchone()
+    return {"card": card, "saved": dict(saved) if saved else None}
+
+
+@app.get("/v1/lookup")
+def look_up(word: str, user=Depends(auth.current_user)):
+    """D92: a word's card without saving it, at once (no model call): meanings, rarity, and the examples when
+    the shared card already has them. 404 when the reference dictionary doesn't have the word."""
+    con = db.connect()
+    try:
+        return _looked_up(con, user, word.strip().lower()[:60])
+    finally:
+        con.close()
+
+
+@app.post("/v1/lookup")
+def look_up_with_examples(body: LookupIn, user=Depends(auth.current_user)):
+    """D92 (option A): the same, after writing the shared card's examples if it had none (one model call,
+    ~5 s, ~$0.0001; the card is kept, so a later save or tap is free)."""
+    word = body.word.strip().lower()
+    con = db.connect()
+    try:
+        shared = dictionary.share_card(con, word, engine.model_env())
+        if shared is None:
+            raise HTTPException(404, "not in the dictionary")
+        db.record_calls(con, user["id"], None, shared[1], engine.PRICES, day=user["day"])
+        con.commit()
+        return _looked_up(con, user, word)
     finally:
         con.close()
 
