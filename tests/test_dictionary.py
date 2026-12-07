@@ -239,3 +239,28 @@ def test_a_word_saved_from_a_synonym_remembers_where(client, dictionary):
     assert client.get("/v1/lookup", params={"word": "protract"}).json()["saved"] == {"id": w["id"], "status": "learning"}
     assert client.post("/v1/words", json={"word": "protract"}).json()["via"] == "prolong"
     assert client.post("/v1/words", json={"word": "ran"}).json()["via"] is None
+
+
+def test_dictionary_search_lists_real_words_to_look_up(client, dictionary):
+    """D94: the typed word (its lemma for an inflection) first, then words starting with it; no names or
+    inflections of other words; `saved` marks ones the user has; no model call."""
+    hits = client.get("/v1/dictionary", params={"q": "bol"}).json()["results"]
+    assert [h["headword"] for h in hits] == ["bolster"]   # "bolstered" is a form of it
+    assert hits[0]["gloss"] == "To support or strengthen." and hits[0]["pos"] == "verb" and hits[0]["rarity"]["band"]
+    assert [h["headword"] for h in client.get("/v1/dictionary", params={"q": "ran"}).json()["results"]] == ["run"]
+    # protracted's first sense is "past participle of protract": left out of a prefix list, shown when typed in full
+    assert [h["headword"] for h in client.get("/v1/dictionary", params={"q": "pro"}).json()["results"]] == ["protract"]
+    assert client.get("/v1/dictionary", params={"q": "protracted"}).json()["results"][0]["headword"] == "protracted"
+    assert client.get("/v1/dictionary", params={"q": "l"}).json()["results"] == []   # two letters at least
+    assert client.get("/v1/dictionary", params={"q": "linch"}).json()["results"][0]["saved"]   # seeded in the dev list
+    assert len(dictionary) == 0
+
+
+def test_a_preview_is_recorded_by_its_text(client, dictionary):
+    """D94: looking a word up before retaining is an event with the word's text (no word id until it's saved)."""
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc).isoformat()
+    r = client.post("/v1/events", json={"events": [
+        {"id": "preview-0001", "kind": "preview", "surface": "words", "word": "Churlish", "at": now},
+        {"id": "preview-0002", "kind": "preview", "surface": "reader", "word": "churlish", "at": now}]}).json()
+    assert r["kept"] == 1 and r["rejected"] == [{"id": "preview-0002", "reason": "word"}]

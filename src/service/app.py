@@ -162,6 +162,18 @@ def _looked_up(con, user, word: str) -> dict:
     return {"card": card, "saved": dict(saved) if saved else None}
 
 
+@app.get("/v1/dictionary")
+def dictionary_search(q: str, user=Depends(auth.current_user)):
+    """D94: the Words tab's search, when the user hasn't saved what they typed: dictionary words to look up
+    (then GET /v1/lookup) before retaining. `saved` marks the ones they already have. No model call."""
+    con = db.connect()
+    try:
+        saved = {r[0] for r in con.execute("SELECT word FROM words WHERE user_id=? AND status!='deleted'", (user["id"],))}
+        return {"results": [r | {"saved": r["headword"] in saved} for r in dictionary.search(q[:60])]}
+    finally:
+        con.close()
+
+
 @app.get("/v1/lookup")
 def look_up(word: str, user=Depends(auth.current_user)):
     """D92: a word's card without saving it, at once (no model call): meanings, rarity, and the examples when

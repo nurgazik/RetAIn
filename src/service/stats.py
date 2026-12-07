@@ -9,9 +9,10 @@ from statistics import median
 from . import db
 from .config import TZ
 
-KINDS = {"tap", "open", "shown", "card", "listen", "hint", "watch"}  # card: its card opened; listen: pronunciation
+KINDS = {"tap", "open", "shown", "card", "listen", "hint", "watch", "preview"}  # card: its card opened; listen: pronunciation
                                                             # played; hint: a practice hint asked for (with what it
-                                                            # showed); watch: its clips opened on PlayPhrase (D75)
+                                                            # showed); watch: its clips opened on PlayPhrase (D75);
+                                                            # preview: a word looked up before retaining (D94), by text
 HINTED = {"fill", "hangman", "write"}                                # the exercises that have a hint
 SURFACES = {"reader", "practice", "words"}          # where it happened (words = the Words tab or a widget link)
 EXERCISES = {"fill", "write", "hangman"}
@@ -60,6 +61,11 @@ def _check(con, user: dict, e: dict, now: datetime, owned_pieces: dict, words: l
         if not any(w[0] == word_id for w in words):
             return None, "word"
         word = next(w[1] for w in words if w[0] == word_id)
+    elif kind == "preview":  # D94: looked up in the Words tab, maybe not retained: the text, and the user's word if saved
+        word = (e.get("word") or "").strip().lower()[:60]
+        if not word or surface != "words":
+            return None, "word"
+        word_id = next((w[0] for w in words if w[1] == word), None)
     elif surface == "reader":
         piece_id = e.get("piece_id")
         if piece_id not in owned_pieces:

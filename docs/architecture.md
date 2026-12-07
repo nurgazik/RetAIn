@@ -430,3 +430,10 @@ A similar word tapped on a card shows its own card in a popover, with "Add to my
   404 instead of the model fallback: no model-written card for a word nobody saved.
 - `POST /v1/words` gains `via` (the card's word); stored in `words.via`, kept from the first save (cleared only
   when a deleted word is saved again).
+
+### Dictionary search (D94, 2026-12-06)
+
+- `GET /v1/dictionary?q=` → `{results: [{headword, pos, gloss, rarity, saved}]}`, up to 6: the typed word (or its lemma) first,
+  then local-Wiktionary words starting with it ranked by wordfreq; no hyphenated compounds or word forms unless typed;
+  at least 2 letters. No model, nothing written. The Words tab calls it when the query isn't one of the user's words.
+- Events gain kind `preview` (surface `words`, the word's text; `word_id` only if already saved): a Words-tab look-up.

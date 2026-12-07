@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D93); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D94); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). The Retain field previews too. Share sheet and Siri still save at once.
 **2026-12-06 (D93): "Retain it" everywhere a word is saved.** Retain it → **retaining** (was "learning" on screen) → retained; "Mark as retained", "Retain again". Labels like *countable* now follow the definition.
 **2026-12-06 (D92): a calmer word card; similar words you can tap and add.** Meanings grouped under *adjective* / *verb*; one example each (word highlighted) with "N more examples ⌄"; "Seen in N reads" gone. Similar words are light pills: tap one for its meaning, rarity, an example (written on first tap, ~2–5 s, then kept) and **Add to my words**; words added that way remember the card they came from. Server restarted; checked in the simulator.
 **2026-12-06 (D91): rarity is a reading-distance icon.** One icon beside the pronunciation (book · stack · shelf · bookcase), no dots, no rarity line; tap it for a popover listing all four bands with this word's marked. Words list shows the icon too. Verified in the simulator (UI test opens and closes the popover; screenshots at three text sizes). **Needs a fresh install from Xcode.** Figma screens still show dots (founder to update).
@@ -306,6 +307,10 @@ itself via the fetchers.
 - Tests: server 148/148; iOS unit 104 passed, 1 skipped, 1 known failure (ReaderPopupTests date); UI tests for "more examples" and the
   synonym popover pass (the popover test doesn't tap Add, so nothing was saved; it wrote *submit*'s examples once, ~$0.0001).
 - Not checked: Add from the popover end to end in the app (server test covers it); dark mode.
+- D94 (founder): Words-tab search falls through to the dictionary (`GET /v1/dictionary`, prefix scan of local Wiktionary ranked
+  by wordfreq; compounds and forms dropped after a first real run showed *change-up*, *churning*); rows open `WordPreview` (D92's
+  popover content, now shared) with Retain it; unknown words get "Retain it anyway". `preview` events record looks. Server 150/150;
+  UI tests for search, delete-via-preview (writes *perspicacious* examples once, ends deleted) and synonyms pass.
 - D93 (founder): "Retain it" on every save, "retaining" as the shown status, "Mark as retained", "Retain again"; labels after the
   definition. Unit tests as before; UI tests for synonyms, more examples, watch clips and the retained-word flow pass (that last one
   marks one dev-account word retained and back, as it always has).

@@ -18,7 +18,9 @@ struct WordsView: View {
     @State private var path: [Word] = []
     @State private var newWord = ""
     @State private var error: String?
-    @State private var busy = false
+    @State private var previewing: Previewed?   // D94: a word looked up before it's retained
+    @State private var dictionary: [DictionaryHit] = []
+    @State private var dictionaryFor = ""          // the query `dictionary` answers (empty: loading or none)
     @State private var query = ""      // search (App/WordSearch.swift); it looks across all words, whatever the filter
     @AppStorage("wordsShow") private var show: WordsShow = .all
     @AppStorage("wordsSort") private var sort: WordsSort = .az
@@ -55,6 +57,10 @@ struct WordsView: View {
                     .accessibilityLabel("Show and sort").accessibilityIdentifier("words-filter")
                 }
             }
+            .navigationDestination(item: $previewing) { p in
+                WordPreview(word: p.word) { _ in if newWord.lowercased() == p.word { newWord = "" } }
+            }
+            .task(id: query) { await lookUpDictionary() }
             .navigationDestination(for: Word.self) { w in
                 WordCardView(word: w, surface: "words", onStatus: { status in Task { await set(w, status); path.removeAll() } },
                              onNote: { text in let saved = try await RetAInClient.shared.setNote(w.id, text); await load(); return saved })
@@ -74,8 +80,8 @@ struct WordsView: View {
         Section {
             HStack {
                 TextField("A word to retain", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .onSubmit { Task { await add(newWord) } }
-                Button("Retain") { Task { await add(newWord) } }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty || busy)
+                    .onSubmit { preview(newWord) }
+                Button("Retain") { preview(newWord) }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)   // D94: look first
                     .buttonStyle(ChunkyButtonStyle(height: 36)).frame(width: 76)
             }
             .listRowBackground(Color.card)
@@ -92,35 +98,70 @@ struct WordsView: View {
         }
     }
 
-    /// Ranked hits (exact, starts with, a form of it, contains, your note, a meaning, a near-miss
-    /// spelling); "Add" when the query isn't a saved word, so searching first also avoids duplicates.
+    /// Ranked hits (exact, starts with, a form of it, contains, your note, a meaning, a near-miss spelling);
+    /// then, unless the query is a word you already have (or a form of one), the dictionary (D94).
     @ViewBuilder private var searchResults: some View {
         let hits = WordSearch.results(words, query)
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if hits.isEmpty {
-            addRow(typed, hits)
-            ContentUnavailableView.search(text: typed)
-        } else {  // results first: a misspelling shouldn't sit above the word it probably means
+        if !hits.isEmpty {  // yours first: a misspelling shouldn't sit above the word it probably means
             Section("\(hits.count) result\(hits.count == 1 ? "" : "s")") {
                 ForEach(hits) { h in row(h.word, h) }
             }
             .listRowBackground(Color.card)
-            addRow(typed, hits)
         }
+        if Self.offersDictionary(words, typed, hits) { dictionarySection(typed) }
     }
 
-    /// No "Add" when the word is already saved, or saved in its dictionary form (the server would fold
-    /// "bolstered" into "bolster" anyway, D58).
-    @ViewBuilder private func addRow(_ typed: String, _ hits: [WordSearch.Hit]) -> some View {
-        if !WordSearch.hasExact(words, typed), !hits.contains(where: { $0.tier == 2 }), !typed.contains(" ") {
-            Section {
-                Button { Task { await add(typed) } } label: {
-                    HStack { Label("Retain “\(typed.lowercased())”", systemImage: "plus.circle"); if busy { Spacer(); ProgressView() } }
+    /// The dictionary shows unless the query names a word you have, exactly or in its dictionary form (the
+    /// server would fold "bolstered" into "bolster" anyway, D58).
+    static func offersDictionary(_ words: [Word], _ typed: String, _ hits: [WordSearch.Hit]) -> Bool {
+        WordSearch.fold(typed).count >= 2 && !WordSearch.hasExact(words, typed) && !hits.contains(where: { $0.tier == 2 })
+    }
+
+    /// D94: words to look up before retaining; a tap opens the preview. Nothing found: the typed word itself,
+    /// so a word the dictionary lacks can still be retained from its preview.
+    @ViewBuilder private func dictionarySection(_ typed: String) -> some View {
+        Section("From the dictionary") {
+            if dictionaryFor != WordSearch.fold(query) {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if dictionary.isEmpty {
+                Button { preview(typed) } label: { Label("Look up “\(typed.lowercased())”", systemImage: "magnifyingglass") }
+                    .accessibilityIdentifier("search-add")
+            } else {
+                ForEach(dictionary, id: \.headword) { h in
+                    Button { preview(h.headword) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(h.headword).font(.body.weight(.bold)).foregroundStyle(Color.ink)
+                                if let r = h.rarity { RarityIcon(band: r.band, scale: 0.6).accessibilityLabel(r.label) }
+                                if h.saved { Text("retaining").font(.caption2).foregroundStyle(.secondary) }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                            }
+                            Text(h.gloss).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                    .accessibilityIdentifier("dictionary-\(h.headword)")
                 }
-                .disabled(busy).accessibilityIdentifier("search-add")
             }
-            .listRowBackground(Color.card)
         }
+        .listRowBackground(Color.card)
+    }
+
+    private func preview(_ text: String) {
+        let w = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if !w.isEmpty { previewing = Previewed(word: w) }
+    }
+
+    /// The dictionary for the current query, a quarter second after typing stops; only when it will show.
+    private func lookUpDictionary() async {
+        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines), key = WordSearch.fold(query)
+        guard key.count >= 2, Self.offersDictionary(words, typed, WordSearch.results(words, query)) else { return }
+        try? await Task.sleep(for: .milliseconds(250))
+        guard !Task.isCancelled else { return }
+        let found = (try? await RetAInClient.shared.dictionary(typed)) ?? []
+        guard !Task.isCancelled else { return }
+        dictionary = found; dictionaryFor = key
     }
 
     private func row(_ w: Word, _ hit: WordSearch.Hit?) -> some View {
@@ -141,6 +182,7 @@ struct WordsView: View {
                 }
             }
         }
+        .accessibilityIdentifier("word-\(w.word)")   // one of yours, not a dictionary row (D94)
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { Task { await set(w, "deleted") } }
             if w.status != "retained" { Button("Retained") { Task { await set(w, "retained") } }.tint(.green) }
@@ -189,12 +231,6 @@ struct WordsView: View {
             WordsStore.replaceAll(words); WidgetCenter.shared.reloadAllTimelines()
         } catch { self.error = error.localizedDescription }
     }
-    private func add(_ text: String) async {
-        let w = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !w.isEmpty else { return }
-        busy = true; defer { busy = false }
-        do { _ = try await RetAInClient.shared.addWord(w); newWord = ""; await load() } catch { self.error = error.localizedDescription }
-    }
     private func set(_ w: Word, _ status: String) async {
         do {
             if status == "deleted" { _ = try await RetAInClient.shared.deleteWord(w.id) }
@@ -202,4 +238,10 @@ struct WordsView: View {
             await load()
         } catch { self.error = error.localizedDescription }
     }
+}
+
+/// D94: the word the Words tab is previewing.
+struct Previewed: Identifiable, Hashable {
+    let word: String
+    var id: String { word }
 }

@@ -72,6 +72,12 @@ final class RetAInClient {
     func lookup(_ word: String) async throws -> Lookup {
         try await send(request("v1/lookup", query: [URLQueryItem(name: "word", value: word)]), as: Lookup.self)
     }
+    /// D94: dictionary words for a search the user's own words don't answer (the typed word first, then common
+    /// words starting with it); no model.
+    func dictionary(_ q: String) async throws -> [DictionaryHit] {
+        struct Envelope: Decodable { let results: [DictionaryHit] }
+        return try await send(request("v1/dictionary", query: [URLQueryItem(name: "q", value: q)]), as: Envelope.self).results
+    }
     /// The same after the server writes the examples (one model call, ~2–5 s; kept for everyone).
     func lookupWithExamples(_ word: String) async throws -> Lookup {
         try await send(request("v1/lookup", method: "POST", body: ["word": word]), as: Lookup.self)

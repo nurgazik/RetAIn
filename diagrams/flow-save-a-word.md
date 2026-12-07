@@ -1,13 +1,13 @@
 # User flow: save a word → its word card
 
-Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
+Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); preview before saving in the Words tab D94 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
 "Dictionary sources for word cards".
 
 ```mermaid
 flowchart TD
     SH([Share sheet:<br/>one highlighted word]) --> A
     SI(["Siri: “Add a word to RetAIn”<br/>→ “Which word?”"]) --> A
-    WL([Word list:<br/>Add field]) --> A
+    WL(["Words tab: search or Retain field<br/>→ From the dictionary (GET /v1/dictionary)<br/>→ preview: meanings, rarity, example<br/>→ <b>Retain it</b> (D94)"]) --> A
     SY(["Word card: tap a similar word<br/>→ popover (GET /v1/lookup: meanings, rarity;<br/>POST /v1/lookup: writes its examples once)<br/>→ <b>Add to my words</b>, via = the card's word"]) --> A
     A([POST /v1/words]) --> B{Already in the<br/>shared list?}
     B -- yes --> Z([Return the saved card<br/>no model call, instant])

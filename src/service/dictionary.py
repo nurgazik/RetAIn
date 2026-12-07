@@ -156,6 +156,7 @@ def lookup(word: str) -> dict | None:
         ipa = ([x for x in sounds if US & set(x["tags"])][:1] + [x for x in sounds if UK & set(x["tags"])][:1]
                or sounds[:1])
         return {"headword": headword, "lemma": lemma, "senses": kept, "ipa": ipa, "dump": dump,
+                "points_to": target if target != word else "",   # first sense is a form/variant of this (D94)
                 "source_url": f"https://en.wiktionary.org/wiki/{headword.replace(' ', '_')}"}
     finally:
         con.close()
@@ -265,6 +266,39 @@ def build_card(con, word: str, env: dict) -> tuple:
                           [{"pos": parsed.get("pos"), "gloss": parsed["definition"],
                             "examples": [str(x) for x in parsed.get("examples", [])][:3]}])
     return lid, parsed["definition"], calls
+
+
+def search(q: str, limit: int = 6) -> list:
+    """D94: dictionary words for the Words tab's search, so a word can be looked up before it's retained.
+    The typed word itself first (its lemma when it's an inflection: bolstered → bolster), then words that start
+    with it, most common first (wordfreq); names, places and inflections are left out (only real headwords
+    with meanings `lookup` keeps). Each: headword, first meaning's part of speech and gloss, rarity. No model."""
+    from wordfreq import zipf_frequency
+    from . import rarity
+    q = q.strip().lower()
+    if len(q) < 2 or not DICT_PATH.exists():
+        return []
+    con = sqlite3.connect(f"file:{DICT_PATH}?mode=ro", uri=True)
+    try:   # index range scan: every entry spelled with this prefix (lowercase: names are capitalised)
+        cands = [r[0] for r in con.execute("SELECT DISTINCT word FROM entries WHERE word >= ? AND word < ? LIMIT 50000",
+                                           (q, q + "\uffff"))
+                 if (" " in q or " " not in r[0]) and ("-" in q or "-" not in r[0])]   # no compounds unless typed
+    finally:
+        con.close()
+    ranked = sorted(cands, key=lambda w: (w != q, -zipf_frequency(w, "en"), len(w)))
+    out, seen = [], set()
+    for w in ranked[:40]:   # bounded: each candidate is a lookup
+        found = lookup(w)
+        if not found or found["headword"] in seen or (w != q and (found["headword"] != w or found["points_to"])):
+            continue   # not a word we'd card, already listed, or a form of another word (churning, submitting)
+        h = found["headword"]
+        seen.add(h)
+        z = rarity.zipf(h)
+        out.append({"headword": h, "pos": found["senses"][0]["pos"], "gloss": found["senses"][0]["gloss"],
+                    "rarity": {"zipf": z, "band": rarity.band(z)}})
+        if len(out) == limit:
+            break
+    return out
 
 
 def look_up(con, word: str) -> tuple | None:

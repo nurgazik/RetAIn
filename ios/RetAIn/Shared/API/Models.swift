@@ -33,6 +33,15 @@ struct Lookup: Decodable {
     struct Saved: Decodable { let id: Int; let status: String }
 }
 
+/// D94: a dictionary word offered by the Words tab's search when the user hasn't saved what they typed.
+struct DictionaryHit: Decodable, Hashable {
+    let headword: String
+    let pos: String?
+    let gloss: String
+    let rarity: Rarity?
+    let saved: Bool
+}
+
 /// A word card (D48): meanings in Wiktionary's order, examples written by the model.
 struct Card: Codable, Hashable {
     let headword: String

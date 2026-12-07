@@ -10,7 +10,7 @@ actor EventQueue {
 
     struct Event: Codable, Equatable {
         let id: String
-        let kind: String         // tap | open | shown | card | listen | hint | watch (D75)
+        let kind: String         // tap | open | shown | card | listen | hint | watch (D75) | preview (D94)
         let surface: String      // reader | practice | words
         let at: String           // ISO 8601 with zone
         var pieceId: String?
@@ -51,6 +51,10 @@ actor EventQueue {
         Task { await add(.init(id: Self.newId(), kind: "shown", surface: "reader", at: Self.now(), pieceId: pieceId, word: word)) }
     }
     /// The word's card opened ("card"), its pronunciation played ("listen") or its clips opened ("watch", D75): a look-up, not "shown" (D74).
+    /// D94: a word looked up in the Words tab before retaining (maybe never retained): by its text.
+    nonisolated func previewed(_ word: String) {
+        Task { await add(.init(id: Self.newId(), kind: "preview", surface: "words", at: Self.now(), word: word)) }
+    }
     nonisolated func lookedUp(_ kind: String, wordId: Int, surface: String) {
         Task { await add(.init(id: Self.newId(), kind: kind, surface: surface, at: Self.now(), wordId: wordId)) }
     }
