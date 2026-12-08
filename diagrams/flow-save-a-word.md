@@ -1,6 +1,6 @@
 # User flow: save a word → its word card
 
-Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); preview before saving in the Words tab D94 (2026-12-06); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
+Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); preview before saving in the Words tab D94 (2026-12-06); save first, examples after the reply D95 (2026-12-08); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
 "Dictionary sources for word cards".
 
 ```mermaid
@@ -14,7 +14,8 @@ flowchart TD
     B -- yes --> Z([Return the saved card<br/>no model call, instant])
     B -- no --> C["Look up in Wiktionary<br/>(stored on our server;<br/>follows ran→run and spelling variants)"]
     C -- found --> D["<b>From Wiktionary</b><br/>meanings in Wiktionary order<br/>part of speech · labels<br/>pronunciation · audio<br/>synonyms per meaning (editor-written,<br/>most common first, 3 shown)"]
-    D --> E["<b>Model adds only</b><br/>2–3 modern examples per meaning"]
+    D --> R([Save and reply<br/>~0.2 s, no examples yet])
+    R --> E["<b>Model adds only</b>, after the reply (D95)<br/>2–3 modern examples per meaning<br/>a card opened first asks: POST /v1/lookup"]
     C -- not found --> F{"Model: is this a<br/>real English word?"}
     F -- yes --> G["<b>Model writes everything</b><br/>meaning(s) · part of speech · examples<br/>badge: written by AI"]
     F -- no --> H["Save the word only<br/>flag: UNVERIFIED<br/>(user checks later; not used in rewrites)"]

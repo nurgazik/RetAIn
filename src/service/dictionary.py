@@ -247,9 +247,11 @@ def lemma(word: str) -> str:
     return found["lemma"] if found else word
 
 
-def build_card(con, word: str, env: dict) -> tuple:
+def build_card(con, word: str, env: dict, examples: bool = True) -> tuple:
     """The capture flow (diagram): shared list → Wiktionary (+ model examples) → model
-    fallback → unverified. Returns (lexicon_id | None, first definition | "", call rows)."""
+    fallback → unverified. Returns (lexicon_id | None, first definition | "", call rows).
+    examples=False: a Wiktionary card is saved without its examples, for the caller to write after
+    replying (save first, write later: the save doesn't wait 1–2 s on the model)."""
     found = lookup(word)
     headword = found["headword"] if found else word
     row = con.execute("SELECT id FROM lexicon WHERE headword=?", (headword,)).fetchone()
@@ -258,7 +260,7 @@ def build_card(con, word: str, env: dict) -> tuple:
     if found:
         lid = _insert_lexicon(con, headword, "wiktionary", found["ipa"], found["source_url"], found["dump"],
                               found["senses"])
-        return lid, first_gloss(con, lid), write_examples(con, lid, headword, env)
+        return lid, first_gloss(con, lid), write_examples(con, lid, headword, env) if examples else []
     parsed, calls = _ask(UNKNOWN_SYSTEM, f"WORD: {word}", env)
     if not parsed or not parsed.get("real") or not parsed.get("definition"):
         return None, "", calls  # unverified: stays in the user's own list only

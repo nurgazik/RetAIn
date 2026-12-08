@@ -24,6 +24,8 @@ struct WordCardView: View {
     @State private var allMeanings = false   // D81: a long card shows its first meanings until "Show all"
     @State private var moreExamples: Set<Int> = []   // meanings (by index) whose other examples are open
     @State private var savedWords: Set<String> = []  // D92: which similar words are already saved (tinted)
+    @State private var filled: Card?   // the card once its examples arrived (save first, write later)
+    @State private var writing = false
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     static let noteLimit = 1000   // the service's limit
@@ -44,6 +46,21 @@ struct WordCardView: View {
             allMeanings = false; moreExamples = []   // D81: every opening starts collapsed
             savedWords = Set((WordsStore.load() ?? []).filter { $0.status != "deleted" }.map { $0.word.lowercased() })
             if let surface { EventQueue.shared.lookedUp("card", wordId: word.id, surface: surface) }
+            filled = nil
+            await fillExamples()
+        }
+    }
+
+    private var shownCard: Card? { filled ?? word.card }
+
+    /// A word just added is saved before the model writes its examples (they follow within seconds). If the
+    /// card opens without them, it asks for them: the server writes them now, or returns them if they've landed.
+    private func fillExamples() async {
+        guard let c = word.card, c.source == "wiktionary",
+              c.senses.prefix(Self.firstMeanings).contains(where: { $0.examples.isEmpty }) else { return }
+        writing = true; defer { writing = false }
+        if let full = try? await RetAInClient.shared.lookupWithExamples(c.headword) {
+            withAnimation(Motion.quick(reduceMotion)) { filled = full.card }
         }
     }
 
@@ -56,7 +73,7 @@ struct WordCardView: View {
                     Label("Not found in the dictionary. Check the spelling, or archive it.", systemImage: "questionmark.circle")
                         .font(.callout).foregroundStyle(.secondary)
                 }
-                if let card = word.card {
+                if let card = shownCard {
                     let shown = Self.shownMeanings(card.senses.count, all: allMeanings)
                     ForEach(Self.groups(Array(card.senses.prefix(shown))), id: \.first) { g in meanings(g) }
                     if shown < card.senses.count {
@@ -64,12 +81,16 @@ struct WordCardView: View {
                             .font(.callout.weight(.bold)).buttonStyle(.borderless)
                             .accessibilityIdentifier("show-all-meanings")
                     }
+                    if writing {
+                        HStack(spacing: 8) { ProgressView(); Text("Writing examples…").foregroundStyle(.secondary) }
+                            .font(.subheadline)
+                    }
                 } else if !word.definition.isEmpty {
                     Text(word.definition).font(.body)
                 }
                 actions
                 credits
-                if surface != nil { GifRow(word: word.card?.headword ?? word.word).padding(.top, 8) }  // D80: test period only
+                if surface != nil { GifRow(word: shownCard?.headword ?? word.word).padding(.top, 8) }  // D80: test period only
                 if surface != nil { WordStatsView(wordId: word.id).padding(.top, 8) }  // D74: every stat, for review
             }
             .padding()
@@ -80,24 +101,24 @@ struct WordCardView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(word.card?.headword ?? word.word).font(.system(.largeTitle, design: .rounded).weight(.heavy))
-                if let h = word.card?.headword, h != word.word { Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary) }
+                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                if let h = shownCard?.headword, h != word.word { Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary) }
                 Spacer()
                 Text(Word.statusLabel(word.status)).chip()
             }
             HStack(spacing: 8) {
-                if let ipa = word.card?.ipa, !ipa.isEmpty {
+                if let ipa = shownCard?.ipa, !ipa.isEmpty {
                     Text(ipa.map(\.ipa).joined(separator: "  ")).font(.callout).foregroundStyle(.secondary)
                 }
                 if !word.isUnverified {
                     Button {
-                        Speech.say(word.card?.headword ?? word.word)
+                        Speech.say(shownCard?.headword ?? word.word)
                         if let surface { EventQueue.shared.lookedUp("listen", wordId: word.id, surface: surface) }
                     } label: { Image(systemName: "speaker.wave.2") }
                         .buttonStyle(.borderless).accessibilityLabel("Pronounce")
                 }
                 if let r = word.rarity { RarityButton(rarity: r) }  // D61/D90: how often you'd meet it; tap for the legend
-                if word.card?.source == "model" { badge("Written by AI") }
+                if shownCard?.source == "model" { badge("Written by AI") }
                 if word.isUnverified { badge("Unverified") }
             }
         }
@@ -168,12 +189,12 @@ struct WordCardView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(gloss(s)).font(.body)
                 if let synonyms = s.synonyms, !synonyms.isEmpty {   // D92: tap one for its meaning; add it from there
-                    SynonymRow(words: synonyms, from: word.card?.headword ?? word.word, saved: savedWords) { savedWords.insert($0) }
+                    SynonymRow(words: synonyms, from: shownCard?.headword ?? word.word, saved: savedWords) { savedWords.insert($0) }
                 }
                 let open = moreExamples.contains(key)
                 VStack(alignment: .leading, spacing: 12) {   // room between examples: each is its own sentence
                     ForEach(open ? s.examples : Array(s.examples.prefix(1)), id: \.self) { e in
-                        Text(Self.marked(e, word.card?.headword ?? word.word)).font(.subheadline.italic()).foregroundStyle(Color.inkSoft)
+                        Text(Self.marked(e, shownCard?.headword ?? word.word)).font(.subheadline.italic()).foregroundStyle(Color.inkSoft)
                     }
                 }
                 .padding(.top, 6)
@@ -216,7 +237,7 @@ struct WordCardView: View {
                 .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 48))
                 .accessibilityIdentifier("see-it-in-action")
                 .fullScreenCover(isPresented: $watching) {
-                    SafariView(url: PlayPhrase.searchURL(word.card?.headword ?? word.word)) { watching = false }.ignoresSafeArea()
+                    SafariView(url: PlayPhrase.searchURL(shownCard?.headword ?? word.word)) { watching = false }.ignoresSafeArea()
                 }
             HStack {   // the status buttons split the width
                 if !word.isUnverified, word.status == "learning" {
@@ -233,7 +254,7 @@ struct WordCardView: View {
     }
 
     @ViewBuilder private var credits: some View {
-        if let card = word.card {
+        if let card = shownCard {
             VStack(alignment: .leading, spacing: 2) {
                 if card.source == "wiktionary", let s = card.sourceUrl, let url = URL(string: s) {
                     Link("Source: Wiktionary (CC BY-SA 4.0)", destination: url)

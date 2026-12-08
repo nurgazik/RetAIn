@@ -89,9 +89,12 @@ def test_wiktionary_word_gets_card_with_examples(client, dictionary):
     w = client.post("/v1/words", json={"word": "Linchpin"}).json()
     card = w["card"]
     assert card["source"] == "wiktionary" and card["source_url"].endswith("/linchpin")
-    assert card["senses"][1]["examples"] == ["example 2a", "example 2b"]
+    # save first, write later: the reply doesn't wait for the model; the examples follow it
+    assert card["senses"][1]["examples"] == []
     assert w["definition"] == "A pin through an axle." and w["pos"] == "noun" and not w["unverified"]
-    assert len(dictionary) == 1
+    assert len(dictionary) == 1   # written after the reply (TestClient runs background tasks before returning)
+    saved = next(x for x in client.get("/v1/words").json()["words"] if x["word"] == "linchpin")
+    assert saved["card"]["senses"][1]["examples"] == ["example 2a", "example 2b"]
 
 
 def test_shared_card_is_reused_without_a_model_call(client, dictionary):

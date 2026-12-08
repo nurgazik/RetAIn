@@ -4,7 +4,7 @@ import json
 from contextlib import asynccontextmanager
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
@@ -113,7 +113,7 @@ def list_words(user=Depends(auth.current_user)):
 
 
 @app.post("/v1/words", status_code=201)
-def add_word(body: WordIn, user=Depends(auth.current_user)):
+def add_word(body: WordIn, later: BackgroundTasks, user=Depends(auth.current_user)):
     word = dictionary.lemma(body.word.strip().lower())
     definition, pos, lexicon_id = (body.definition or "").strip(), body.pos, None
     con = db.connect()
@@ -122,7 +122,7 @@ def add_word(body: WordIn, user=Depends(auth.current_user)):
         if existing and not definition and existing["lexicon_id"]:
             definition, pos, lexicon_id = existing["definition"], pos or existing["pos"], existing["lexicon_id"]
         elif not definition:  # the capture flow: diagrams/flow-save-a-word.md
-            lexicon_id, definition, calls = dictionary.build_card(con, word, engine.model_env())
+            lexicon_id, definition, calls = dictionary.build_card(con, word, engine.model_env(), examples=False)
             db.record_calls(con, user["id"], None, calls, engine.PRICES, day=user["day"])
             if lexicon_id and not pos:
                 pos = dictionary.cards(con, {lexicon_id})[lexicon_id]["senses"][0]["pos"]
@@ -146,7 +146,22 @@ def add_word(body: WordIn, user=Depends(auth.current_user)):
             stats.log_word(con, user, row["id"], "saved-again", existing["status"], "learning",
                            existing["box"], row["box"])
         con.commit()
+        if lexicon_id:  # save first, write later: the examples after the reply (none to write: no model call)
+            later.add_task(_write_examples, lexicon_id, user["id"], user["day"])
         return with_cards(con, [row])[0]
+    finally:
+        con.close()
+
+
+def _write_examples(lexicon_id: int, user_id: str, day: str) -> None:
+    """A saved card's model examples, written after the save replied. Idempotent: only meanings still
+    without examples; a card opened before this finishes asks for them itself (POST /v1/lookup)."""
+    con = db.connect()
+    try:
+        headword = con.execute("SELECT headword FROM lexicon WHERE id=?", (lexicon_id,)).fetchone()[0]
+        calls = dictionary.write_examples(con, lexicon_id, headword, engine.model_env())
+        db.record_calls(con, user_id, None, calls, engine.PRICES, day=day)
+        con.commit()
     finally:
         con.close()
 

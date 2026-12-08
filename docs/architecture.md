@@ -431,6 +431,16 @@ A similar word tapped on a card shows its own card in a popover, with "Add to my
 - `POST /v1/words` gains `via` (the card's word); stored in `words.via`, kept from the first save (cleared only
   when a deleted word is saved again).
 
+### Save first, write examples later (D95, 2026-12-08)
+
+- `POST /v1/words` no longer waits on the model for a Wiktionary word: it saves the card's meanings and replies
+  (~0.2 s, was 1–2 s; 27 card calls since 2026-11-01 averaged 1.6 s, max 4.1 s), then a FastAPI `BackgroundTasks`
+  job writes the examples (`dictionary.write_examples`, idempotent: only meanings still without; call recorded
+  against the user). The reply's card has empty `examples` for a brand-new headword.
+- The app's word card, opened before they land (its first 5 meanings with none), calls `POST /v1/lookup`, which
+  writes them or returns them if the background job already did, and shows "Writing examples…" meanwhile.
+- Words Wiktionary lacks still wait: the model writes their whole card in the request (`build_card` fallback).
+
 ### Dictionary search (D94, 2026-12-06)
 
 - `GET /v1/dictionary?q=` → `{results: [{headword, pos, gloss, rarity, saved}]}`, up to 6: the typed word (or its lemma) first,
