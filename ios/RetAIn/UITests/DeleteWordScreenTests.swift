@@ -1,7 +1,7 @@
 import XCTest
 
 /// D62: add a word, delete it with a swipe, and it's gone from the list; add it again and delete it
-/// from its card. Since D94 a word is retained from its preview (search → From the dictionary → Retain it). Leaves the dev account as it was (the word ends deleted, i.e. hidden).
+/// from its card. First save: search → From the dictionary → preview → Retain it (D94); second: the Add field, which saves at once. Leaves the dev account as it was (the word ends deleted, i.e. hidden).
 /// Screenshots in /tmp/retain-delete/.
 final class DeleteWordScreenTests: XCTestCase {
     private let out = URL(fileURLWithPath: "/tmp/retain-delete")
@@ -47,8 +47,17 @@ final class DeleteWordScreenTests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 10), "deleted word still listed")
         shot("after-delete")
 
-        XCTAssertTrue(addRow.waitForExistence(timeout: 10), "a deleted word can be saved again")
-        retainFromPreview()  // saved again: back, fresh
+        // Saved again through the Add field: no preview, it saves at once and the field clears (2026-12-07).
+        search.tap(); search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: word.count))
+        let field = app.textFields["Add new word"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "no Add field")
+        field.tap(); field.typeText(word)
+        app.buttons["Add"].tap()
+        XCTAssertFalse(app.buttons["Retain it"].waitForExistence(timeout: 3), "Add opened a preview")
+        let cleared = expectation(for: NSPredicate(format: "value == %@", "Add new word"), evaluatedWith: field)
+        wait(for: [cleared], timeout: 30)   // empty again: saved
+        shot("added")
+        search.tap(); search.typeText(word)
         XCTAssertTrue(row.waitForExistence(timeout: 20), "word didn't come back")
         row.tap()
         XCTAssertTrue(app.buttons["delete-word"].waitForExistence(timeout: 10))

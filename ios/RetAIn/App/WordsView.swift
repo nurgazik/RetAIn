@@ -18,7 +18,8 @@ struct WordsView: View {
     @State private var path: [Word] = []
     @State private var newWord = ""
     @State private var error: String?
-    @State private var previewing: Previewed?   // D94: a word looked up before it's retained
+    @State private var busy = false
+    @State private var previewing: Previewed?   // D94: a word looked up in search before it's retained
     @State private var dictionary: [DictionaryHit] = []
     @State private var dictionaryFor = ""          // the query `dictionary` answers (empty: loading or none)
     @State private var query = ""      // search (App/WordSearch.swift); it looks across all words, whatever the filter
@@ -58,7 +59,7 @@ struct WordsView: View {
                 }
             }
             .navigationDestination(item: $previewing) { p in
-                WordPreview(word: p.word) { _ in if newWord.lowercased() == p.word { newWord = "" } }
+                WordPreview(word: p.word) { _ in }   // the list reloads on .wordsChanged
             }
             .task(id: query) { await lookUpDictionary() }
             .navigationDestination(for: Word.self) { w in
@@ -80,8 +81,9 @@ struct WordsView: View {
         Section {
             HStack {
                 TextField("Add new word", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .onSubmit { preview(newWord) }
-                Button("Add") { preview(newWord) }.disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)   // D94: look first
+                    .onSubmit { Task { await add(newWord) } }
+                Button("Add") { Task { await add(newWord) } }   // saves at once: typing a word and tapping Add is the decision
+                    .disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     .buttonStyle(ChunkyButtonStyle(height: 36)).frame(width: 76)
             }
             .listRowBackground(Color.card)
@@ -151,6 +153,13 @@ struct WordsView: View {
     private func preview(_ text: String) {
         let w = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if !w.isEmpty { previewing = Previewed(word: w) }
+    }
+
+    private func add(_ text: String) async {
+        let w = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !w.isEmpty else { return }
+        busy = true; defer { busy = false }
+        do { _ = try await RetAInClient.shared.addWord(w); newWord = ""; await load() } catch { self.error = error.localizedDescription }
     }
 
     /// The dictionary for the current query, a quarter second after typing stops; only when it will show.

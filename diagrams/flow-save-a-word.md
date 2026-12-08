@@ -7,7 +7,8 @@ Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D9
 flowchart TD
     SH([Share sheet:<br/>one highlighted word]) --> A
     SI(["Siri: “Add a word to RetAIn”<br/>→ “Which word?”"]) --> A
-    WL(["Words tab: search or Retain field<br/>→ From the dictionary (GET /v1/dictionary)<br/>→ preview: meanings, rarity, example<br/>→ <b>Retain it</b> (D94)"]) --> A
+    WA(["Words tab: Add field<br/>saves at once"]) --> A
+    WL(["Words tab: search<br/>→ From the dictionary (GET /v1/dictionary)<br/>→ preview: meanings, rarity, example<br/>→ <b>Retain it</b> (D94)"]) --> A
     SY(["Word card: tap a similar word<br/>→ popover (GET /v1/lookup: meanings, rarity;<br/>POST /v1/lookup: writes its examples once)<br/>→ <b>Add to my words</b>, via = the card's word"]) --> A
     A([POST /v1/words]) --> B{Already in the<br/>shared list?}
     B -- yes --> Z([Return the saved card<br/>no model call, instant])
