@@ -53,7 +53,14 @@ final class DeleteWordScreenTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 10), "no Add field")
         field.tap(); field.typeText(word)
         app.buttons["Add"].tap()
-        XCTAssertFalse(app.buttons["Retain it"].waitForExistence(timeout: 3), "Add opened a preview")
+        let tick = app.buttons["Added"]
+        // The tick lasts 1.2 s; waitForExistence polls too slowly to catch it reliably, so check in a tight loop.
+        let until = Date().addingTimeInterval(30)
+        while !tick.exists, Date() < until {}
+        XCTAssertTrue(tick.exists, "no tick on the Add button after saving")
+        shot("added-tick")
+        XCTAssertFalse(app.buttons["Retain it"].exists, "Add opened a preview")
+        XCTAssertTrue(app.buttons["Add"].waitForExistence(timeout: 5), "the tick didn't go back to Add")
         let cleared = expectation(for: NSPredicate(format: "value == %@", "Add new word"), evaluatedWith: field)
         wait(for: [cleared], timeout: 30)   // empty again: saved
         shot("added")

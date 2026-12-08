@@ -20,6 +20,8 @@ extension Color {
     static let onHighlighter = pair(0x1E2A3B, 0x1B1915) // text on highlighter: dark in both modes
     static let margin = pair(0xE3A19B, 0x8C4A45)       // a note card's red margin line
     static let ruled = pair(0xC9D8E6, 0x3A4555)        // a note card's ruled lines
+    static let done = pair(0x2A7F45, 0x2F8A4C)         // a button that just did its job (white text on it)
+    static let doneEdge = pair(0x1B5A30, 0x1F6335)     // its edge
 }
 
 extension UIColor {
@@ -65,7 +67,7 @@ enum Motion {
 }
 
 extension SensoryFeedback {
-    /// You got it: a right answer, a won game, the session done.
+    /// You got it: a right answer, a won game, the session done, a word added.
     static let gotIt = SensoryFeedback.success
     /// Nearly: "could be better", "close".
     static let nearly = SensoryFeedback.warning
@@ -131,19 +133,19 @@ private struct PencilStrike: ViewModifier {
 
 /// A chunky button: the face sits on a solid edge 4 pt below it and presses down onto it.
 struct ChunkyButtonStyle: ButtonStyle {
-    enum Kind { case primary, secondary, destructive }
+    enum Kind { case primary, secondary, destructive, done }   // done: green for a moment after it worked
     var kind: Kind = .primary
     var height: CGFloat = 54
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
-        let face: Color = kind == .primary ? .brand : .card
-        let edge: Color = kind == .primary ? .brandEdge : .ink
+        let face: Color = kind == .primary ? .brand : kind == .done ? .done : .card
+        let edge: Color = kind == .primary ? .brandEdge : kind == .done ? .doneEdge : .ink
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return configuration.label
             .font(.system(.headline, design: .rounded).weight(.heavy))
-            .foregroundStyle(kind == .primary ? Color.white : kind == .destructive ? Color.red : Color.ink)
+            .foregroundStyle(kind == .primary || kind == .done ? Color.white : kind == .destructive ? Color.red : Color.ink)
             .padding(.horizontal, 16)   // room for a button sized to its label
             .frame(maxWidth: .infinity, minHeight: height)
             .background(face, in: shape)

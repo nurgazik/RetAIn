@@ -19,6 +19,9 @@ struct WordsView: View {
     @State private var newWord = ""
     @State private var error: String?
     @State private var busy = false
+    @State private var added = 0       // bumps on each save: the Add button shows a tick for a moment
+    @State private var showTick = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var previewing: Previewed?   // D94: a word looked up in search before it's retained
     @State private var dictionary: [DictionaryHit] = []
     @State private var dictionaryFor = ""          // the query `dictionary` answers (empty: loading or none)
@@ -82,9 +85,20 @@ struct WordsView: View {
             HStack {
                 TextField("Add new word", text: $newWord).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .onSubmit { Task { await add(newWord) } }
-                Button("Add") { Task { await add(newWord) } }   // saves at once: typing a word and tapping Add is the decision
-                    .disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                    .buttonStyle(ChunkyButtonStyle(height: 36)).frame(width: 76)
+                Button { Task { await add(newWord) } } label: {   // saves at once: typing a word and tapping Add is the decision
+                    ZStack {
+                        if showTick {
+                            Image(systemName: "checkmark").fontWeight(.black)
+                                .transition(reduceMotion ? .opacity : .scale(scale: 0.3).combined(with: .opacity))
+                        } else {
+                            Text("Add").transition(.opacity.animation(.easeOut(duration: 0.08)))   // gone before the tick lands
+                        }
+                    }
+                }
+                .disabled((newWord.trimmingCharacters(in: .whitespaces).isEmpty && !showTick) || busy)
+                .buttonStyle(ChunkyButtonStyle(kind: showTick ? .done : .primary, height: 36)).frame(width: 76)
+                .accessibilityLabel(showTick ? "Added" : "Add")
+                .sensoryFeedback(.gotIt, trigger: added)
             }
             .listRowBackground(Color.card)
         }
@@ -159,7 +173,24 @@ struct WordsView: View {
         let w = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !w.isEmpty else { return }
         busy = true; defer { busy = false }
-        do { _ = try await RetAInClient.shared.addWord(w); newWord = ""; await load() } catch { self.error = error.localizedDescription }
+        do {
+            _ = try await RetAInClient.shared.addWord(w); newWord = ""
+            confirmAdded(w)
+            await load()
+        } catch { self.error = error.localizedDescription }
+    }
+
+    /// The Add button turns green with a tick that pops in (a fade under Reduce Motion), then back to "Add".
+    private func confirmAdded(_ w: String) {
+        added += 1
+        let mine = added
+        withAnimation(reduceMotion ? Motion.fade : Motion.celebrate) { showTick = true }
+        AccessibilityNotification.Announcement("Added \(w)").post()
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            guard mine == added else { return }   // another word was added meanwhile: its own tick runs
+            withAnimation(Motion.quick(reduceMotion)) { showTick = false }
+        }
     }
 
     /// The dictionary for the current query, a quarter second after typing stops; only when it will show.
