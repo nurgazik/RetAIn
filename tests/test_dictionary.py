@@ -33,6 +33,17 @@ FIXTURE = [  # Wiktextract-shaped entries
     {"word": "belabor", "lang_code": "en", "pos": "verb",
      "senses": [{"glosses": ["US spelling of belabour"], "tags": ["US", "alt-of"], "alt_of": [{"word": "belabour"}]}]},
     {"word": "gaol", "lang_code": "fr", "pos": "noun", "senses": [{"glosses": ["not English"]}]},
+    # D96: a tagged misspelling, an "alternative form" 80× rarer than its main spelling, and a word to near-miss
+    {"word": "ubiquitous", "lang_code": "en", "pos": "adj", "senses": [{"glosses": ["Being everywhere at once."]}]},
+    {"word": "ubiquitious", "lang_code": "en", "pos": "adj",
+     "senses": [{"glosses": ["Misspelling of ubiquitous."], "tags": ["alt-of", "misspelling"],
+                 "alt_of": [{"word": "ubiquitous"}]}]},
+    {"word": "mischievous", "lang_code": "en", "pos": "adj", "senses": [{"glosses": ["Causing mischief."]}]},
+    {"word": "mischevious", "lang_code": "en", "pos": "adj",
+     "senses": [{"glosses": ["Alternative form of mischievous."], "tags": ["alt-of", "alternative"],
+                 "alt_of": [{"word": "mischievous"}]}]},
+    {"word": "auspicious", "lang_code": "en", "pos": "adj", "senses": [{"glosses": ["Of good omen."]}]},
+    {"word": "suspicious", "lang_code": "en", "pos": "adj", "senses": [{"glosses": ["Arousing suspicion."]}]},
 ]
 
 
@@ -267,3 +278,47 @@ def test_a_preview_is_recorded_by_its_text(client, dictionary):
         {"id": "preview-0001", "kind": "preview", "surface": "words", "word": "Churlish", "at": now},
         {"id": "preview-0002", "kind": "preview", "surface": "reader", "word": "churlish", "at": now}]}).json()
     assert r["kept"] == 1 and r["rejected"] == [{"id": "preview-0002", "reason": "word"}]
+
+
+def test_misspellings_are_corrected_and_real_spellings_kept(dictionary):
+    """D96: Wiktionary's misspellings and much rarer "alternative forms" point to the word to save; a regional
+    spelling (belabor) and an inflection (ran) are not corrections."""
+    import service.dictionary as D
+    assert D.lookup("ubiquitious")["corrects"] and D.lookup("ubiquitious")["headword"] == "ubiquitous"
+    assert D.lookup("mischevious")["corrects"]           # "alternative form", but 80× rarer than mischievous
+    assert not D.lookup("belabor")["corrects"]           # US spelling: stays as typed
+    assert not D.lookup("ran")["corrects"]               # an inflection folds via lemma, not a correction
+    assert not D.lookup("linchpin")["corrects"]
+
+
+def test_near_misses_offers_real_words_closest_first(dictionary):
+    """D96: candidates for the "did they mean…?" judge: real words within two edits, closest then most common."""
+    import service.dictionary as D
+    D._vocabulary.cache_clear()
+    try:
+        assert D.near_misses("aucpicious") == ["auspicious", "suspicious"]
+        assert D.near_misses("linchpinn")[0] == "linchpin"
+        assert D.near_misses("zzqx") == [] and D.near_misses("походка") == []
+    finally:
+        D._vocabulary.cache_clear()   # the next test's dictionary is a different file
+
+
+def test_spelling_eval_set_matches_the_dictionary():
+    """The frozen spelling eval set (D96, D55): ids unique, judged items carry candidates, and the items code
+    decides behave as labelled on the real dictionary (skipped where the 330 MB reference file isn't built)."""
+    import pathlib
+    import service.dictionary as D
+    items = json.loads((pathlib.Path(__file__).parent.parent / "data/evals/golden/spelling.json").read_text())["items"]
+    assert len({i["id"] for i in items}) == len(items) >= 150
+    assert all("candidates" in i for i in items if i["judged"])
+    if not D.DICT_PATH.exists():
+        pytest.skip("no reference dictionary")
+    for i in items:
+        if i["category"] == "wiktionary_misspelling":
+            f = D.lookup(i["typed"])
+            assert f["corrects"] and f["headword"] == i["expect"]["word"], i["typed"]
+        elif i["category"] in ("variant", "real_word_typo"):
+            f = D.lookup(i["typed"])
+            assert f and not f["corrects"], i["typed"]
+        elif i["judged"]:
+            assert D.lookup(i["typed"]) is None, i["typed"]   # only words Wiktionary lacks reach the judge

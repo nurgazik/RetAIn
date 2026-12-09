@@ -1,0 +1,2451 @@
+{
+ "_readme": "Frozen spelling eval set (D96, D55): what a reader might type when adding a word, and what should happen. judged=true items reach the 'did they mean…?' judge (not in Wiktionary): it gets `typed` + `candidates` (frozen output of dictionary.near_misses on the 2026-10-30 dump) and must answer one candidate, 'real' or 'unknown'. judged=false items are decided by code (Wiktionary tags; the frequency rule) and checked by tests. expect.kind: correct (save as expect.word) | real (a real word; AI writes its card) | unknown (Unverified) | keep (save as typed). Inputs drafted by Claude 2026-12-08 as realistic misspellings, plus every misspelling the founder saved (source=founder); categories assigned by code. Answer key reviewed by the founder before any run. Changing this file changes the dataset version.",
+ "version": 1,
+ "items": [
+  {
+   "id": "sp001",
+   "typed": "acrimoney",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "acrimony"
+   },
+   "source": "drafted",
+   "candidates": [
+    "acrimony",
+    "agrimony"
+   ]
+  },
+  {
+   "id": "sp002",
+   "typed": "addamant",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "adamant"
+   },
+   "source": "drafted",
+   "candidates": [
+    "adamant",
+    "andaman",
+    "diamant",
+    "andamans",
+    "addyman"
+   ]
+  },
+  {
+   "id": "sp003",
+   "typed": "ambigous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "ambiguous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "ambiguous",
+    "ambitious",
+    "amigos",
+    "ambitus",
+    "ambigu"
+   ]
+  },
+  {
+   "id": "sp004",
+   "typed": "aucpicious",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "auspicious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "auspicious",
+    "suspicious"
+   ]
+  },
+  {
+   "id": "sp005",
+   "typed": "bureacracy",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "bureaucracy"
+   },
+   "source": "drafted",
+   "candidates": [
+    "bureaucracy"
+   ]
+  },
+  {
+   "id": "sp006",
+   "typed": "camaraderi",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "camaraderie"
+   },
+   "source": "drafted",
+   "candidates": [
+    "camaraderie"
+   ]
+  },
+  {
+   "id": "sp007",
+   "typed": "conscence",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "conscience"
+   },
+   "source": "drafted",
+   "candidates": [
+    "conscience",
+    "constance",
+    "consciences",
+    "nonsense"
+   ]
+  },
+  {
+   "id": "sp008",
+   "typed": "conundrom",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "conundrum"
+   },
+   "source": "drafted",
+   "candidates": [
+    "conundrum",
+    "conundrums"
+   ]
+  },
+  {
+   "id": "sp009",
+   "typed": "corroberate",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "corroborate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "corroborate",
+    "corroborated",
+    "corroborates"
+   ]
+  },
+  {
+   "id": "sp010",
+   "typed": "entreprenuer",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "entrepreneur"
+   },
+   "source": "drafted",
+   "candidates": [
+    "entrepreneur",
+    "entrepreneurs"
+   ]
+  },
+  {
+   "id": "sp011",
+   "typed": "eshew",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "eschew"
+   },
+   "source": "drafted",
+   "candidates": [
+    "eschew",
+    "show",
+    "esher",
+    "eskew",
+    "she"
+   ]
+  },
+  {
+   "id": "sp012",
+   "typed": "exascerbate",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "exacerbate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "exacerbate",
+    "exacerbated",
+    "exacerbates",
+    "exasperate"
+   ]
+  },
+  {
+   "id": "sp013",
+   "typed": "exuberent",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "exuberant"
+   },
+   "source": "founder",
+   "candidates": [
+    "exuberant"
+   ]
+  },
+  {
+   "id": "sp014",
+   "typed": "facetous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "facetious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "facetious",
+    "factors",
+    "facets",
+    "factious"
+   ]
+  },
+  {
+   "id": "sp015",
+   "typed": "gregarous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "gregarious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "gregarious",
+    "gregorius"
+   ]
+  },
+  {
+   "id": "sp016",
+   "typed": "inadvertant",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "inadvertent"
+   },
+   "source": "drafted",
+   "candidates": [
+    "inadvertent"
+   ]
+  },
+  {
+   "id": "sp017",
+   "typed": "indefatigible",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "indefatigable"
+   },
+   "source": "drafted",
+   "candidates": [
+    "indefatigable",
+    "indefatigably"
+   ]
+  },
+  {
+   "id": "sp018",
+   "typed": "inocuous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "innocuous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "innocuous",
+    "incubus",
+    "inoculum"
+   ]
+  },
+  {
+   "id": "sp019",
+   "typed": "insidius",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "insidious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "insidious",
+    "insiders",
+    "insides",
+    "invidious"
+   ]
+  },
+  {
+   "id": "sp020",
+   "typed": "jumbatron",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "jumbotron"
+   },
+   "source": "founder",
+   "candidates": [
+    "jumbotron",
+    "dumbarton",
+    "jumbotrons"
+   ]
+  },
+  {
+   "id": "sp021",
+   "typed": "lugubrous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "lugubrious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "lugubrious"
+   ]
+  },
+  {
+   "id": "sp022",
+   "typed": "mittigate",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "mitigate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "mitigate",
+    "mitigated",
+    "litigate",
+    "mitigates"
+   ]
+  },
+  {
+   "id": "sp023",
+   "typed": "nausious",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "nauseous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "nauseous",
+    "cautious",
+    "nautilus"
+   ]
+  },
+  {
+   "id": "sp024",
+   "typed": "nonchalent",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "nonchalant"
+   },
+   "source": "drafted",
+   "candidates": [
+    "nonchalant",
+    "noncovalent"
+   ]
+  },
+  {
+   "id": "sp025",
+   "typed": "obsequeous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "obsequious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "obsequious"
+   ]
+  },
+  {
+   "id": "sp026",
+   "typed": "obsolesence",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "obsolescence"
+   },
+   "source": "founder",
+   "candidates": [
+    "obsolescence"
+   ]
+  },
+  {
+   "id": "sp027",
+   "typed": "perfunctary",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "perfunctory"
+   },
+   "source": "drafted",
+   "candidates": [
+    "perfunctory"
+   ]
+  },
+  {
+   "id": "sp028",
+   "typed": "pernicous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "pernicious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "pernicious",
+    "perilous",
+    "pervious"
+   ]
+  },
+  {
+   "id": "sp029",
+   "typed": "prudant",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "prudent"
+   },
+   "source": "drafted",
+   "candidates": [
+    "prudent",
+    "pendant",
+    "truant",
+    "pedant",
+    "pruden"
+   ]
+  },
+  {
+   "id": "sp030",
+   "typed": "questionaire",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "questionnaire"
+   },
+   "source": "drafted",
+   "candidates": [
+    "questionnaire",
+    "questionable",
+    "questionnaires"
+   ]
+  },
+  {
+   "id": "sp031",
+   "typed": "recalcitrent",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "recalcitrant"
+   },
+   "source": "drafted",
+   "candidates": [
+    "recalcitrant"
+   ]
+  },
+  {
+   "id": "sp032",
+   "typed": "reveer",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "revere"
+   },
+   "source": "founder",
+   "candidates": [
+    "revere",
+    "rever",
+    "reveler",
+    "never",
+    "ever"
+   ]
+  },
+  {
+   "id": "sp033",
+   "typed": "sanguin",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "sanguine"
+   },
+   "source": "drafted",
+   "candidates": [
+    "sanguine",
+    "penguin",
+    "seguin",
+    "gauguin",
+    "languid"
+   ]
+  },
+  {
+   "id": "sp034",
+   "typed": "surreptitous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "surreptitious"
+   },
+   "source": "drafted",
+   "candidates": [
+    "surreptitious"
+   ]
+  },
+  {
+   "id": "sp035",
+   "typed": "temerety",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "temerity"
+   },
+   "source": "drafted",
+   "candidates": [
+    "temerity"
+   ]
+  },
+  {
+   "id": "sp036",
+   "typed": "tenous",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "tenuous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "tenuous",
+    "venous",
+    "tenors",
+    "tenons",
+    "tennis"
+   ]
+  },
+  {
+   "id": "sp037",
+   "typed": "ubiquitus",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "ubiquitous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "ubiquitous",
+    "ubiquity",
+    "ubiquitin"
+   ]
+  },
+  {
+   "id": "sp038",
+   "typed": "vaccuum",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "vacuum"
+   },
+   "source": "drafted",
+   "candidates": [
+    "vacuum",
+    "vacuums"
+   ]
+  },
+  {
+   "id": "sp039",
+   "typed": "vociferus",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "vociferous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "vociferous"
+   ]
+  },
+  {
+   "id": "sp040",
+   "typed": "wistfull",
+   "category": "one_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "wistful"
+   },
+   "source": "drafted",
+   "candidates": [
+    "wistful",
+    "wistfully",
+    "wishful",
+    "fistful",
+    "westfall"
+   ]
+  },
+  {
+   "id": "sp041",
+   "typed": "acomodate",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "accommodate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "accommodate"
+   ]
+  },
+  {
+   "id": "sp042",
+   "typed": "akomodate",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "accommodate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "accommodate"
+   ]
+  },
+  {
+   "id": "sp043",
+   "typed": "ambivelant",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "ambivalent"
+   },
+   "source": "drafted",
+   "candidates": [
+    "ambivalent"
+   ]
+  },
+  {
+   "id": "sp044",
+   "typed": "anonimus",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "anonymous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "anonymous",
+    "animus",
+    "antonius",
+    "nonius"
+   ]
+  },
+  {
+   "id": "sp045",
+   "typed": "arkitecture",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "architecture"
+   },
+   "source": "drafted",
+   "candidates": [
+    "architecture"
+   ]
+  },
+  {
+   "id": "sp046",
+   "typed": "bisness",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "business"
+   },
+   "source": "drafted",
+   "candidates": [
+    "business",
+    "bigness",
+    "bidness",
+    "witness",
+    "fitness"
+   ]
+  },
+  {
+   "id": "sp047",
+   "typed": "connoseur",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "connoisseur"
+   },
+   "source": "drafted",
+   "candidates": [
+    "connoisseur"
+   ]
+  },
+  {
+   "id": "sp048",
+   "typed": "dissapoint",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "disappoint"
+   },
+   "source": "drafted",
+   "candidates": [
+    "disappoint",
+    "disappointed"
+   ]
+  },
+  {
+   "id": "sp049",
+   "typed": "embarasment",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "embarrassment"
+   },
+   "source": "drafted",
+   "candidates": [
+    "embarrassment"
+   ]
+  },
+  {
+   "id": "sp050",
+   "typed": "ensnair",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "ensnare"
+   },
+   "source": "drafted",
+   "candidates": [
+    "ensnare"
+   ]
+  },
+  {
+   "id": "sp051",
+   "typed": "exagerrate",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "exaggerate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "exaggerate",
+    "exacerbate"
+   ]
+  },
+  {
+   "id": "sp052",
+   "typed": "extrapolait",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "extrapolate"
+   },
+   "source": "drafted",
+   "candidates": [
+    "extrapolate"
+   ]
+  },
+  {
+   "id": "sp053",
+   "typed": "fenomenon",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "phenomenon"
+   },
+   "source": "drafted",
+   "candidates": [
+    "phenomenon"
+   ]
+  },
+  {
+   "id": "sp054",
+   "typed": "hemorage",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "hemorrhage"
+   },
+   "source": "drafted",
+   "candidates": [
+    "hemorrhage"
+   ]
+  },
+  {
+   "id": "sp055",
+   "typed": "maintainance",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "maintenance"
+   },
+   "source": "drafted",
+   "candidates": [
+    "maintenance",
+    "maintainable"
+   ]
+  },
+  {
+   "id": "sp056",
+   "typed": "nesesary",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "necessary"
+   },
+   "source": "drafted",
+   "candidates": [
+    "necessary",
+    "pessary",
+    "essary",
+    "nesebar"
+   ]
+  },
+  {
+   "id": "sp057",
+   "typed": "obscolesence",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "obsolescence"
+   },
+   "source": "founder",
+   "candidates": [
+    "obsolescence"
+   ]
+  },
+  {
+   "id": "sp058",
+   "typed": "onomatopia",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "onomatopoeia"
+   },
+   "source": "drafted",
+   "candidates": [
+    "onomatopoeia"
+   ]
+  },
+  {
+   "id": "sp059",
+   "typed": "parralel",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "parallel"
+   },
+   "source": "drafted",
+   "candidates": [
+    "parallel",
+    "paracel",
+    "parral"
+   ]
+  },
+  {
+   "id": "sp060",
+   "typed": "rennaisance",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "renaissance"
+   },
+   "source": "drafted",
+   "candidates": [
+    "renaissance",
+    "reconnaissance"
+   ]
+  },
+  {
+   "id": "sp061",
+   "typed": "restaraunt",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "restaurant"
+   },
+   "source": "drafted",
+   "candidates": [
+    "restaurant",
+    "restraint"
+   ]
+  },
+  {
+   "id": "sp062",
+   "typed": "simultanius",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "simultaneous"
+   },
+   "source": "drafted",
+   "candidates": [
+    "simultaneous"
+   ]
+  },
+  {
+   "id": "sp063",
+   "typed": "whimsicle",
+   "category": "two_off",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "whimsical"
+   },
+   "source": "drafted",
+   "candidates": [
+    "whimsical"
+   ]
+  },
+  {
+   "id": "sp064",
+   "typed": "acumin",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "acumen"
+   },
+   "source": "drafted",
+   "note": "closest real word is cumin",
+   "candidates": [
+    "cumin",
+    "acumen",
+    "admin",
+    "alumni",
+    "coming"
+   ]
+  },
+  {
+   "id": "sp065",
+   "typed": "afable",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "affable"
+   },
+   "source": "drafted",
+   "note": "closest real word is fable",
+   "candidates": [
+    "fable",
+    "arable",
+    "affable",
+    "amable",
+    "able"
+   ]
+  },
+  {
+   "id": "sp066",
+   "typed": "alusive",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "elusive"
+   },
+   "source": "drafted",
+   "note": "closest real word is abusive",
+   "candidates": [
+    "abusive",
+    "elusive",
+    "allusive",
+    "alive",
+    "illusive"
+   ]
+  },
+  {
+   "id": "sp067",
+   "typed": "colleage",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "colleague"
+   },
+   "source": "drafted",
+   "note": "closest real word is college",
+   "candidates": [
+    "college",
+    "colleague",
+    "collage",
+    "colleages",
+    "colleagues"
+   ]
+  },
+  {
+   "id": "sp068",
+   "typed": "consiense",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "conscience"
+   },
+   "source": "drafted",
+   "note": "closest real word is nonsense",
+   "candidates": [
+    "nonsense",
+    "conscience",
+    "condense",
+    "consignee",
+    "consigns"
+   ]
+  },
+  {
+   "id": "sp069",
+   "typed": "delinate",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "delineate"
+   },
+   "source": "drafted",
+   "note": "closest real word is delicate",
+   "candidates": [
+    "delicate",
+    "delineate",
+    "definite",
+    "dominate",
+    "delegate"
+   ]
+  },
+  {
+   "id": "sp070",
+   "typed": "expoundd",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "expound"
+   },
+   "source": "drafted",
+   "note": "closest real word is expounded",
+   "candidates": [
+    "expounded",
+    "expound",
+    "expounds",
+    "expounder"
+   ]
+  },
+  {
+   "id": "sp071",
+   "typed": "impervias",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "impervious"
+   },
+   "source": "founder",
+   "note": "closest real word is imperial",
+   "candidates": [
+    "imperial",
+    "impervious",
+    "imperials",
+    "imperils",
+    "imperia"
+   ]
+  },
+  {
+   "id": "sp072",
+   "typed": "nollege",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "knowledge"
+   },
+   "source": "drafted",
+   "note": "closest real word is college",
+   "candidates": [
+    "college",
+    "colleges",
+    "collage",
+    "allege",
+    "knowledge"
+   ]
+  },
+  {
+   "id": "sp073",
+   "typed": "paradime",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "paradigm"
+   },
+   "source": "drafted",
+   "note": "closest real word is paradise",
+   "candidates": [
+    "paradise",
+    "parade",
+    "paradigm",
+    "parasite",
+    "paradigms"
+   ]
+  },
+  {
+   "id": "sp074",
+   "typed": "presedent",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "precedent"
+   },
+   "source": "drafted",
+   "note": "closest real word is president",
+   "candidates": [
+    "president",
+    "precedent",
+    "present",
+    "resident",
+    "presidents"
+   ]
+  },
+  {
+   "id": "sp075",
+   "typed": "sargent",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "sergeant"
+   },
+   "source": "drafted",
+   "note": "closest real word is argent",
+   "candidates": [
+    "argent",
+    "sergeant",
+    "sergent",
+    "largent",
+    "sargant"
+   ]
+  },
+  {
+   "id": "sp076",
+   "typed": "sycophantt",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "sycophant"
+   },
+   "source": "drafted",
+   "note": "closest real word is sycophants",
+   "candidates": [
+    "sycophants",
+    "sycophant",
+    "sycophantic",
+    "sycophancy"
+   ]
+  },
+  {
+   "id": "sp077",
+   "typed": "verbos",
+   "category": "hard",
+   "judged": true,
+   "expect": {
+    "kind": "correct",
+    "word": "verbose"
+   },
+   "source": "drafted",
+   "note": "closest real word is verbs",
+   "candidates": [
+    "verbs",
+    "verbose",
+    "versos",
+    "versus",
+    "verbal"
+   ]
+  },
+  {
+   "id": "sp078",
+   "typed": "astoot",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant astute; not among the suggestions",
+   "candidates": [
+    "shoot",
+    "stood",
+    "aston",
+    "stool",
+    "stout"
+   ]
+  },
+  {
+   "id": "sp079",
+   "typed": "beaurocracy",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant bureaucracy; not among the suggestions",
+   "candidates": []
+  },
+  {
+   "id": "sp080",
+   "typed": "beurocrat",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant bureaucrat; not among the suggestions",
+   "candidates": [
+    "eurocrats"
+   ]
+  },
+  {
+   "id": "sp081",
+   "typed": "curtale",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant curtail; not among the suggestions",
+   "candidates": [
+    "curtal",
+    "turtle",
+    "curtain",
+    "curtailed",
+    "curate"
+   ]
+  },
+  {
+   "id": "sp082",
+   "typed": "hindsite",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant hindsight; not among the suggestions",
+   "candidates": [
+    "indite",
+    "minesite"
+   ]
+  },
+  {
+   "id": "sp083",
+   "typed": "shrood",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant shrewd; not among the suggestions",
+   "candidates": [
+    "shroud",
+    "shroom",
+    "strood",
+    "shoot",
+    "stood"
+   ]
+  },
+  {
+   "id": "sp084",
+   "typed": "sikofant",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant sycophant; not among the suggestions",
+   "candidates": []
+  },
+  {
+   "id": "sp085",
+   "typed": "yott",
+   "category": "unreachable",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "note": "meant yacht; not among the suggestions",
+   "candidates": [
+    "ott",
+    "mott",
+    "lott",
+    "gott",
+    "yost"
+   ]
+  },
+  {
+   "id": "sp086",
+   "typed": "asdfgh",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "asdf"
+   ]
+  },
+  {
+   "id": "sp087",
+   "typed": "drindle",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "dwindle",
+    "brindle",
+    "grindle",
+    "prindle",
+    "trindle"
+   ]
+  },
+  {
+   "id": "sp088",
+   "typed": "flurbish",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "furbish",
+    "flourish",
+    "furnish",
+    "furbush"
+   ]
+  },
+  {
+   "id": "sp089",
+   "typed": "frangle",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "wrangle",
+    "rangle",
+    "range",
+    "france",
+    "orange"
+   ]
+  },
+  {
+   "id": "sp090",
+   "typed": "ghjtyk",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp091",
+   "typed": "glorped",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "gloried",
+    "grouped",
+    "flopped",
+    "looped",
+    "glories"
+   ]
+  },
+  {
+   "id": "sp092",
+   "typed": "lkjhgf",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp093",
+   "typed": "mnbvcx",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp094",
+   "typed": "plmokn",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "plonk",
+    "almon",
+    "plmn"
+   ]
+  },
+  {
+   "id": "sp095",
+   "typed": "pqzrt",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "part",
+    "port",
+    "pert",
+    "prt",
+    "peart"
+   ]
+  },
+  {
+   "id": "sp096",
+   "typed": "quopper",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "upper",
+    "copper",
+    "supper",
+    "hopper",
+    "chopper"
+   ]
+  },
+  {
+   "id": "sp097",
+   "typed": "qwfpgj",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp098",
+   "typed": "snorgle",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "snoogle",
+    "snuggle",
+    "snore",
+    "snorkel",
+    "norge"
+   ]
+  },
+  {
+   "id": "sp099",
+   "typed": "tromple",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "trample",
+    "trompe",
+    "trouble",
+    "temple",
+    "triple"
+   ]
+  },
+  {
+   "id": "sp100",
+   "typed": "vbnmq",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "venmo",
+    "vbm"
+   ]
+  },
+  {
+   "id": "sp101",
+   "typed": "wuggy",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "buggy",
+    "muggy",
+    "huggy",
+    "wiggy",
+    "puggy"
+   ]
+  },
+  {
+   "id": "sp102",
+   "typed": "ytrewq",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "strewn",
+    "true",
+    "trews",
+    "strew"
+   ]
+  },
+  {
+   "id": "sp103",
+   "typed": "zibbet",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "gibbet",
+    "tibet",
+    "ribbed",
+    "hibbert",
+    "nisbet"
+   ]
+  },
+  {
+   "id": "sp104",
+   "typed": "zxcvbq",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp105",
+   "typed": "zzqx",
+   "category": "gibberish",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "zzz",
+    "zyx",
+    "zax",
+    "zzyzx",
+    "zzzs"
+   ]
+  },
+  {
+   "id": "sp106",
+   "typed": "dépaysement",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp107",
+   "typed": "estrenar",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp108",
+   "typed": "fernweh",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "fernie",
+    "fernet",
+    "fernley",
+    "ferner"
+   ]
+  },
+  {
+   "id": "sp109",
+   "typed": "friolero",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp110",
+   "typed": "gezelligheid",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp111",
+   "typed": "kalsarikännit",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp112",
+   "typed": "komorebi",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "komori"
+   ]
+  },
+  {
+   "id": "sp113",
+   "typed": "madrugada",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "madruga"
+   ]
+  },
+  {
+   "id": "sp114",
+   "typed": "pochemuchka",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp115",
+   "typed": "razbliuto",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp116",
+   "typed": "tartle",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": [
+    "turtle",
+    "startle",
+    "tattle",
+    "bartle",
+    "tartly"
+   ]
+  },
+  {
+   "id": "sp117",
+   "typed": "waldeinsamkeit",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp118",
+   "typed": "жайлоо",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp119",
+   "typed": "походка",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "founder",
+   "candidates": []
+  },
+  {
+   "id": "sp120",
+   "typed": "тоска",
+   "category": "foreign",
+   "judged": true,
+   "expect": {
+    "kind": "unknown"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp121",
+   "typed": "career cushioning",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp122",
+   "typed": "coffee badging",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp123",
+   "typed": "cozy cardio",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp124",
+   "typed": "fauxductivity",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp125",
+   "typed": "fridge cigarette",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp126",
+   "typed": "hushed hiring",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp127",
+   "typed": "job hugging",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp128",
+   "typed": "loud budgeting",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp129",
+   "typed": "mouth taping",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp130",
+   "typed": "productivity theatre",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp131",
+   "typed": "quiet-quitting",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp132",
+   "typed": "rage-applying",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp133",
+   "typed": "revenge bedtime procrastination",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp134",
+   "typed": "soft saving",
+   "category": "real_not_in_wiktionary",
+   "judged": true,
+   "expect": {
+    "kind": "real"
+   },
+   "source": "drafted",
+   "candidates": []
+  },
+  {
+   "id": "sp135",
+   "typed": "comiserate",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "commiserate"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp136",
+   "typed": "deteriate",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "deteriorate"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp137",
+   "typed": "embarass",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "embarrass"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp138",
+   "typed": "existance",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "existence"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp139",
+   "typed": "manouver",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "maneuver"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp140",
+   "typed": "occassionally",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "occasionally"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp141",
+   "typed": "oppurtunity",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "opportunity"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp142",
+   "typed": "priviledge",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "privilege"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp143",
+   "typed": "pusilanimous",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "pusillanimous"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp144",
+   "typed": "rythm",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "rhythm"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp145",
+   "typed": "skedule",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "schedule"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp146",
+   "typed": "succint",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "succinct"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp147",
+   "typed": "tommorow",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "tomorrow"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp148",
+   "typed": "unincumbered",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "unencumbered"
+   },
+   "source": "founder",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp149",
+   "typed": "wierd",
+   "category": "wiktionary_misspelling",
+   "judged": false,
+   "expect": {
+    "kind": "correct",
+    "word": "weird"
+   },
+   "source": "drafted",
+   "note": "Wiktionary tags it; code corrects"
+  },
+  {
+   "id": "sp150",
+   "typed": "aluminium",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: aluminium"
+  },
+  {
+   "id": "sp151",
+   "typed": "analyze",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: analyze"
+  },
+  {
+   "id": "sp152",
+   "typed": "belabor",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: belabour"
+  },
+  {
+   "id": "sp153",
+   "typed": "defense",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: defense"
+  },
+  {
+   "id": "sp154",
+   "typed": "galvanise",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: galvanize"
+  },
+  {
+   "id": "sp155",
+   "typed": "gray",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: gray"
+  },
+  {
+   "id": "sp156",
+   "typed": "honour",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: honour"
+  },
+  {
+   "id": "sp157",
+   "typed": "judgment",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: judgment"
+  },
+  {
+   "id": "sp158",
+   "typed": "lynchpin",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: linchpin"
+  },
+  {
+   "id": "sp159",
+   "typed": "plough",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: plough"
+  },
+  {
+   "id": "sp160",
+   "typed": "programme",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: programme"
+  },
+  {
+   "id": "sp161",
+   "typed": "scrutinise",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: scrutinise"
+  },
+  {
+   "id": "sp162",
+   "typed": "skeptical",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: skeptical"
+  },
+  {
+   "id": "sp163",
+   "typed": "theater",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: theater"
+  },
+  {
+   "id": "sp164",
+   "typed": "traveler",
+   "category": "variant",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "card: traveller"
+  },
+  {
+   "id": "sp165",
+   "typed": "adverse",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant averse; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp166",
+   "typed": "affect",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant effect; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp167",
+   "typed": "breath",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant breathe; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp168",
+   "typed": "complement",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant compliment; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp169",
+   "typed": "desert",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant dessert; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp170",
+   "typed": "discreet",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant discrete; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp171",
+   "typed": "elicit",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant illicit; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp172",
+   "typed": "loose",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant lose; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp173",
+   "typed": "principal",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant principle; a real word, accepted as typed (blind spot, not scored)"
+  },
+  {
+   "id": "sp174",
+   "typed": "then",
+   "category": "real_word_typo",
+   "judged": false,
+   "expect": {
+    "kind": "keep"
+   },
+   "source": "drafted",
+   "note": "meant than; a real word, accepted as typed (blind spot, not scored)"
+  }
+ ]
+}

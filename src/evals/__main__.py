@@ -51,6 +51,11 @@ Meaning judge for "What does it mean?" (D78; prompts/exercises/meaning-judge.md)
   .venv/bin/python src/evals meanings judge <name>  a registry model (Jev or an LLM) over the golden set
   .venv/bin/python src/evals meanings report        per model + Jev thresholds + production's Jev-then-LLM pipeline
 
+Spelling judge for words Wiktionary lacks (D96; data/evals/golden/spelling.json):
+  .venv/bin/python src/evals spelling judge <name>  a registry model (Jev or an LLM) over the judged items
+  .venv/bin/python src/evals spelling report        per model + Jev thresholds (headline: wrong corrections)
+  .venv/bin/python src/evals spelling mistakes <name>   the latest run's wrong answers
+
 New model, end to end: add → run → grade → report.
 """
 import json
@@ -60,7 +65,7 @@ import sys
 SRC = pathlib.Path(__file__).resolve().parent.parent
 sys.path[0] = str(SRC)  # import siblings as evals.*, never shadow src/ modules
 
-from evals import dataset, fillin, grade, judge, label, lookalike, meanings, report, results, run, sentences  # noqa: E402
+from evals import dataset, fillin, grade, judge, label, lookalike, meanings, report, results, run, sentences, spelling  # noqa: E402
 
 
 def main(argv: list) -> None:
@@ -147,6 +152,12 @@ def main(argv: list) -> None:
         meanings.judge(args[1])
     elif cmd == "meanings" and args[:1] == ["report"]:
         print("\n".join(meanings.report()))
+    elif cmd == "spelling" and args[:1] == ["judge"]:
+        spelling.judge(args[1])
+    elif cmd == "spelling" and args[:1] == ["report"]:
+        print("\n".join(spelling.report()))
+    elif cmd == "spelling" and args[:1] == ["mistakes"]:
+        print("\n".join(spelling.mistakes(args[1])))
     else:
         print(__doc__)
 

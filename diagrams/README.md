@@ -37,7 +37,8 @@ choice or score step also gets a Jev run (D54).
 | [eval-sentence-feedback.md](eval-sentence-feedback.md) | use-it-or-explain-it → feedback writer | built 2026-10-04 (D55) |
 | [eval-meaning-judge.md](eval-meaning-judge.md) | use-it-or-explain-it → meaning judge | built 2026-11-25 (D78); founder labels pending |
 | — | share-an-article → fact checker | **missing** |
-| — | save-a-word → example writer, "real word?" check | **missing** |
+| [eval-spelling.md](eval-spelling.md) | save-a-word → "did they mean…?" judge (replaces the "real word?" check, D96) | set built 2026-12-08; founder's key review, then runs |
+| — | save-a-word → example writer | **missing** |
 | [eval-fill-sentence.md](eval-fill-sentence.md) | fill-in-the-word → sentence writer | built 2026-10-04 (D55) |
 | [eval-lookalikes.md](eval-lookalikes.md) | fill-in-the-word → hint lookalike writer | run 2026-10-06 (D58) |
 

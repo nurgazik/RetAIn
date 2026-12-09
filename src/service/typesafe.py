@@ -81,6 +81,20 @@ def meaning_question() -> dict:
     return {"type": "choice", "instructions": MEANING_Q, "criteria": MEANING_CRITERIA}
 
 
+# D96: the "did they mean…?" question for a word Wiktionary doesn't have (eval-spelling tests exactly this).
+# One option per candidate (from dictionary.near_misses), plus "real" and "unknown".
+SPELLING_Q = "A learner typed `typed` to save it as a word to learn. What did they mean?"
+
+
+def spelling_question(candidates: list) -> dict:
+    criteria = {c: f"They meant the English word `{c}` and mistyped it." for c in candidates}
+    criteria["real"] = ("`typed` is itself a real English word or established expression (a new word, slang, "
+                        "informal usage or a multi-word expression) that a native speaker would recognise.")
+    criteria["unknown"] = ("Random letters, a word from another language, or a typo that can't be tied with "
+                           "confidence to one of the listed words.")
+    return {"type": "choice", "instructions": SPELLING_Q, "criteria": criteria}
+
+
 def p_right(word: str, meanings: list, answer: str) -> tuple:
     """Jev's probability that the answer shows the word's meaning → (p, call row for `calls`)."""
     q = meaning_question()

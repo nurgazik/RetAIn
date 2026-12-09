@@ -14,8 +14,9 @@ import pathlib
 import re
 import sqlite3
 import sys
+from functools import lru_cache
 
-from wordfreq import zipf_frequency
+from wordfreq import get_frequency_dict, zipf_frequency
 
 from . import db
 from .config import ROOT
@@ -26,6 +27,12 @@ DROP = {"archaic", "obsolete", "rare", "dated"}  # senses a learner doesn't need
 MAX_EXAMPLE_SENSES = 5  # the model writes examples for the first five meanings; undercut has 17
 MAX_SYNONYMS = 3        # pills per meaning on the card (D89)
 US, UK = {"US", "General-American"}, {"UK", "Received-Pronunciation"}
+# D96: a spelling Wiktionary points elsewhere is corrected when it's tagged one of these (ubiquitious,
+# unincumbered), or when the main spelling is 10× more common (Zipf +1): Wiktionary calls mischevious and
+# idiosyncracy "alternative forms" too, but they sit +1.9 or more below; real variants (belabor, color,
+# lynchpin, licence) are within +0.6 (n=14, 2026-12-08) and stay as typed
+CORRECTED = {"misspelling", "archaic", "obsolete", "nonstandard", "proscribed", "rare"}
+RARER = 1.0
 
 EXAMPLES_SYSTEM = """You write example sentences for an advanced ESL learner's vocabulary card.
 You get a word and its numbered meanings. For EACH meaning, write 2 or 3 natural, modern sentences
@@ -42,6 +49,25 @@ Output STRICT JSON only:
 {"real": true, "pos": "<noun|verb|adjective|adverb|phrase>", "definition": "<one plain sentence>",
  "examples": ["...", "..."]}
 or {"real": false}"""
+
+
+# D96: the "did they mean…?" judge for a word Wiktionary doesn't have. Candidates come from near_misses, so a
+# correction is always a real dictionary word. eval-spelling tests exactly this prompt (src/evals/spelling.py).
+SPELLING_SYSTEM = """A learner of English typed a word to save it, and it is not in our dictionary. You get what
+they typed and up to five real dictionary words spelled similarly.
+Decide which is true:
+- they meant one of the listed words and mistyped it: answer that word;
+- what they typed is itself a real English word or established expression (new words, slang, informal usage,
+  multi-word expressions) that a native speaker would recognise: answer "real";
+- anything else (random letters, a typo you can't tie to one listed word, a word from another language):
+  answer "unknown".
+Pick a listed word only when you're confident it's what they meant: saving the wrong word teaches the wrong
+word, while "unknown" just asks them to check the spelling.
+Output STRICT JSON only: {"answer": "<one listed word | real | unknown>"}"""
+
+
+def spelling_message(typed: str, candidates: list) -> str:
+    return f"TYPED: {typed}\nSIMILAR DICTIONARY WORDS: {', '.join(candidates) if candidates else '(none)'}"
 
 
 # ---- reference file ------------------------------------------------------------------
@@ -157,9 +183,62 @@ def lookup(word: str) -> dict | None:
                or sounds[:1])
         return {"headword": headword, "lemma": lemma, "senses": kept, "ipa": ipa, "dump": dump,
                 "points_to": target if target != word else "",   # first sense is a form/variant of this (D94)
+                # D96: Wiktionary calls what was typed a misspelling or an old form of the headword
+                "corrects": headword != word and bool(first.get("alt_of")) and (
+                    bool(CORRECTED & set(first.get("tags", [])))
+                    or zipf_frequency(headword, "en") - zipf_frequency(word, "en") >= RARER),
                 "source_url": f"https://en.wiktionary.org/wiki/{headword.replace(' ', '_')}"}
     finally:
         con.close()
+
+
+# ---- near misses (D96) ----------------------------------------------------------------
+
+LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+
+@lru_cache(maxsize=1)
+def _vocabulary() -> frozenset:
+    """Single lowercase words that are both in Wiktionary and in wordfreq's list (words that occur in real
+    text): ~191k, loaded once (~1 s). Rarer Wiktionary words (impervial) never become suggestions."""
+    con = sqlite3.connect(f"file:{DICT_PATH}?mode=ro", uri=True)
+    try:
+        known = get_frequency_dict("en", "large")
+        return frozenset(w for (w,) in con.execute("SELECT DISTINCT word FROM entries")
+                         if w in known and w.isascii() and w.isalpha() and w.islower())
+    finally:
+        con.close()
+
+
+def _edits(w: str) -> set:
+    """Every string one edit away: a letter dropped, two neighbours swapped, one replaced, one added."""
+    splits = [(w[:i], w[i:]) for i in range(len(w) + 1)]
+    return ({a + b[1:] for a, b in splits if b}
+            | {a + b[1] + b[0] + b[2:] for a, b in splits if len(b) > 1}
+            | {a + c + b[1:] for a, b in splits if b for c in LETTERS}
+            | {a + c + b for a, b in splits for c in LETTERS})
+
+
+def near_misses(word: str, n: int = 5) -> list:
+    """Real words within two edits of `word`, closest first, then most common (Norvig's spelling-corrector
+    method; ~30 ms). Candidates for the "did they mean…?" judge, never a correction on their own: measured
+    2026-12-08, the top one is right 83% of the time, the right word is in the top 5 94% (n=241)."""
+    w = word.strip().lower()
+    if not (w.isascii() and w.isalpha()):
+        return []
+    vocab, one = _vocabulary(), _edits(w)
+    near = {x for x in one if x in vocab and x != w}
+    far = {y for x in one for y in _edits(x) if y in vocab and y != w} - near
+    ranked = sorted([(1, x) for x in near] + [(2, x) for x in far], key=lambda p: (p[0], -zipf_frequency(p[1], "en"), p[1]))
+    out = []
+    for _, x in ranked:  # a suggestion that is itself a known misspelling (accomodate) becomes its correct word
+        found = lookup(x) if len(out) < n else None
+        x = found["headword"] if found and found["corrects"] and found["headword"].isalpha() else x
+        if x != w and x not in out:
+            out.append(x)
+        if len(out) == n:
+            break
+    return out
 
 
 # ---- cards ---------------------------------------------------------------------------
