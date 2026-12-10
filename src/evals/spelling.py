@@ -57,6 +57,12 @@ def expected(it: dict) -> str:
     return e["word"] if e["kind"] == "correct" else e["kind"]
 
 
+def accepted(it: dict) -> set:
+    """The expected answer plus any equally right ones (expect.also): a tie the typed letters can't break,
+    or the meant word in another form."""
+    return {expected(it), *it["expect"].get("also", [])}
+
+
 def parse(text: str, candidates: list) -> str:
     import re
     d = json.loads(re.sub(r"^```(json)?\s*|\s*```$", "", text.strip(), flags=re.M).strip())
@@ -114,10 +120,10 @@ def _score(answers: dict, items: list) -> dict:
     """answers: item_id → answer | None (failed)."""
     by_cat, wrong_fix, missed, n_ok = defaultdict(list), 0, 0, 0
     for it in items:
-        got, want = answers.get(it["id"]), expected(it)
-        by_cat[it["category"]].append(got == want)
-        n_ok += got == want
-        if got not in (None, "real", "unknown") and got != want:
+        got, ok = answers.get(it["id"]), accepted(it)
+        by_cat[it["category"]].append(got in ok)
+        n_ok += got in ok
+        if got not in (None, "real", "unknown") and got not in ok:
             wrong_fix += 1          # saved a different word than meant
         if it["expect"]["kind"] == "correct" and got in ("real", "unknown", None):
             missed += 1             # a fixable typo left for the reader to fix
@@ -181,7 +187,7 @@ def mistakes(name: str) -> list:
     out = []
     for r in _rows(con, run):
         it = items[r["item_id"]]
-        if r["answer"] != expected(it):
+        if r["answer"] not in accepted(it):
             p = "" if r["p"] is None else f" p={r['p']:.2f}"
             out.append(f"{it['id']} {it['typed']!r:22} want {expected(it)!r:16} got {r['answer']!r}{p} {r['error'] or ''}")
     return out

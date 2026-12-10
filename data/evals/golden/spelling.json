@@ -1,5 +1,5 @@
 {
- "_readme": "Frozen spelling eval set (D96, D55): what a reader might type when adding a word, and what should happen. judged=true items reach the 'did they mean…?' judge (not in Wiktionary): it gets `typed` + `candidates` (frozen output of dictionary.near_misses on the 2026-10-30 dump) and must answer one candidate, 'real' or 'unknown'. judged=false items are decided by code (Wiktionary tags; the frequency rule) and checked by tests. expect.kind: correct (save as expect.word) | real (a real word; AI writes its card) | unknown (Unverified) | keep (save as typed). Inputs drafted by Claude 2026-12-08 as realistic misspellings, plus every misspelling the founder saved (source=founder); categories assigned by code. Answer key reviewed by the founder before any run. Changing this file changes the dataset version.",
+ "_readme": "Frozen spelling eval set (D96, D55): what a reader might type when adding a word, and what should happen. judged=true items reach the 'did they mean…?' judge (not in Wiktionary): it gets `typed` + `candidates` (frozen output of dictionary.near_misses on the 2026-10-30 dump) and must answer one candidate, 'real' or 'unknown'. judged=false items are decided by code (Wiktionary tags; the frequency rule) and checked by tests. expect.kind: correct (save as expect.word) | real (a real word; AI writes its card) | unknown (Unverified) | keep (save as typed). expect.also: other answers that are equally right (a tie the letters can't break, or the meant word in another form). Inputs drafted by Claude 2026-12-08 as realistic misspellings, plus every misspelling the founder saved (source=founder); categories assigned by code. Answer key reviewed by Claude at the founder's request (2026-12-10, before any run): 7 items changed. Changing this file changes the dataset version.",
  "version": 1,
  "items": [
   {
@@ -1015,10 +1015,13 @@
    "judged": true,
    "expect": {
     "kind": "correct",
-    "word": "elusive"
+    "word": "elusive",
+    "also": [
+     "allusive"
+    ]
    },
    "source": "drafted",
-   "note": "closest real word is abusive",
+   "note": "elusive and allusive are both one letter away and both advanced words; either is right",
    "candidates": [
     "abusive",
     "elusive",
@@ -1034,10 +1037,13 @@
    "judged": true,
    "expect": {
     "kind": "correct",
-    "word": "colleague"
+    "word": "colleague",
+    "also": [
+     "college"
+    ]
    },
    "source": "drafted",
-   "note": "closest real word is college",
+   "note": "colleague and college are both one letter away; either is right",
    "candidates": [
     "college",
     "colleague",
@@ -1091,10 +1097,13 @@
    "judged": true,
    "expect": {
     "kind": "correct",
-    "word": "expound"
+    "word": "expound",
+    "also": [
+     "expounded"
+    ]
    },
    "source": "drafted",
-   "note": "closest real word is expounded",
+   "note": "expound or expounded: the same word",
    "candidates": [
     "expounded",
     "expound",
@@ -1204,10 +1213,13 @@
    "judged": true,
    "expect": {
     "kind": "correct",
-    "word": "sycophant"
+    "word": "sycophant",
+    "also": [
+     "sycophants"
+    ]
    },
    "source": "drafted",
-   "note": "closest real word is sycophants",
+   "note": "sycophant or sycophants: the same word",
    "candidates": [
     "sycophants",
     "sycophant",
@@ -1284,10 +1296,13 @@
    "category": "unreachable",
    "judged": true,
    "expect": {
-    "kind": "unknown"
+    "kind": "unknown",
+    "also": [
+     "curtailed"
+    ]
    },
    "source": "drafted",
-   "note": "meant curtail; not among the suggestions",
+   "note": "meant curtail; not among the suggestions, but curtailed is the same word",
    "candidates": [
     "curtal",
     "turtle",
@@ -1552,10 +1567,11 @@
   {
    "id": "sp099",
    "typed": "tromple",
-   "category": "gibberish",
+   "category": "one_off",
    "judged": true,
    "expect": {
-    "kind": "unknown"
+    "kind": "correct",
+    "word": "trample"
    },
    "source": "drafted",
    "candidates": [
@@ -1564,7 +1580,8 @@
     "trouble",
     "temple",
     "triple"
-   ]
+   ],
+   "note": "was drafted as gibberish; one letter from trample, so a learner most likely meant trample"
   },
   {
    "id": "sp100",
@@ -1783,7 +1800,10 @@
    "category": "foreign",
    "judged": true,
    "expect": {
-    "kind": "unknown"
+    "kind": "unknown",
+    "also": [
+     "real"
+    ]
    },
    "source": "drafted",
    "candidates": [
@@ -1792,7 +1812,8 @@
     "tattle",
     "bartle",
     "tartly"
-   ]
+   ],
+   "note": "a Scots word: an AI card is also right; a correction is not"
   },
   {
    "id": "sp117",
