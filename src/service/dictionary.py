@@ -9,6 +9,7 @@ wholesale when the dump is refreshed.
   python -m service.dictionary build [dump.jsonl]   build the reference file (~1 min)
   python -m service.dictionary backfill             cards for every word without one; fill
                                                     missing examples (idempotent)"""
+import hashlib
 import json
 import pathlib
 import re
@@ -64,6 +65,11 @@ Decide which is true:
 Pick a listed word only when you're confident it's what they meant: saving the wrong word teaches the wrong
 word, while "unknown" just asks them to check the spelling.
 Output STRICT JSON only: {"answer": "<one listed word | real | unknown>"}"""
+
+
+# D96 (eval-spelling, 2026-12-10, 134 words): a correction needs Gemma and Jev to pick the same word, Jev at
+# least this sure — 1 wrong correction vs 8 for Gemma alone, at the cost of 8/78 typos left Unverified (vs 1)
+JEV_SURE = 0.7
 
 
 def spelling_message(typed: str, candidates: list) -> str:
@@ -243,18 +249,51 @@ def near_misses(word: str, n: int = 5) -> list:
 
 # ---- cards ---------------------------------------------------------------------------
 
-def _ask(system: str, user: str, env: dict) -> tuple:
+def _ask(system: str, user: str, env: dict, purpose: str = "card") -> tuple:
     """One model call on the production chain → (parsed JSON or None, the call log rows)."""
     import generate as G
     calls = []  # this call's own row, never a slice of the shared log (other threads write to it too)
     try:
-        raw, _ = G.call_model(system, user, env, purpose="card")
+        raw, _ = G.call_model(system, user, env, purpose=purpose)
         calls.append(G.last_call())
         parsed = json.loads(re.sub(r"^```(json)?\s*|\s*```$", "", raw.strip(), flags=re.M).strip())
     except Exception as exc:  # the capture still succeeds; backfill fills the gap later
         print(f"[card] model call failed ({exc})")
         parsed = None
     return parsed, calls
+
+
+def _jev_spelling(word: str, candidates: list) -> tuple:
+    """Jev's pick among the candidates → ((answer, probability) | None, call rows). None when it failed."""
+    from . import typesafe
+    try:
+        q = typesafe.spelling_question(candidates)
+        out = typesafe.ask({"typed": word, "candidates": candidates}, {"meant": q})
+        a = out["answers"]["meant"]
+        sha = hashlib.sha1(json.dumps(q, sort_keys=True).encode()).hexdigest()[:12]
+        row = ("spelling-jev", out["model"] or typesafe.MODEL, out["tokens_in"], 0, out["ms"],
+               typesafe.cost(out["tokens_in"]), None, json.dumps(a["probabilities"]), sha)
+        return (a["choice"], a["probabilities"][a["choice"]]), [row]
+    except Exception as exc:  # without Jev nothing is corrected; Gemma's real/unknown still stands
+        print(f"[spelling] Jev failed ({exc})")
+        return None, []
+
+
+def judge_spelling(word: str, env: dict) -> tuple:
+    """D96, for a word Wiktionary doesn't have: did they mean a real word spelled like it? Gemma and Jev get the
+    same up-to-five dictionary words at the same time (the wait is Gemma's; Jev is faster). → (answer, call rows):
+    a dictionary word (both picked it, Jev ≥ JEV_SURE), "real" (Gemma: a word in its own right), or "unknown"."""
+    from concurrent.futures import ThreadPoolExecutor
+    candidates = near_misses(word)
+    with ThreadPoolExecutor(1) as pool:
+        jev = pool.submit(_jev_spelling, word, candidates) if candidates else None  # no options: Jev can't change it
+        parsed, calls = _ask(SPELLING_SYSTEM, spelling_message(word, candidates), env, purpose="spelling")
+        pick, jev_calls = jev.result() if jev else (None, [])
+    gemma = str((parsed or {}).get("answer", "")).strip().lower()
+    if gemma in ("real", "unknown"):
+        return gemma, calls + jev_calls
+    agreed = gemma in candidates and pick is not None and pick[0] == gemma and pick[1] >= JEV_SURE
+    return (gemma if agreed else "unknown"), calls + jev_calls
 
 
 def write_examples(con, lexicon_id: int, headword: str, env: dict) -> list:
@@ -327,26 +366,40 @@ def lemma(word: str) -> str:
 
 
 def build_card(con, word: str, env: dict, examples: bool = True) -> tuple:
-    """The capture flow (diagram): shared list → Wiktionary (+ model examples) → model
-    fallback → unverified. Returns (lexicon_id | None, first definition | "", call rows).
+    """The capture flow (diagram): Wiktionary (corrected if it calls the spelling a misspelling) → shared
+    list → the spelling check for a word it lacks (D96) → model card or unverified.
+    Returns (word to save, lexicon_id | None, first definition | "", call rows): the word to save differs from
+    `word` when it was corrected (unincumbered → unencumbered, aucpicious → auspicious).
     examples=False: a Wiktionary card is saved without its examples, for the caller to write after
     replying (save first, write later: the save doesn't wait 1–2 s on the model)."""
-    found = lookup(word)
+    found, calls = lookup(word), []
+    if found and found["corrects"]:
+        word = found["headword"]
+    if not found and not con.execute("SELECT 1 FROM lexicon WHERE headword=?", (word,)).fetchone():
+        answer, calls = judge_spelling(word, env)
+        if answer == "unknown":
+            return word, None, "", calls   # unverified: stays in the user's own list only
+        if answer != "real":
+            found = lookup(answer)          # a candidate is always a dictionary word
+            if not found:
+                return word, None, "", calls
+            word = found["lemma"]           # sycophants → sycophant
     headword = found["headword"] if found else word
     row = con.execute("SELECT id FROM lexicon WHERE headword=?", (headword,)).fetchone()
-    if row:  # someone already added it: no model call
-        return row["id"], first_gloss(con, row["id"]), []
+    if row:  # someone already added it: no card model call
+        return word, row["id"], first_gloss(con, row["id"]), calls
     if found:
         lid = _insert_lexicon(con, headword, "wiktionary", found["ipa"], found["source_url"], found["dump"],
                               found["senses"])
-        return lid, first_gloss(con, lid), write_examples(con, lid, headword, env) if examples else []
-    parsed, calls = _ask(UNKNOWN_SYSTEM, f"WORD: {word}", env)
+        return word, lid, first_gloss(con, lid), calls + (write_examples(con, lid, headword, env) if examples else [])
+    parsed, more = _ask(UNKNOWN_SYSTEM, f"WORD: {word}", env)
+    calls += more
     if not parsed or not parsed.get("real") or not parsed.get("definition"):
-        return None, "", calls  # unverified: stays in the user's own list only
+        return word, None, "", calls
     lid = _insert_lexicon(con, word, "model", [], None, None,
                           [{"pos": parsed.get("pos"), "gloss": parsed["definition"],
                             "examples": [str(x) for x in parsed.get("examples", [])][:3]}])
-    return lid, parsed["definition"], calls
+    return word, lid, parsed["definition"], calls
 
 
 def search(q: str, limit: int = 6) -> list:
@@ -469,9 +522,11 @@ def backfill() -> None:
     words = sorted({r["word"] for r in con.execute("SELECT word FROM words WHERE lexicon_id IS NULL")})
     print(f"[backfill] {len(words)} words without a card")
     for i, w in enumerate(words, 1):
-        lid, definition, calls = build_card(con, w, env)
+        saved, lid, definition, calls = build_card(con, w, env)
         cost += db.record_calls(con, None, None, calls, engine.PRICES, day=db.server_day())
-        if lid:
+        if lid and saved != w:   # a correction renames the user's word: not a backfill's call to make
+            print(f"[backfill] {w}: looks like {saved}; left as is")
+        elif lid:
             con.execute("UPDATE words SET lexicon_id=?, definition=? WHERE word=? AND lexicon_id IS NULL",
                         (lid, definition, w))
             con.commit()

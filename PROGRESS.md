@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D96); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-12-06)
+## NOW (as of 2026-12-10)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-08 (D96, in progress): misspellings get corrected, unknown words stay Unverified.** Built: near-miss suggestions from Wiktionary (`dictionary.near_misses`), the correction rule for Wiktionary's own misspellings, the judge prompt + Jev question, and a 174-word eval set (`eval-spelling`). **Waiting on the founder's review of the answer key**, then model runs, then the production flow + `words.typed` + fixing *unincumbered*/*jumbatron*.
+**2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. Open: delete the shared AI card for *jumbatron* (asked).
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
 **2026-12-06 (D93): "Retain it" everywhere a word is saved.** Retain it → **retaining** (was "learning" on screen) → retained; "Mark as retained", "Retain again". Labels like *countable* now follow the definition.
@@ -296,6 +296,21 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-10 — Spelling check live (D96)
+
+- Answer key reviewed by Claude at the founder's request: 7 of 134 judged items changed (*tromple* → trample;
+  `expect.also` for ties like *alusive* → elusive/allusive and forms like *sycophantt* → sycophants).
+- Eval runs (~$0.014): Gemma 4 26B 90% / 8 wrong corrections; Jev 1.13 79% (≥ 0.7: 87% / 3); Flash-Lite 85% / 10.
+  Gemma + Jev agreeing (Jev ≥ 0.7): 90% / 1 wrong correction / 8 of 78 typos left Unverified. Founder picked it.
+- Built: `dictionary.judge_spelling` (both judges in parallel), `build_card` returns the corrected word,
+  `words.typed`, the card's "you typed" line on its own row (beside the word it squeezed *camaraderie* into
+  two lines), the Unverified text "Sorry, we couldn't find this word's meaning". Tests 157/157; UI tests
+  AddMisspelling + AddThenOpenCard pass. Live check (dev account): *aucpicious* → auspicious (0.96 s),
+  *impervias* and *zzqx* → Unverified (~0.5 s), *belabor* kept (0.01 s).
+- Data: backup `data/backups/service-2026-12-10-before-d96-fix.db` (now gitignored); the founder's
+  *unincumbered* row renamed to *unencumbered*, typed kept. The founder had already deleted *jumbatron*; its shared
+  AI card (lexicon 283) would still be reused if anyone types *jumbatron*: deleting it needs the founder's yes.
 
 ### 2026-12-06 — Word card declutter + tappable similar words (D92)
 

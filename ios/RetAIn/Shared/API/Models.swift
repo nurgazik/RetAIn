@@ -17,6 +17,8 @@ struct Word: Codable, Identifiable, Hashable {
     var unverified: Bool? = nil
     /// The user's own note (D59): a translation, an example, anything. Never sent to a model.
     var note: String? = nil
+    /// D96: what the user typed when the server saved the real word instead (aucpicious → auspicious).
+    var typed: String? = nil
 
     /// The widget's line and the list's subtitle: the card's first meaning, else the stored one.
     var firstDefinition: String { card?.senses.first?.gloss ?? definition }

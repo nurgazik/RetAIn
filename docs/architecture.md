@@ -441,6 +441,19 @@ A similar word tapped on a card shows its own card in a popover, with "Add to my
   writes them or returns them if the background job already did, and shows "Writing examples…" meanwhile.
 - Words Wiktionary lacks still wait: the model writes their whole card in the request (`build_card` fallback).
 
+### Spelling check (D96, 2026-12-10)
+
+- `build_card` now returns the word to save as well: Wiktionary's own misspellings and much rarer "alternative
+  forms" are saved as the main spelling (`lookup()["corrects"]`, no model).
+- A word Wiktionary lacks (and no shared card has): `dictionary.near_misses` lists up to five real words within two
+  edits (~30 ms), then `judge_spelling` asks Gemma (`SPELLING_SYSTEM`, purpose `spelling`) and Jev
+  (`typesafe.spelling_question`, purpose `spelling-jev`; skipped with no suggestions) in parallel. A correction
+  needs both on the same word, Jev ≥ `JEV_SURE` (0.7); Gemma's "real" goes on to the card writer
+  (`UNKNOWN_SYSTEM`); anything else is Unverified. Jev failing means no correction.
+- `words.typed TEXT` (additive): what was typed when the saved word differs; null otherwise, reset on each save.
+  `POST /v1/words` and `GET /v1/words` rows carry it; the card shows "you typed “…”".
+- Cost/time: ~$0.00005 and ~0.4–0.9 s per word that reaches the judges; Wiktionary words unchanged (~0.2 s).
+
 ### Dictionary search (D94, 2026-12-06)
 
 - `GET /v1/dictionary?q=` → `{results: [{headword, pos, gloss, rarity, saved}]}`, up to 6: the typed word (or its lemma) first,

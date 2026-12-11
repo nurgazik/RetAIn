@@ -24,3 +24,6 @@ data/evals/golden/private/
 
 # Wiktionary (Wiktextract/kaikki) dump for the dictionary spike: 3 GB, never commit
 data/dictionary/
+
+# database backups before data fixes (local only)
+data/backups/

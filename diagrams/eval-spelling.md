@@ -37,7 +37,7 @@ for equally right answers). First runs, 134 judged words, total ~$0.014:
 Caveats: 78 fixable typos ranks the options, but a difference of 2–3 errors is noise. Some drafted "gibberish"
 (*drindle*, *snorgle*, *zibbet*) sits one letter from a real word, so every model "corrected" it: wrong-correction
 counts lean pessimistic. Gemma calls 4 of 15 foreign words "real" (*fernweh*); Jev can't tell coinages from nonsense.
-**Awaiting the founder's pick.**
+**Founder's pick (2026-12-10): Gemma + Jev must agree, Jev ≥ 0.7; live the same day** (`dictionary.JEV_SURE`).
 
 Suggestion search measured before the set (n=241 generated typos on 50 golden words): the intended word is first 83%
 of the time and in the top 5 94%; on the founder's 8 real typos, first 7 times (*impervias*: *imperial* first,

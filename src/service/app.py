@@ -114,22 +114,25 @@ def list_words(user=Depends(auth.current_user)):
 
 @app.post("/v1/words", status_code=201)
 def add_word(body: WordIn, later: BackgroundTasks, user=Depends(auth.current_user)):
-    word = dictionary.lemma(body.word.strip().lower())
-    definition, pos, lexicon_id = (body.definition or "").strip(), body.pos, None
+    typed = dictionary.lemma(body.word.strip().lower())
+    word, definition, pos, lexicon_id = typed, (body.definition or "").strip(), body.pos, None
     con = db.connect()
     try:
         existing = con.execute("SELECT * FROM words WHERE user_id=? AND word=?", (user["id"], word)).fetchone()
         if existing and not definition and existing["lexicon_id"]:
             definition, pos, lexicon_id = existing["definition"], pos or existing["pos"], existing["lexicon_id"]
         elif not definition:  # the capture flow: diagrams/flow-save-a-word.md
-            lexicon_id, definition, calls = dictionary.build_card(con, word, engine.model_env(), examples=False)
+            word, lexicon_id, definition, calls = dictionary.build_card(con, typed, engine.model_env(), examples=False)
             db.record_calls(con, user["id"], None, calls, engine.PRICES, day=user["day"])
             if lexicon_id and not pos:
                 pos = dictionary.cards(con, {lexicon_id})[lexicon_id]["senses"][0]["pos"]
+            if word != typed:  # D96: corrected (aucpicious → auspicious); the row is the real word's
+                existing = con.execute("SELECT * FROM words WHERE user_id=? AND word=?", (user["id"], word)).fetchone()
         # saved again: back to learning; a deleted word starts fresh (D62: no old note, schedule or date);
         # a retained one starts its schedule over (D71) and keeps its note and date
-        con.execute("INSERT INTO words (user_id, word, pos, definition, status, added, lexicon_id, day, via) "
-                    "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id, word) DO UPDATE SET status='learning', "
+        con.execute("INSERT INTO words (user_id, word, pos, definition, status, added, lexicon_id, day, via, typed) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id, word) DO UPDATE SET status='learning', "
+                    "typed=excluded.typed, "
                     "via=CASE WHEN words.status='deleted' THEN excluded.via ELSE words.via END, "
                     "pos=excluded.pos, definition=excluded.definition, lexicon_id=excluded.lexicon_id, "
                     "note=CASE WHEN words.status='deleted' THEN NULL ELSE words.note END, "
@@ -138,7 +141,7 @@ def add_word(body: WordIn, later: BackgroundTasks, user=Depends(auth.current_use
                     "added=CASE WHEN words.status='deleted' THEN excluded.added ELSE words.added END, "
                     "day=CASE WHEN words.status='deleted' THEN excluded.day ELSE words.day END",
                     (user["id"], word, pos, definition, "learning", db.now(), lexicon_id, user["day"],
-                     (body.via or "").strip().lower() or None))
+                     (body.via or "").strip().lower() or None, typed if word != typed else None))
         row = dict(con.execute("SELECT * FROM words WHERE user_id=? AND word=?", (user["id"], word)).fetchone())
         if existing is None:  # word history (D74), committed with the save
             stats.log_word(con, user, row["id"], "added", None, "learning", None, 0)

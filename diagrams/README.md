@@ -16,7 +16,7 @@ choosing (a live quality gate), dashed grey boxes plain code.
 | Diagram | What the user does | Models in it | Decision | Status |
 |---|---|---|---|---|
 | [flow-share-an-article.md](flow-share-an-article.md) | Shares or pastes something they're reading, reads it back with their words | writer · word checker · fact checker | D40, D41 | live |
-| [flow-save-a-word.md](flow-save-a-word.md) | Saves a word (share sheet, Siri, word list) and gets its card | example writer · "real word?" check | D48, D50 | live |
+| [flow-save-a-word.md](flow-save-a-word.md) | Saves a word (share sheet, Siri, word list) and gets its card | example writer · spelling check (Gemma + Jev) · card writer | D48, D50 | live |
 | [flow-fill-in-the-word.md](flow-fill-in-the-word.md) | Fills the blank in a sentence | sentence writer (only when the user has answered every banked sentence for the word); the answer is checked by code | D53, D56, D60, D73 | built |
 | [flow-hangman.md](flow-hangman.md) | Guesses a word letter by letter from its meaning | none (code only) | D69 | built |
 | [flow-use-it-or-explain-it.md](flow-use-it-or-explain-it.md) | Sees a word alone; uses it in a sentence or explains what it means, gets a verdict | sentence judge · feedback writer · meaning judge | D53, D78 | built |
@@ -37,7 +37,7 @@ choice or score step also gets a Jev run (D54).
 | [eval-sentence-feedback.md](eval-sentence-feedback.md) | use-it-or-explain-it → feedback writer | built 2026-10-04 (D55) |
 | [eval-meaning-judge.md](eval-meaning-judge.md) | use-it-or-explain-it → meaning judge | built 2026-11-25 (D78); founder labels pending |
 | — | share-an-article → fact checker | **missing** |
-| [eval-spelling.md](eval-spelling.md) | save-a-word → "did they mean…?" judge (replaces the "real word?" check, D96) | runs 2026-12-10: Gemma + Jev agreement proposed; founder's pick |
+| [eval-spelling.md](eval-spelling.md) | save-a-word → "did they mean…?" judge (replaces the "real word?" check, D96) | live 2026-12-10: Gemma + Jev agree, Jev ≥ 0.7 |
 | — | save-a-word → example writer | **missing** |
 | [eval-fill-sentence.md](eval-fill-sentence.md) | fill-in-the-word → sentence writer | built 2026-10-04 (D55) |
 | [eval-lookalikes.md](eval-lookalikes.md) | fill-in-the-word → hint lookalike writer | run 2026-10-06 (D58) |

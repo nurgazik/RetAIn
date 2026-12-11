@@ -1,6 +1,6 @@
 # User flow: save a word → its word card
 
-Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); preview before saving in the Words tab D94 (2026-12-06); save first, examples after the reply D95 (2026-12-08); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
+Decisions: PRD D48 (2026-09-27); synonyms D89 (2026-12-06), tappable with Add D92 (2026-12-06); preview before saving in the Words tab D94 (2026-12-06); save first, examples after the reply D95 (2026-12-08); misspellings corrected, the spelling check D96 (2026-12-10); Siri entry point D50 (2026-09-28); the user's note D59 (2026-10-26); rarity D61 (2026-10-29); delete D62 (2026-10-29). Research and spike numbers: `docs/content-sources.md`,
 "Dictionary sources for word cards".
 
 ```mermaid
@@ -13,12 +13,14 @@ flowchart TD
     A([POST /v1/words]) --> B{Already in the<br/>shared list?}
     B -- yes --> Z([Return the saved card<br/>no model call, instant])
     B -- no --> C["Look up in Wiktionary<br/>(stored on our server;<br/>follows ran→run and spelling variants)"]
+    C -- "found, but a misspelling<br/>(unincumbered, D96)" --> D
     C -- found --> D["<b>From Wiktionary</b><br/>meanings in Wiktionary order<br/>part of speech · labels<br/>pronunciation · audio<br/>synonyms per meaning (editor-written,<br/>most common first, 3 shown)"]
     D --> R([Save and reply<br/>~0.2 s, no examples yet])
     R --> E["<b>Model adds only</b>, after the reply (D95)<br/>2–3 modern examples per meaning<br/>a card opened first asks: POST /v1/lookup"]
-    C -- not found --> F{"Model: is this a<br/>real English word?"}
-    F -- yes --> G["<b>Model writes everything</b><br/>meaning(s) · part of speech · examples<br/>badge: written by AI"]
-    F -- no --> H["Save the word only<br/>flag: UNVERIFIED<br/>(user checks later; not used in rewrites)"]
+    C -- not found --> F{"Spelling check (D96, below):<br/>Gemma + Jev at once"}
+    F -- "both pick the same real word<br/>(aucpicious → auspicious)" --> D
+    F -- "Gemma: a real word<br/>Wiktionary lacks" --> G["<b>Model writes everything</b><br/>meaning(s) · part of speech · examples<br/>badge: written by AI"]
+    F -- "unknown, or no agreement" --> H["Save the word only<br/>flag: UNVERIFIED<br/>(user checks later; not used in rewrites)"]
     E --> R["Code: how common is it?<br/>wordfreq score of the word family → 4 bands (D90)<br/>(no model)"]
     G --> R
     R --> S[("Shared list<br/>next user gets it free")]
@@ -29,8 +31,8 @@ flowchart TD
 
 ## Tested by
 
-No eval yet. The model writes examples (text) and decides "is this a real English word?" (yes/no —
-a Jev candidate, D54).
+The spelling check: [eval-spelling.md](eval-spelling.md) (134 judged words; Gemma and Jev both run on it, D54).
+The examples the model writes: no eval yet.
 
 ## Rules the diagram encodes
 
@@ -43,7 +45,11 @@ a Jev candidate, D54).
   (`WordInput.normalize`: one word, up to 40 letters, lowercased, punctuation stripped).
 - **Siri's spelling check is the unverified flag.** A misheard word usually isn't in the
   dictionary, so Siri says "check the spelling" and shows what it saved.
-- **At most one model call per new word, zero for a word already in the shared list.**
+- **A corrected word is saved as the real word** (D96): rewrites, practice and search use the right spelling;
+  `words.typed` keeps what was typed, and the card says "you typed “…”".
+- **Model calls per new word:** none for a word in the shared list; one (examples, after the reply) for a
+  Wiktionary word; the spelling check's two (Gemma + Jev, at once) for a word Wiktionary lacks, plus one to
+  write the card if Gemma calls it a real word.
 - **Rarity is data, not a model.** Every card gets a band (Common … Rare; four since D90) from wordfreq's
   frequency of the word and its inflections, so a rare find like "agelast" says so at once.
 - **Saving a deleted word again starts fresh** (D62): learning, no old note, a new schedule.
@@ -57,9 +63,9 @@ a Jev candidate, D54).
 - **Meaning order is Wiktionary's**, minus senses tagged archaic, obsolete, rare or dated.
   Picking the meaning the user intended (from the sentence it came from) is deferred.
 
-## Proposed: the spelling check (D96, not built — awaiting the founder's pick)
+## The spelling check (D96, live 2026-12-10)
 
-Replaces the "Model: is this a real English word?" box above. Orange = a model choosing; dashed grey = code;
+The "Spelling check" box above, in detail. Orange = a model choosing; dashed grey = code;
 blue = a model writing.
 
 ```mermaid

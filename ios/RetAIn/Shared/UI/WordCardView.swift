@@ -70,7 +70,7 @@ struct WordCardView: View {
                 header
                 noteBlock
                 if word.isUnverified {
-                    Label("Not found in the dictionary. Check the spelling, or archive it.", systemImage: "questionmark.circle")
+                    Label("Sorry, we couldn't find this word's meaning. Check the spelling, or archive it.", systemImage: "questionmark.circle")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if let card = shownCard {
@@ -102,9 +102,14 @@ struct WordCardView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .rounded).weight(.heavy))
-                if let h = shownCard?.headword, h != word.word { Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary) }
+                if word.typed == nil, let h = shownCard?.headword, h != word.word {
+                    Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Text(Word.statusLabel(word.status)).chip()
+            }
+            if let t = word.typed {   // D96: saved as the real word; own line, so a long word keeps its width
+                Text("you typed “\(t)”").font(.subheadline).foregroundStyle(.secondary)
             }
             HStack(spacing: 8) {
                 if let ipa = shownCard?.ipa, !ipa.isEmpty {

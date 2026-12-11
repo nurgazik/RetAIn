@@ -59,18 +59,36 @@ def dictionary(client, tmp_path, monkeypatch):
 
     def fake_call_model(system, user, env, purpose="generate"):
         calls.append(user)
-        D_G._LAST.row = ("card", "gemma", 10, 10, 5)  # as the real call logs it
+        D_G._LAST.row = (purpose, "gemma", 10, 10, 5)  # as the real call logs it
         D_G.CALL_LOG.append(D_G._LAST.row)
         if system == D.EXAMPLES_SYSTEM:
             n = user.count("\n") - 1  # numbered meanings after "WORD:" and "MEANINGS:"
             return json.dumps({"examples": {str(i): [f"example {i}a", f"example {i}b"] for i in range(1, n + 1)}}), "gemma"
+        if system == D.SPELLING_SYSTEM:   # D96: Gemma's "did they mean…?"
+            typed = user.split("\n")[0].removeprefix("TYPED: ")
+            return json.dumps({"answer": SPELLING_GEMMA.get(typed, "unknown")}), "gemma"
         if "WORD: rizz" in user:
             return json.dumps({"real": True, "pos": "noun", "definition": "Charm.", "examples": ["He has rizz."]}), "gemma"
         return json.dumps({"real": False}), "gemma"
 
     import generate as D_G
     monkeypatch.setattr(D_G, "call_model", fake_call_model)
+
+    def fake_jev(state, questions, **k):   # never the network in tests
+        calls.append(("jev", state["typed"]))
+        choice, p = SPELLING_JEV.get(state["typed"], ("unknown", 0.9))
+        return {"answers": {"meant": {"choice": choice, "probabilities": {choice: p}}}, "model": "jev-test",
+                "tokens_in": 100, "ms": 1}
+    from service import typesafe
+    monkeypatch.setattr(typesafe, "ask", fake_jev)
+    D._vocabulary.cache_clear()   # near misses come from this fixture's words
     yield calls
+    D._vocabulary.cache_clear()
+
+
+# D96: what the stubbed judges answer per typed word (default: unknown)
+SPELLING_GEMMA = {"rizz": "real", "aucpicious": "auspicious", "auspicius": "auspicious", "suspicius": "suspicious"}
+SPELLING_JEV = {"aucpicious": ("auspicious", 0.9), "auspicius": ("auspicious", 0.5), "suspicius": ("auspicious", 0.9)}
 
 
 def test_lookup_rules(dictionary):
@@ -294,13 +312,40 @@ def test_misspellings_are_corrected_and_real_spellings_kept(dictionary):
 def test_near_misses_offers_real_words_closest_first(dictionary):
     """D96: candidates for the "did they mean…?" judge: real words within two edits, closest then most common."""
     import service.dictionary as D
-    D._vocabulary.cache_clear()
-    try:
-        assert D.near_misses("aucpicious") == ["auspicious", "suspicious"]
-        assert D.near_misses("linchpinn")[0] == "linchpin"
-        assert D.near_misses("zzqx") == [] and D.near_misses("походка") == []
-    finally:
-        D._vocabulary.cache_clear()   # the next test's dictionary is a different file
+    assert D.near_misses("aucpicious") == ["auspicious", "suspicious"]
+    assert D.near_misses("linchpinn")[0] == "linchpin"
+    assert D.near_misses("zzqx") == [] and D.near_misses("походка") == []
+
+
+def test_a_wiktionary_misspelling_is_saved_as_the_real_word(client, dictionary):
+    """D96: Wiktionary calls it a misspelling → the real word is saved, with what was typed beside it; no judge."""
+    w = client.post("/v1/words", json={"word": "ubiquitious"}).json()
+    assert w["word"] == "ubiquitous" and w["typed"] == "ubiquitious" and w["card"]["headword"] == "ubiquitous"
+    assert not any(isinstance(c, tuple) for c in dictionary)   # Jev never asked
+    assert client.post("/v1/words", json={"word": "belabor"}).json()["typed"] is None   # a variant stays as typed
+
+
+def test_a_typo_both_judges_agree_on_is_corrected(client, dictionary):
+    """D96: Gemma and Jev (≥ 0.7) pick the same dictionary word → saved as that word, "you typed" kept."""
+    from service import db
+    w = client.post("/v1/words", json={"word": "aucpicious"}).json()
+    assert w["word"] == "auspicious" and w["typed"] == "aucpicious" and not w["unverified"]
+    assert w["card"]["source"] == "wiktionary"
+    con = db.connect()
+    purposes = [r[0] for r in con.execute("SELECT purpose FROM calls ORDER BY id")]
+    assert "spelling" in purposes and "spelling-jev" in purposes   # both calls are logged and costed
+
+
+def test_an_unsure_or_disagreeing_judge_leaves_the_word_unverified(client, dictionary):
+    """D96: a wrong correction teaches the wrong word, so without agreement the word is saved as typed."""
+    for typed in ("auspicius", "suspicius"):   # Jev only 0.5 sure; Jev picks a different word
+        w = client.post("/v1/words", json={"word": typed}).json()
+        assert w["word"] == typed and w["unverified"] and w["typed"] is None, typed
+
+
+def test_no_suggestions_means_no_jev_call(client, dictionary):
+    client.post("/v1/words", json={"word": "zzqx"})
+    assert ("jev", "zzqx") not in dictionary
 
 
 def test_spelling_eval_set_matches_the_dictionary():
