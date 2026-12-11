@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. Open: delete the shared AI card for *jumbatron* (asked).
+**2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
 **2026-12-06 (D93): "Retain it" everywhere a word is saved.** Retain it → **retaining** (was "learning" on screen) → retained; "Mark as retained", "Retain again". Labels like *countable* now follow the definition.
@@ -310,7 +310,8 @@ itself via the fetchers.
   *impervias* and *zzqx* → Unverified (~0.5 s), *belabor* kept (0.01 s).
 - Data: backup `data/backups/service-2026-12-10-before-d96-fix.db` (now gitignored); the founder's
   *unincumbered* row renamed to *unencumbered*, typed kept. The founder had already deleted *jumbatron*; its shared
-  AI card (lexicon 283) would still be reused if anyone types *jumbatron*: deleting it needs the founder's yes.
+  AI card (lexicon 283) was deleted on the founder's yes, with the founder's old *jumbatron* row and the test word
+  *witchcraft* (typed *wichccraft*), their history and events (backup first). The *witchcraft* Wiktionary card stays (shared).
 
 ### 2026-12-06 — Word card declutter + tappable similar words (D92)
 
