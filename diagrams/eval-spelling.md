@@ -20,10 +20,24 @@ flowchart TD
     DB --> SC["Scored on: wrong corrections (saves a different word: the costly error) ·<br/>typos left unfixed · right per category · $ · seconds · Jev per threshold<br/>python src/evals spelling report"]
 ```
 
-## Where it stands (2026-12-08)
+## Where it stands (2026-12-10)
 
 Set drafted (Claude: realistic misspellings of advanced words + all 8 misspellings the founder saved); categories set
-by code from the real dictionary. **Answer key awaiting the founder's review; no model run yet.**
+by code from the real dictionary. Answer key reviewed by Claude at the founder's request (7 items changed; `expect.also`
+for equally right answers). First runs, 134 judged words, total ~$0.014:
+
+| Option | Right | Wrong corrections | Typos left Unverified (of 78) | $/1k | p50 / p90 |
+|---|---|---|---|---|---|
+| Gemma + Jev agree, Jev ≥ 0.7 (proposed) | 90% | 1 | 8 | 0.04 | 0.5 / 0.9 s |
+| Gemma + Jev agree, Jev ≥ 0.5 | 91% | 5 | 2 | 0.04 | 0.5 / 0.9 s |
+| Gemma 4 26B alone | 90% | 8 | 1 | 0.02 | 0.5 / 0.9 s |
+| Jev 1.13 alone, ≥ 0.7 | 87% | 3 | 7 | 0.02 | 0.1 s |
+| Flash-Lite alone | 85% | 10 | 0 (1 failed) | 0.06 | 1.3 / 2.8 s |
+
+Caveats: 78 fixable typos ranks the options, but a difference of 2–3 errors is noise. Some drafted "gibberish"
+(*drindle*, *snorgle*, *zibbet*) sits one letter from a real word, so every model "corrected" it: wrong-correction
+counts lean pessimistic. Gemma calls 4 of 15 foreign words "real" (*fernweh*); Jev can't tell coinages from nonsense.
+**Awaiting the founder's pick.**
 
 Suggestion search measured before the set (n=241 generated typos on 50 golden words): the intended word is first 83%
 of the time and in the top 5 94%; on the founder's 8 real typos, first 7 times (*impervias*: *imperial* first,

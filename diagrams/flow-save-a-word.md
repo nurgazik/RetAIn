@@ -56,3 +56,40 @@ a Jev candidate, D54).
   pills. A model-written card (word not in Wiktionary) has none.
 - **Meaning order is Wiktionary's**, minus senses tagged archaic, obsolete, rare or dated.
   Picking the meaning the user intended (from the sentence it came from) is deferred.
+
+## Proposed: the spelling check (D96, not built — awaiting the founder's pick)
+
+Replaces the "Model: is this a real English word?" box above. Orange = a model choosing; dashed grey = code;
+blue = a model writing.
+
+```mermaid
+flowchart TD
+    A([User adds a word]) --> W{"Code: in Wiktionary?<br/>(~0.2 s total, no model)"}
+    W -- "yes, as typed<br/>(incl. accepted variants:<br/>belabor, colour)" --> OK["Save as typed<br/>Wiktionary card"]
+    W -- "yes, but tagged a misspelling or archaic,<br/>or the main spelling is 10× more common<br/>(unincumbered)" --> FIX["Save as the real word<br/>card shows “you typed …”"]
+    W -- no --> NM["Code: up to 5 real words<br/>within 2 letters (~30 ms)<br/>impervias → imperial, impervious, …"]
+    NM --> G["Gemma 4 26B:<br/>which listed word did they mean?<br/>or “real” / “unknown”"]
+    NM --> J["Jev: the same question<br/>+ how sure (0–1)"]
+    G --> RULE{"Code: combine<br/>(both run at once;<br/>wait = Gemma's ~0.5–0.9 s)"}
+    J --> RULE
+    RULE -- "Gemma and Jev pick the same word,<br/>Jev ≥ 0.7 sure" --> FIX
+    RULE -- "Gemma: “real”<br/>(job hugging)" --> AI["Save; Gemma writes the card<br/>badge: written by AI"]
+    RULE -- "Gemma: “unknown”, or the two disagree,<br/>or Jev unsure" --> UV["Save as typed: UNVERIFIED<br/>“We couldn't find this word's meaning”<br/>no exercises, no rewrites"]
+    OK --> EX["Examples written after the reply (D95)"]
+    FIX --> EX
+
+    classDef writer stroke:#2b6cb0,stroke-width:3px
+    classDef gate stroke:#c05621,stroke-width:3px
+    classDef code stroke:#718096,stroke-dasharray:4 3
+    class G,J gate
+    class AI,EX writer
+    class W,NM,RULE code
+```
+
+- **Why both at once, not Jev first:** Gemma is needed for every word that gets this far, because only it can
+  tell a new coinage from nonsense (Jev got 10/14 coinages, Gemma 13/14). Jev first would save no Gemma call,
+  only add time; in parallel the wait is Gemma's alone (Jev answers in 0.1 s).
+- **Why two models must agree to change a word:** a wrong correction teaches the wrong word, worse than
+  Unverified. On the eval (134 words) agreement cut wrong corrections from 8 (Gemma alone) to 1, at the cost of
+  leaving 8 of 78 typos Unverified instead of 1. See [eval-spelling.md](eval-spelling.md).
+- **Cost:** ~$0.04 per 1,000 words that reach the models; Wiktionary words never do.
