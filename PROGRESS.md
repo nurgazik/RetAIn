@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-12 (D98): practise one exercise again, under Today's practice.** Practice shows Today's practice first, then three cards (Fill in the word · Hangman · Use it or explain it) that start one exercise alone, in rounds of 5 with a checkpoint; every answer counts toward the same 15 (D85). Layout A from the Figma drafts. Simulator: a hangman game from its card moved Today's practice from Start to 1 of 15. **Next:** try it on the phone (fresh install from Xcode). Caveat logged in D98: per minute, fill-in earns about as much XP as use it.
 **2026-12-12 (D97): Explore words, a swipe deck in the Words tab: built, on your phone, closed out.** Words → **Explore words** deals one word card at a time (Wiktionary meaning, AI-written example, similar words, origin on trial). Swipe right / **Retain it** saves; left / **Skip for now** hides it 30 days (a second skip is final); **I know it** (full width) is final and moves the deck rarer. Order: community words (≥ 5 readers), then **taste** cards (like your words, BGE vectors, "Because you retain X", no near-twins) alternating 1:1 with **horizon** cards (any theme, at your level). Pool: 6,471 words labelled once by Claude agents. No first-run gate, no daily cap, no XP. **Next:** swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio. **Open:** onboarding (UX-3), hoarding (UX-35), a Wiktionary credit before anyone else installs (AD-9).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
@@ -297,6 +298,25 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-12 (evening) — Practise one exercise again (D98, UX-36)
+
+- Founder, after another vocabulary app's Practice screen (a mixed-games card above one card per game): choose the mix
+  or one exercise, daily goal either way. Logged UX-36; it reverses D86 (one card only, 2026-12-05).
+- Evidence gathered (both accounts, QA included): in the free-choice period one account did a single exercise type on
+  15 of 29 days; the other drifted to fill-in (179 vs 17 use-its and 13 hangmans in November). Per minute fill-in earns
+  about as much XP as use it (avg 15 s vs 22 s per answer, n = 201 / 84). Founder accepts the drift risk → **D98**.
+- Figma: two drafts in Claude's drafts (A rows, B tiles; local components `Draft/Exercise card · row` / `· tile`).
+  Founder chose **A**.
+- Built: `PracticeView.swift` restores the single-exercise route, its rounds and the "Round done" checkpoint from
+  62a24c6 ("Back to exercises" → "Back to Practice"); the three cards sit under Today's practice in the session's order;
+  a card with nothing left shows "Done for today" or "Nothing for this one today" and is disabled; the bar in a single
+  exercise is today's 15. `PracticeExercise.available`, `title`, `subtitle` added.
+- Tests: unit `PracticeStepTests` 18 pass (1 new); the only unit failure is `ReaderPopupTests.testHeaderShowsDekAndSourceLine`
+  (a date, Sep 25 vs 26), in a file this change doesn't touch. UI: new `SingleExerciseScreenTests` passes (screenshots
+  in /tmp/retain-single-exercise); `DailySessionScreenTests` (now expects the three cards), `PracticeScreenTests`, `SwipeBackScreenTests` session tests pass. `SwipeBackScreenTests.testSwipeBackFromAWordCard` fails ("card didn't open" in the Words tab); inferred, not checked: the row it taps is no longer the first word since Explore words (D97) changed the tab's top.
+- Not done: the single exercise screen's title is still "Practice"; no end screen when the 15 are reached inside a
+  single exercise (the tab's card shows it as done).
 
 ### 2026-12-12 (closeout follow-up) — Embedding calls now in the cost log (D97)
 

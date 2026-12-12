@@ -1,6 +1,6 @@
 import XCTest
 
-/// Today's practice (D85, D86): walks the session on the simulator (dev token, local service) to its end screen, then
+/// Today's practice (D85, D86, D98): walks the session on the simulator (dev token, local service) to its end screen, then
 /// one Keep-going cycle of 3 to the light checkpoint, checking the cycle fill-in → hangman → use it along the way.
 /// Screenshots to /tmp/retain-session/.
 final class DailySessionScreenTests: XCTestCase {
@@ -17,7 +17,9 @@ final class DailySessionScreenTests: XCTestCase {
             try? app.screenshot().pngRepresentation.write(to: out.appending(path: String(format: "%02d-%@.png", shots, name)))
         }
         shot("tab")
-        XCTAssertFalse(app.staticTexts["Hangman"].exists, "the single-exercise tiles are gone (D86)")
+        for kind in ["fill", "hangman", "write"] {   // one card per exercise under today's practice (D98)
+            XCTAssertTrue(app.buttons["exercise-\(kind)"].exists, "no card for \(kind)")
+        }
         XCTAssertFalse(app.staticTexts["WORDS SO FAR TODAY"].exists, "today's word list is gone (D86)")
         app.buttons["session-start"].tap()
 

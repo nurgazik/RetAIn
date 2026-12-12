@@ -71,6 +71,20 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertEqual(PracticeExercise.write.more(set), 0)
     }
 
+    /// D98: an exercise's card under today's practice is open while it has a word ready or one it can still claim.
+    func testAnExerciseIsAvailableWhileItHasWordsNowOrToClaim() {
+        let written = (1...5).map { item($0, written: true, claimed: [.write]) }
+        var set = PracticeSet(day: "2026-12-12", items: written, remaining: ["today": 0, "ahead": 2])
+        XCTAssertTrue(PracticeExercise.write.available(set))     // its round is done, two words still to claim
+        set.remaining = ["today": 0, "ahead": 0]
+        XCTAssertFalse(PracticeExercise.write.available(set))    // done for today
+        XCTAssertTrue(PracticeExercise.hangman.available(set))   // the same words are still open to hangman
+        let noSentence = PracticeSet(day: "2026-12-12", items: [item(1, fill: false, claimed: [])],
+                                     remaining: ["today": 0, "ahead": 0])
+        XCTAssertFalse(PracticeExercise.fill.available(noSentence))  // no fill-in sentence: nothing for fill-in
+        XCTAssertTrue(PracticeExercise.write.available(noSentence))
+    }
+
     func testEachExerciseWalksItsOwnWords() {
         let items = [item(1, filled: true), item(2, written: true)]
         XCTAssertEqual(PracticeExercise.fill.next(items), 1)
