@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// D97: Explore words, the discover deck, opened from the Words tab. One word card at a time with the meaning the
-/// labeller chose; swipe right (or Retain it) to save it, left (or Skip) to pass, "I know it" to pass and move the
-/// deck to rarer words. A word swiped once never comes back (the server records it). Cards come a few at a time
+/// labeller chose; swipe right (or Retain it) to save it, left (or Skip for now) to pass for now, "I know it" to pass
+/// for good and move the deck to rarer words. The server records each verdict: a skipped word may come back after
+/// 30 days and is gone after its second skip; retained and known words never come back. Cards come a few at a time
 /// (GET /v1/discover/next, no model call); the next card's example is written ahead (POST /v1/lookup, option A).
 /// No first-run goal yet (founder 2026-12-11: onboarding later); swipes earn no XP.
 struct ExploreView: View {
@@ -74,15 +75,15 @@ struct ExploreView: View {
     private func actions(_ top: DiscoverCard) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
-                Button("Skip") { Task { await decide(top, "skipped") } }
-                    .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 50)).accessibilityIdentifier("explore-skip")
-                Button("Retain it") { Task { await decide(top, "retained") } }
+                Button("Skip for now") { Task { await decide(top, "skipped") } }   // = swipe left; may come back in 30 days
+                    .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 50))
+                    .accessibilityHint("It may come back in a month").accessibilityIdentifier("explore-skip")
+                Button("Retain it") { Task { await decide(top, "retained") } }      // = swipe right
                     .buttonStyle(ChunkyButtonStyle(height: 50)).accessibilityIdentifier("explore-retain")
             }
-            Button("I know it") { Task { await decide(top, "known") } }
-                .font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Color.brandText)
-                .buttonStyle(.borderless).padding(.vertical, 4)
-                .accessibilityHint("Skips it and shows rarer words").accessibilityIdentifier("explore-known")
+            Button("I know it") { Task { await decide(top, "known") } }             // final: never shown again
+                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+                .accessibilityHint("Never shows it again, and moves to rarer words").accessibilityIdentifier("explore-known")
         }
         .disabled(leaving != nil)
     }

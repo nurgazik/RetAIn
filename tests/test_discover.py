@@ -162,6 +162,31 @@ def test_words_the_phone_holds_are_not_sent_again(client):
     assert again and not set(first) & set(again)
 
 
+def test_skip_for_now_comes_back_after_30_days_and_a_second_skip_is_final(client):
+    import service.db as db, service.discover as D
+    cards = _deck(client)["cards"]
+    skipped, known = cards[0]["word"], cards[1]["word"]
+    client.post(f"/v1/discover/{skipped}", json={"verdict": "skipped", "source": "horizon"})
+    client.post(f"/v1/discover/{known}", json={"verdict": "known", "source": "horizon"})
+    words = lambda: {c["word"] for c in _deck(client)["cards"]}
+    assert skipped not in words() and known not in words()
+
+    def age():                                           # as if every verdict was given just over 30 days ago
+        con = db.connect()
+        con.execute("UPDATE discover_seen SET at=?", (D._args("x")["back"][:10] + "T00:00:00",))
+        con.commit()
+        con.close()
+    age()
+    back = words()
+    assert skipped in back and known not in back         # I know it is final; one skip comes back
+    client.post(f"/v1/discover/{skipped}", json={"verdict": "skipped", "source": "horizon"})
+    age()
+    assert skipped not in words()                        # the second skip retires it
+    con = db.connect()
+    assert con.execute("SELECT skips FROM discover_seen WHERE word=?", (skipped,)).fetchone()[0] == 2
+    con.close()
+
+
 def test_level_moves_rarer_after_i_know_it(client):
     import service.db as db, service.discover as D
     _deck(client)                                        # the dev user is created on the first request

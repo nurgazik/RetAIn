@@ -1,6 +1,6 @@
 import XCTest
 
-/// D97: Explore words opens the discover deck from the Words tab: a card with Skip, Retain it and I know it. A short
+/// D97: Explore words opens the discover deck from the Words tab: a card with Skip for now, Retain it and I know it. A short
 /// drag springs the card back. Swipes nothing, so it records nothing on the account; the first run may write a
 /// shared card's example (one model call, ~$0.0001). Screenshots go to $SHOTS_DIR/retain-explore.
 final class ExploreWordsScreenTests: XCTestCase {

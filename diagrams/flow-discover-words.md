@@ -15,13 +15,13 @@ flowchart TD
     MIX --> C3["Horizon: the pool at your level, any theme<br/>(the rarity your words sit in, moved rarer by 'I know it')"]:::code --> CARD
     CARD([The word's card: meaning, pronunciation, example, similar words, origin<br/>community: 'Saved by N readers' · taste: 'Because you retain X'])
     CARD -- swipe right --> R([Retain it])
-    CARD -- swipe left --> S([Skip])
-    CARD -- button --> K([I know it])
+    CARD -- swipe left --> S([Skip for now])
+    CARD -- full-width button --> K([I know it])
     R --> ADD["The add-word path (D95): saved at once, examples written after"]:::code
     R --> LOG
     S --> LOG
     K --> LOG
-    LOG["POST /v1/discover/{word}: discover_seen<br/>(user, word, retained | skipped | known, source, day)<br/>a word you've seen never comes back"]:::code --> N
+    LOG["POST /v1/discover/{word}: discover_seen<br/>(user, word, retained | skipped | known, source, day, skips)<br/>retained / known: never back · skipped: back after 30 days, gone at the 2nd skip"]:::code --> N
 
     POOL["Pool, built once (2026-12-11): code picks 30,450 candidates<br/>(Wiktionary × wordfreq Zipf 2–4, no names, forms, offensive senses),<br/>Claude agents label keep/drop + the meaning to show (founder-approved rubric)<br/>→ 6,471 words, loaded into discover_pool at startup"]:::code -.-> C1
     POOL -.-> C2
@@ -41,5 +41,7 @@ flowchart TD
   Each swipe is stored with its source, so after ~100 swipes `python -m src.service.discover mix <user>` shows the
   retain rate of each and the lasting ratio is set from it. One embedding call per new word of yours outside the pool
   (~$0.0001, cached in `word_vectors`); if it fails, the deck still deals (those words just don't shape taste yet).
+- **Skip for now (founder 2026-12-12).** The left swipe is the reversible verdict: a skipped word can be dealt again
+  after 30 days, only if it still ranks, and a second skip retires it. I know it and Retain it are final.
 - **"I know it" is logged, not added to Words** (assistant default; the founder may change it). It is also the signal
   that moves the deck to rarer words.

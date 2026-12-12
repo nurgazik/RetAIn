@@ -192,8 +192,9 @@ CREATE TABLE IF NOT EXISTS discover_seen (
     word        TEXT NOT NULL,
     verdict     TEXT NOT NULL,        -- retained | skipped | known
     source      TEXT,                 -- community | taste | horizon (before 2026-12-12: neighbour | level)
-    at          TEXT NOT NULL,
+    at          TEXT NOT NULL,        -- the latest verdict
     day         TEXT NOT NULL,
+    skips       INTEGER NOT NULL DEFAULT 0,   -- "Skip for now" count: back after 30 days, retired at the second
     PRIMARY KEY (user_id, word)
 );
 -- the deck's taste order (D97): vectors of readers' words outside the pool ("word: meaning"), shared, no user data;
@@ -374,6 +375,7 @@ def init() -> None:
                  "ALTER TABLE practice_attempts ADD COLUMN sentence_id INTEGER",
                  "ALTER TABLE practice_attempts ADD COLUMN seconds REAL",
                  "ALTER TABLE events ADD COLUMN detail TEXT",                    # what a hint showed
+                 "ALTER TABLE discover_seen ADD COLUMN skips INTEGER NOT NULL DEFAULT 0",  # Skip for now (D97)
                  *(f"ALTER TABLE {t} ADD COLUMN day TEXT NOT NULL DEFAULT ''" for t in ("pieces", "calls", "events", "words"))):
         try:  # migrations for DBs created before these columns
             con.execute(stmt)
@@ -387,6 +389,7 @@ def init() -> None:
     _backfill_days(con)
     backfill_word_log(con)
     con.execute("UPDATE words SET status='deleted' WHERE status='archived'")  # D62: Delete replaced Archive
+    con.execute("UPDATE discover_seen SET skips=1 WHERE verdict='skipped' AND skips=0")  # skips before Skip for now
     con.commit()
     con.close()
 

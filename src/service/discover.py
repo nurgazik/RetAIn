@@ -21,6 +21,7 @@ import re
 import sqlite3
 import sys
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
 import numpy as np
@@ -143,6 +144,8 @@ TWIN = 0.75                # taste: a card this similar (cosine) to one already 
                            # BGE: rebut~refute 0.88, breather~lull 0.79, abate~pacify 0.73; random pairs' 99th pct 0.64
 EMBED_CAP = 50             # vectors fetched per request for the reader's words outside the pool (~$0.0001 each)
 VERDICTS = ("retained", "skipped", "known")
+SKIP_BACK_DAYS = 30        # "Skip for now" (founder 2026-12-12): a skipped word may be dealt again after this many days
+SKIP_RETIRE = 2            # ... until its second skip, which is final; Retain it and I know it are final at once
 # Hand-excluded after the 2026-12-11 check: puto (a Spanish vulgarity; English Wiktionary only lists the rice cake),
 # minx (its main sense demeans women), spook (also a racial slur). Kept out whatever a labelling says.
 EXCLUDE = {"puto", "minx", "spook"}
@@ -171,9 +174,16 @@ _CURRENT = "built = (SELECT MAX(built) FROM discover_pool)"
 
 
 def _unseen(col: str = "word") -> str:
-    """Not already the reader's word (any status: a deleted word stays gone) and not swiped before."""
+    """Not already the reader's word (any status: a deleted word stays gone) and not swiped before, except a word
+    skipped once, SKIP_BACK_DAYS or more ago. Needs the parameters `_args` gives."""
     return (f"{col} NOT IN (SELECT word FROM words WHERE user_id=:u) "
-            f"AND {col} NOT IN (SELECT word FROM discover_seen WHERE user_id=:u)")
+            f"AND {col} NOT IN (SELECT word FROM discover_seen WHERE user_id=:u "
+            f"AND NOT (verdict='skipped' AND skips < :retire AND at <= :back))")
+
+
+def _args(uid: str, **more) -> dict:
+    back = (datetime.now(timezone.utc) - timedelta(days=SKIP_BACK_DAYS)).isoformat(timespec="microseconds")
+    return {"u": uid, "retire": SKIP_RETIRE, "back": back} | more
 
 
 def _community(con, uid: str, n: int) -> list:
@@ -181,7 +191,7 @@ def _community(con, uid: str, n: int) -> list:
                        f"JOIN words w ON w.word = p.word AND w.status != 'deleted' AND w.user_id != :u "
                        f"WHERE p.{_CURRENT} AND {_unseen('p.word')} "
                        f"GROUP BY p.word HAVING readers >= :k ORDER BY readers DESC, p.word LIMIT :n",
-                       {"u": uid, "k": K, "n": n}).fetchall()
+                       _args(uid, k=K, n=n)).fetchall()
     return [dict(r) | {"source": "community"} for r in rows]
 
 
@@ -235,7 +245,7 @@ def _taste(con, uid: str, n: int, exclude: set) -> list:
         return []
     pool, index, model = pv
     words, vecs = _profile(con, uid, pool, index, model)
-    cands = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", {"u": uid})
+    cands = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", _args(uid))
              if r["word"] in index and r["word"] not in exclude]
     if not words or not cands:
         return []
@@ -271,7 +281,7 @@ def _horizon(con, uid: str, n: int, exclude: set) -> list:
     """Words at the reader's level, whatever their theme: a seeded shuffle of the NEAREST by rarity."""
     target = level(con, uid)
     near = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()} "
-                                         f"ORDER BY ABS(zipf - :t), word LIMIT :m", {"u": uid, "t": target, "m": NEAREST})
+                                         f"ORDER BY ABS(zipf - :t), word LIMIT :m", _args(uid, t=target, m=NEAREST))
             if r["word"] not in exclude]
     seen = con.execute("SELECT COUNT(*) FROM discover_seen WHERE user_id=?", (uid,)).fetchone()[0]
     random.Random(f"{uid}:{seen}").shuffle(near)   # varied but repeatable: the same state gives the same cards
@@ -328,9 +338,11 @@ def card_for(con, row: dict) -> dict:
 
 
 def record(con, uid: str, word: str, verdict: str, source: str | None, day: str, at: str) -> None:
-    con.execute("INSERT INTO discover_seen (user_id, word, verdict, source, at, day) VALUES (?,?,?,?,?,?) "
-                "ON CONFLICT(user_id, word) DO UPDATE SET verdict=excluded.verdict, at=excluded.at, day=excluded.day",
-                (uid, word, verdict, source, at, day))
+    """The latest verdict on a word (and the source that dealt it), counting its skips."""
+    con.execute("INSERT INTO discover_seen (user_id, word, verdict, source, at, day, skips) VALUES (?,?,?,?,?,?,?) "
+                "ON CONFLICT(user_id, word) DO UPDATE SET verdict=excluded.verdict, source=excluded.source, "
+                "at=excluded.at, day=excluded.day, skips=discover_seen.skips + excluded.skips",
+                (uid, word, verdict, source, at, day, int(verdict == "skipped")))
 
 
 def in_pool(con, word: str) -> bool:
