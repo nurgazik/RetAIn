@@ -254,11 +254,14 @@ struct DeckCard: View {
 
     @ViewBuilder private var stampView: some View {
         if let stamp {
-            Text(stamp == .retain ? "RETAIN" : "SKIP")
+            let retain = stamp == .retain   // filled, so it reads over the card: Retain in the main buttons' blue
+            let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+            Text(retain ? "RETAIN" : "SKIP")
                 .font(.system(.title2, design: .rounded).weight(.black))
-                .foregroundStyle(stamp == .retain ? Color.done : Color.inkSoft)
+                .foregroundStyle(retain ? Color.white : Color.card)
                 .padding(.horizontal, 14).padding(.vertical, 6)
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(stamp == .retain ? Color.done : Color.inkSoft, lineWidth: 3))
+                .background(retain ? Color.brand : Color.inkSoft, in: shape)
+                .overlay(shape.strokeBorder(retain ? Color.brandEdge : Color.ink, lineWidth: 2))
                 .rotationEffect(.degrees(stamp == .retain ? -8 : 8))
                 .transition(.opacity)
         }

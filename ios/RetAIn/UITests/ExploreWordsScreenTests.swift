@@ -31,6 +31,11 @@ final class ExploreWordsScreenTests: XCTestCase {
         let start = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 50, dy: 0)))   // under the threshold
         XCTAssertTrue(card.waitForExistence(timeout: 2), "a short drag shouldn't swipe the card away")
+        for dx in [80.0, -80.0] {   // past half the threshold: the RETAIN / SKIP badge shows while held, then springs back
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: dx, dy: 0)),
+                        withVelocity: .slow, thenHoldForDuration: 2.5)
+            XCTAssertTrue(card.waitForExistence(timeout: 2), "a held drag under the threshold shouldn't swipe")
+        }
 
         app.buttons["explore-close"].tap()
         XCTAssertTrue(open.waitForExistence(timeout: 5))
