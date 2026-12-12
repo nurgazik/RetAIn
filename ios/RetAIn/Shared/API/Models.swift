@@ -40,7 +40,7 @@ struct Lookup: Decodable {
 /// Wiktionary's first); `source` says why the word is here (community | neighbour | level).
 struct DiscoverDeck: Decodable {
     let cards: [DiscoverCard]
-    let words: Int                // the reader's words, for the first run (UX-3: at least 20)
+    let words: Int                // the reader's words
 }
 
 struct DiscoverCard: Decodable, Identifiable, Hashable {
@@ -53,6 +53,7 @@ struct DiscoverCard: Decodable, Identifiable, Hashable {
     let readers: Int?
     let because: String?
     var card: Card?
+    var origin: String? = nil     // D97 (on trial): Wiktionary etymology, first sentence
     var id: String { word }
     /// The meaning the deck shows, from the card when it has one.
     var shownSense: Card.Sense? { card.flatMap { sense < $0.senses.count ? $0.senses[sense] : $0.senses.first } }

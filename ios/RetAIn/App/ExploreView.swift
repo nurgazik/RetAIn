@@ -4,12 +4,12 @@ import SwiftUI
 /// labeller chose; swipe right (or Retain it) to save it, left (or Skip) to pass, "I know it" to pass and move the
 /// deck to rarer words. A word swiped once never comes back (the server records it). Cards come a few at a time
 /// (GET /v1/discover/next, no model call); the next card's example is written ahead (POST /v1/lookup, option A).
+/// No first-run goal yet (founder 2026-12-11: onboarding later); swipes earn no XP.
 struct ExploreView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var queue: [DiscoverCard] = []
-    @State private var words = 0
     @State private var loading = true
     @State private var exhausted = false
     @State private var error: String?
@@ -18,8 +18,6 @@ struct ExploreView: View {
     @State private var retained = 0
     @State private var skipped = 0
 
-    /// The first run's target (UX-3): a reader starts with at least this many words.
-    static let firstRun = 20
     private let threshold: CGFloat = 110
 
     var body: some View {
@@ -65,14 +63,10 @@ struct ExploreView: View {
             Spacer()
             Text("Explore words").font(.system(.headline, design: .rounded).weight(.heavy)).foregroundStyle(Color.ink)
             Spacer()
-            Group {   // the first run's progress (UX-3); later just the count kept this time
-                if words < Self.firstRun { Text("\(words)/\(Self.firstRun)") }
-                else if retained > 0 { Text("+\(retained)") }
-                else { Text(" ") }
-            }
-            .font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Color.inkSoft)
-            .frame(minWidth: 44, alignment: .trailing)
-            .accessibilityLabel(words < Self.firstRun ? "\(words) of \(Self.firstRun) words" : "\(retained) retained")
+            Text(retained > 0 ? "+\(retained)" : " ")   // words kept this time (no first-run goal yet: D97)
+                .font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Color.inkSoft)
+                .frame(minWidth: 44, alignment: .trailing)
+                .accessibilityLabel("\(retained) retained")
         }
         .padding(.top, 8)
     }
@@ -137,7 +131,7 @@ struct ExploreView: View {
             drag = .zero
             leaving = nil
         }
-        if verdict == "retained" { retained += 1; words += 1 } else { skipped += 1 }
+        if verdict == "retained" { retained += 1 } else { skipped += 1 }
         do {
             try await RetAInClient.shared.discoverSwipe(card.word, verdict: verdict, source: card.source,
                                                          via: card.source == "neighbour" ? card.because : nil)
@@ -154,7 +148,6 @@ struct ExploreView: View {
         guard !exhausted else { loading = false; return }
         do {
             let deck = try await RetAInClient.shared.discoverNext(limit: 6)
-            words = max(words, deck.words)
             let have = Set(queue.map(\.word))
             let fresh = deck.cards.filter { !have.contains($0.word) }
             if fresh.isEmpty { exhausted = true }
@@ -218,6 +211,11 @@ struct DeckCard: View {
                                 .background(Color.paper, in: Capsule())
                         }
                     }
+                }
+            }
+            if let origin = card.origin {
+                section("Origin") {
+                    Text(origin).font(.subheadline).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)

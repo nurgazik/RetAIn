@@ -117,3 +117,13 @@ def test_level_moves_rarer_after_i_know_it(client):
     con.commit()
     assert D.level(con, uid) == pytest.approx(max(start - 5 * D.KNOWN_STEP, D.LOW))
     con.close()
+
+
+def test_cards_carry_a_short_origin(client):
+    from service import discover as D
+    cards = _deck(client)["cards"]
+    with_origin = [c for c in cards if c["origin"]]
+    assert with_origin, "no card has an origin (data/discover/origins-*.json)"
+    assert all(len(c["origin"]) <= D.ORIGIN_MAX + 1 for c in with_origin)
+    assert D.short_origin("Borrowed from Latin expendō (“to weigh; to pay out”). Doublet of spend.") == \
+        "Borrowed from Latin expendō (“to weigh; to pay out”)."

@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Built:** service + app: **Words → Explore words** opens the deck (swipe right/left or Skip · Retain it · I know it). Simulator-checked; **needs a fresh install from Xcode** to try on your phone. **Next:** the personal order (embedding recommender, D97), proposal waiting on your OK for numpy.
+**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Built:** service + app: **Words → Explore words** opens the deck (swipe right/left or Skip · Retain it · I know it). Simulator-checked; **needs a fresh install from Xcode** to try on your phone. Origin line on trial. **Next:** your call on shipping the taste order (recommender test: wins in the broad middle, not yet at the top).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -317,6 +317,20 @@ itself via the fetchers.
   of `data/dictionary/wiktionary.db` from the dump on disk.
 - Open for the founder: how the pool decides "worth learning" (a model judge over the pool once, with a golden set
   per D55 and Jev per D54; or a licensed curated list, research first). Service and app work wait on it.
+
+### 2026-12-11 (later) — Recommender test, Origin line, decisions (D97)
+
+- Founder: numpy + test spend approved; "I know it" recorded only; no first-run gate (onboarding later); no XP for
+  swipes; show the Origin line on trial. The deck's x/20 counter removed (it was first-run UI).
+- Pool embedded with three OpenRouter models (gemini-embedding-001, text-embedding-3-small, bge-large-en-v1.5;
+  110–130K tokens each, ~$0.02 total; cached in data/discover/emb/, gitignored). `src/evals recommend run`: the
+  founder's 219 pool words, 5 folds, ~6,300 candidates each. Taste+rarity (BGE) recall@500 31.5% vs rarity-only 14.2%
+  vs synonyms 11.4% vs random 6.4%; median rank top 17–19% vs 28%. **Top 100 is noise** (5.5% vs 5.0% = 12 vs 11
+  words). Report: data/evals/recommend-2026-12-11.json. Proposed: ship taste+rarity (BGE) and interleave with
+  rarity-only, tagged by source, then compare retain rates after ~100 swipes. Waiting on the founder.
+- Origin: `discover origins` reads the dump (5 s) → data/discover/origins-2026-12-11.json (6,128 of 6,474 words);
+  the card shows the first sentence, cut at a comma ≤ 160 chars (median 109). Some say little ("First attested in
+  the early 15th century."). Tests 168 passed; service restarted; UI test passed with the Origin section showing.
 
 ### 2026-12-11 (late) — Explore words in the app (D97)
 

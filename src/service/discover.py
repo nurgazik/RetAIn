@@ -7,17 +7,21 @@ inflections and spelling variants are already out (the D94 rules), and when its 
 or regional. Rebuilt by hand when the Wiktionary download is refreshed:
 
     .venv/bin/python -m src.service.discover build [out.json]
+    .venv/bin/python -m src.service.discover origins data/discover/labels-….json data/discover/origins-….json
 """
 import json
 import pathlib
 import random
+import re
 import sqlite3
 import sys
 from collections import Counter
+from functools import lru_cache
 
 from wordfreq import get_frequency_dict, zipf_frequency
 
 from . import dictionary, rarity
+from .config import DISCOVER_ORIGINS
 
 LOW, HIGH = 2.0, 4.0                       # Zipf: uncommon + occasional (D90)
 POS = {"noun", "verb", "adj", "adv"}      # parts of speech a reader collects
@@ -74,6 +78,37 @@ def build(out: pathlib.Path) -> list:
             print(f"[discover] {i:,}/{len(cands):,} checked, {len(pool):,} kept", file=sys.stderr)
     out.write_text(json.dumps(pool, ensure_ascii=False, indent=0))
     return pool
+
+
+def build_origins(labels: pathlib.Path, out: pathlib.Path) -> dict:
+    """The Origin line's source (D97, on trial): Wiktionary's etymology for each kept word, from the English entry
+    whose meanings include the one the deck shows (a word can have several etymologies: bluff, verge). Reads the
+    full download in data/dictionary/ (~5 s); the reference file keeps no etymology (dictionary._trim)."""
+    import re
+    keep = {r["word"]: r for r in json.loads(labels.read_text())["words"] if r["verdict"] == "keep"}
+    found = {}
+    dump = sorted(dictionary.DICT_DIR.glob("*.jsonl"))[-1]
+    with dump.open(encoding="utf-8") as f:
+        for line in f:
+            if '"etymology_text"' not in line or '"lang_code": "en"' not in line:
+                continue
+            m = re.search(r'"word": "([^"]+)"', line)
+            if not m or m.group(1).lower() not in keep:
+                continue
+            e = json.loads(line)
+            if e.get("lang_code") == "en" and e.get("etymology_text") and e["word"].lower() in keep:
+                found.setdefault(e["word"].lower(), []).append(
+                    ({(s.get("glosses") or [""])[-1] for s in e.get("senses", [])}, e["etymology_text"]))
+    origins = {}
+    for w, r in keep.items():
+        ents = found.get(w, [])
+        pick = next((et for gl, et in ents if r["gloss"] in gl), ents[0][1] if ents else None)
+        if pick:
+            origins[w] = pick
+    out.write_text(json.dumps({"meta": {"dump": dump.name, "labels": labels.name,
+                                        "licence": "Wiktionary, CC BY-SA 4.0"}, "origins": origins}, ensure_ascii=False))
+    print(f"{len(origins):,} of {len(keep):,} kept words have an origin → {out}")
+    return origins
 
 
 def report(pool: list, n: int = 50, seed: int = 7) -> None:
@@ -183,6 +218,24 @@ def next_cards(con, uid: str, n: int = 5) -> list:
     return out
 
 
+ORIGIN_MAX = 160
+
+
+@lru_cache(maxsize=1)
+def _origins(path: str) -> dict:
+    p = pathlib.Path(path)
+    return json.loads(p.read_text())["origins"] if path and p.exists() else {}
+
+
+def short_origin(text: str) -> str:
+    """The card's Origin line: the etymology's first sentence, cut at a comma before ORIGIN_MAX characters."""
+    first = re.split(r"(?<=\.)\s", text.strip(), maxsplit=1)[0]
+    if len(first) <= ORIGIN_MAX:
+        return first
+    cut = first[:ORIGIN_MAX]
+    return cut[: cut.rfind(",")] + "…" if "," in cut else cut.rsplit(" ", 1)[0] + "…"
+
+
 def card_for(con, row: dict) -> dict:
     """A deck card: the word's card as a lookup shows it (no model call), the meaning to show (0-based `sense`, the
     labeller's choice, D97) and why it's here."""
@@ -190,7 +243,8 @@ def card_for(con, row: dict) -> dict:
     card = found[0] if found else None
     sense = min(row["meaning"], len(card["senses"])) - 1 if card else 0
     return {"word": row["word"], "gloss": row["gloss"], "sense": sense, "zipf": row["zipf"], "band": rarity.band(row["zipf"]),
-            "source": row["source"], "readers": row.get("readers"), "because": row.get("because"), "card": card}
+            "source": row["source"], "readers": row.get("readers"), "because": row.get("because"), "card": card,
+            "origin": (lambda t: short_origin(t) if t else None)(_origins(str(DISCOVER_ORIGINS)).get(row["word"]))}
 
 
 def record(con, uid: str, word: str, verdict: str, source: str | None, day: str, at: str) -> None:
@@ -208,5 +262,7 @@ if __name__ == "__main__":
     if cmd == "build":
         path = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path("discover_pool.json")
         report(build(path))
+    elif cmd == "origins":   # origins <labels.json> <out.json>
+        build_origins(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))
     else:
         print(__doc__)
