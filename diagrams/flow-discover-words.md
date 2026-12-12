@@ -6,7 +6,7 @@ Retain uses the save-a-word flow ([flow-save-a-word.md](flow-save-a-word.md)), w
 
 ```mermaid
 flowchart TD
-    E([You open the deck: on first run until you have 20 words, or any time later]) --> N
+    E([You tap Explore words in the Words tab, under Add new word<br/>(and on first run, until you have 20 words)]) --> N
     N["GET /v1/discover/next: a few cards at a time"]:::code --> C1
     C1{"Community: words saved by ≥ 5 different users,<br/>not deleted, also in the pool, not seen by you"}:::code
     C1 -- some --> CARD
