@@ -27,3 +27,6 @@ data/dictionary/
 
 # database backups before data fixes (local only)
 data/backups/
+
+# discover recommender: cached pool embeddings (regenerable, ~20 MB a model)
+data/discover/emb/

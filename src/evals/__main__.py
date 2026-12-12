@@ -51,6 +51,10 @@ Meaning judge for "What does it mean?" (D78; prompts/exercises/meaning-judge.md)
   .venv/bin/python src/evals meanings judge <name>  a registry model (Jev or an LLM) over the golden set
   .venv/bin/python src/evals meanings report        per model + Jev thresholds + production's Jev-then-LLM pipeline
 
+Discover-deck order (D97): hidden-words test of the embedding recommender (src/evals/recommend.py):
+  .venv/bin/python src/evals recommend embed <openrouter-model>   embed the pool once (data/discover/emb/)
+  .venv/bin/python src/evals recommend run <user_id> [model ...]  rank the pool, report recall of hidden words
+
 Spelling judge for words Wiktionary lacks (D96; data/evals/golden/spelling.json):
   .venv/bin/python src/evals spelling judge <name>  a registry model (Jev or an LLM) over the judged items
   .venv/bin/python src/evals spelling report        per model + Jev thresholds (headline: wrong corrections)
@@ -65,7 +69,7 @@ import sys
 SRC = pathlib.Path(__file__).resolve().parent.parent
 sys.path[0] = str(SRC)  # import siblings as evals.*, never shadow src/ modules
 
-from evals import dataset, fillin, grade, judge, label, lookalike, meanings, report, results, run, sentences, spelling  # noqa: E402
+from evals import dataset, fillin, grade, judge, label, lookalike, meanings, recommend, report, results, run, sentences, spelling  # noqa: E402
 
 
 def main(argv: list) -> None:
@@ -152,6 +156,10 @@ def main(argv: list) -> None:
         meanings.judge(args[1])
     elif cmd == "meanings" and args[:1] == ["report"]:
         print("\n".join(meanings.report()))
+    elif cmd == "recommend" and args[:1] == ["embed"]:
+        recommend.embed_pool(args[1])
+    elif cmd == "recommend" and args[:1] == ["run"]:
+        recommend.run(args[1], args[2:])
     elif cmd == "spelling" and args[:1] == ["judge"]:
         spelling.judge(args[1])
     elif cmd == "spelling" and args[:1] == ["report"]:

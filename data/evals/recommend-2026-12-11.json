@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-11",
+ "user": "u_8ab88d685ef54e91",
+ "pool": "labels-2026-12-11.json",
+ "pool_size": 6474,
+ "reader_words_in_pool": 219,
+ "folds": 5,
+ "hidden_total": 219,
+ "candidates_per_fold": 6298,
+ "methods": {
+  "random": {
+   "recall@20": 0.009,
+   "recall@100": 0.018,
+   "recall@500": 0.064,
+   "median_rank": 2971,
+   "median_percentile": 47.2
+  },
+  "rarity": {
+   "recall@20": 0.009,
+   "recall@100": 0.05,
+   "recall@500": 0.142,
+   "median_rank": 1759,
+   "median_percentile": 27.9
+  },
+  "synonyms": {
+   "recall@20": 0.009,
+   "recall@100": 0.027,
+   "recall@500": 0.114,
+   "median_rank": 1781,
+   "median_percentile": 28.3
+  },
+  "taste \u00b7 google/gemini-embedding-001": {
+   "recall@20": 0.005,
+   "recall@100": 0.032,
+   "recall@500": 0.151,
+   "median_rank": 1448,
+   "median_percentile": 23.0
+  },
+  "taste+rarity \u00b7 google/gemini-embedding-001": {
+   "recall@20": 0.005,
+   "recall@100": 0.055,
+   "recall@500": 0.247,
+   "median_rank": 1065,
+   "median_percentile": 16.9
+  },
+  "taste \u00b7 openai/text-embedding-3-small": {
+   "recall@20": 0.0,
+   "recall@100": 0.014,
+   "recall@500": 0.151,
+   "median_rank": 1735,
+   "median_percentile": 27.5
+  },
+  "taste+rarity \u00b7 openai/text-embedding-3-small": {
+   "recall@20": 0.005,
+   "recall@100": 0.037,
+   "recall@500": 0.219,
+   "median_rank": 1255,
+   "median_percentile": 19.9
+  },
+  "taste \u00b7 baai/bge-large-en-v1.5": {
+   "recall@20": 0.009,
+   "recall@100": 0.032,
+   "recall@500": 0.205,
+   "median_rank": 1481,
+   "median_percentile": 23.5
+  },
+  "taste+rarity \u00b7 baai/bge-large-en-v1.5": {
+   "recall@20": 0.014,
+   "recall@100": 0.055,
+   "recall@500": 0.315,
+   "median_rank": 1205,
+   "median_percentile": 19.1
+  }
+ }
+}

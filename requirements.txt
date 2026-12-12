@@ -2,3 +2,4 @@ fastapi>=0.135
 uvicorn[standard]
 pyjwt[crypto]
 wordfreq==3.1.1        # word rarity (D61); data CC BY-SA 4.0
+numpy==2.5.5           # discover recommender: vector maths over word embeddings (D97)
