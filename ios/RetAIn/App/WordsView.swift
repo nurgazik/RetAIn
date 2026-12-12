@@ -29,6 +29,7 @@ struct WordsView: View {
     @AppStorage("wordsShow") private var show: WordsShow = .all
     @AppStorage("wordsSort") private var sort: WordsSort = .az
     @Environment(\.scenePhase) private var scenePhase
+    @State private var exploring = false   // D97: the discover deck, full screen
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -71,6 +72,7 @@ struct WordsView: View {
             }
             .onChange(of: openWordId, initial: true) { _, _ in openPending() }
             .onChange(of: words) { _, _ in openPending() }
+            .fullScreenCover(isPresented: $exploring) { ExploreView() }   // the list reloads on .wordsChanged
             .refreshable { await load() }
             .task { await load() }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await load() } } }
@@ -101,6 +103,10 @@ struct WordsView: View {
                 .sensoryFeedback(.gotIt, trigger: added)
             }
             .listRowBackground(Color.card)
+            Button { exploring = true } label: { Label("Explore words", systemImage: "rectangle.stack") }   // D97
+                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+                .listRowBackground(Color.card).listRowSeparator(.hidden)
+                .accessibilityIdentifier("explore-words")
         }
         if groups.isEmpty, !words.isEmpty {
             Text(show == .retained ? "No retained words yet." : "No words here.").foregroundStyle(Color.inkSoft)

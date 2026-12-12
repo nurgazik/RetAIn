@@ -1,7 +1,7 @@
 # User flow: discover words (swipe deck)
 
-**Status: service built 2026-12-11; app not yet** (PRD D97; backlog UX-34, folds into UX-3): `src/service/discover.py`,
-`GET /v1/discover/next`, `POST /v1/discover/{word}`, tables `discover_pool` and `discover_seen`; pool in `data/discover/`. No model picks a word;
+**Status: built 2026-12-11, simulator-checked; not yet on the phone** (PRD D97; backlog UX-34, folds into UX-3): `src/service/discover.py`,
+`GET /v1/discover/next`, `POST /v1/discover/{word}`, tables `discover_pool` and `discover_seen`; pool in `data/discover/`; app `ios/RetAIn/App/ExploreView.swift`. No model picks a word;
 Retain uses the save-a-word flow ([flow-save-a-word.md](flow-save-a-word.md)), with its own models and evals.
 
 ```mermaid

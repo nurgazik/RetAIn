@@ -82,6 +82,17 @@ final class RetAInClient {
     func lookupWithExamples(_ word: String) async throws -> Lookup {
         try await send(request("v1/lookup", method: "POST", body: ["word": word]), as: Lookup.self)
     }
+    /// D97: the discover deck's next cards (no model call).
+    func discoverNext(limit: Int = 5) async throws -> DiscoverDeck {
+        try await send(request("v1/discover/next", query: [URLQueryItem(name: "limit", value: String(limit))]), as: DiscoverDeck.self)
+    }
+    /// D97: the reader's verdict on a deck card (retained | skipped | known). Retained saves the word like Add does.
+    func discoverSwipe(_ word: String, verdict: String, source: String, via: String? = nil) async throws {
+        struct Reply: Decodable { let verdict: String }
+        var body: [String: Any] = ["verdict": verdict, "source": source]
+        if let via { body["via"] = via }
+        _ = try await send(request("v1/discover/\(word)", method: "POST", body: body), as: Reply.self)   // pool words: a–z only
+    }
     func setNote(_ id: Int, _ note: String) async throws -> Word {
         try await send(request("v1/words/\(id)", method: "PATCH", body: ["note": note]), as: Word.self)
     }

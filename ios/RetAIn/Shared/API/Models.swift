@@ -36,6 +36,28 @@ struct Lookup: Decodable {
 }
 
 /// D94: a dictionary word offered by the Words tab's search when the user hasn't saved what they typed.
+/// D97: the discover deck's cards. `sense` is the meaning to show (0-based; the labeller's choice, often not
+/// Wiktionary's first); `source` says why the word is here (community | neighbour | level).
+struct DiscoverDeck: Decodable {
+    let cards: [DiscoverCard]
+    let words: Int                // the reader's words, for the first run (UX-3: at least 20)
+}
+
+struct DiscoverCard: Decodable, Identifiable, Hashable {
+    let word: String
+    let gloss: String
+    let sense: Int
+    let zipf: Double
+    let band: String
+    let source: String
+    let readers: Int?
+    let because: String?
+    var card: Card?
+    var id: String { word }
+    /// The meaning the deck shows, from the card when it has one.
+    var shownSense: Card.Sense? { card.flatMap { sense < $0.senses.count ? $0.senses[sense] : $0.senses.first } }
+}
+
 struct DictionaryHit: Decodable, Hashable {
     let headword: String
     let pos: String?
