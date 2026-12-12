@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D96); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-12-10)
+## NOW (as of 2026-12-11)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-11 (D97, proposed): discover words, a swipe deck.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Built so far: the pool builder only** (`src/service/discover.py`, not wired in). **Finding:** frequency + dictionary alone make a weak deck (32,073 words; about 1 in 4 deck-worthy in a 50-word sample, assistant's read); your neighbours are much better (307 words from your 235). **Waiting on the founder:** how the pool decides "worth learning" (model judge with an eval, or a curated list).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -296,6 +297,26 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-11 — Discover words: swipe deck proposed (D97); pool measured
+
+- Founder idea: a Tinder-style deck of word cards to find words inside the app. Agreed: onboarding (UX-3's 20 words) +
+  always-available; no daily cap; Skip (left) / Retain it (right) / "I know it" (button, logged, not added to Words, the
+  assistant's default); community words from day one (≥ 5 readers and in the pool), then neighbours of the user's words,
+  then the pool at the user's level. PRD D97, backlog UX-34 (deck) + UX-35 (discourage hoarding, design later),
+  diagram flow-discover-words.md. Competitive check: wrd, Vocabulary Builder, Leern, Swipery already ship swipe decks.
+- Pool builder `src/service/discover.py` (Wiktionary × wordfreq family Zipf 2–4, lookup's own name/form rules, no
+  offensive / slang / regional main senses): 117,764 candidates → **32,073 words** in 16 s (uncommon 20,763,
+  occasional 11,310; nouns 63%). Sample of 50 (seed 7): mostly technical, taxonomic, transparent derivatives or brands
+  (platelet, zander, grandly, bugatti); about 1 in 4 deck-worthy (assistant's read, not founder-checked). Code filters
+  (derivatives, "genus/Of or pertaining to" glosses, compounds) cut it to 16,964, but drugs, chemicals and loanwords stay.
+  The first Wiktionary sense is sometimes the wrong one for a pool row (bazooka: "a primitive trombone").
+- Neighbours (synonyms of the founder's 235 words, not already saved, in the pool): 307; in a 30-word sample about
+  two thirds are deck-worthy (chide, countermand, bugbear, godsend, purportedly), some too easy (cheerful, unsafe).
+- The card's "Origin" line: Wiktionary etymology is **not** stored (`dictionary._trim` drops it); it would need a rebuild
+  of `data/dictionary/wiktionary.db` from the dump on disk.
+- Open for the founder: how the pool decides "worth learning" (a model judge over the pool once, with a golden set
+  per D55 and Jev per D54; or a licensed curated list, research first). Service and app work wait on it.
 
 ### 2026-12-10 — Spelling check live (D96)
 
