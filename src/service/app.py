@@ -187,18 +187,20 @@ def _looked_up(con, user, word: str) -> dict:
 
 class DiscoverIn(BaseModel):
     verdict: str = Field(pattern="^(retained|skipped|known)$")
-    source: str | None = Field(None, max_length=20)   # community | neighbour | level, as the card said
-    via: str | None = Field(None, max_length=60)      # a neighbour's "because" word: kept on the saved word (D92)
+    source: str | None = Field(None, max_length=20)   # community | taste | horizon, as the card said
+    via: str | None = Field(None, max_length=60)      # a taste card's "because" word: kept on the saved word (D92)
 
 
 @app.get("/v1/discover/next")
-def discover_next(limit: int = 5, user=Depends(auth.current_user)):
-    """D97: the deck's next cards: community (saved by ≥ 5 other readers) → synonyms of the reader's words → the pool
-    at their level. Each card is the word's card as a lookup shows it (no model call), `sense` marks the meaning to
-    show. `words` counts the reader's words, for the first run (UX-3: at least 20)."""
+def discover_next(limit: int = 5, exclude: str = "", user=Depends(auth.current_user)):
+    """D97: the deck's next cards: community (saved by ≥ 5 other readers), then taste cards (like the reader's own
+    words) alternating with horizon cards (any theme, at their level). Each card is the word's card as a lookup shows
+    it (no model call), `sense` marks the meaning to show. `exclude`: comma-separated words the phone already holds.
+    `words` counts the reader's words."""
     con = db.connect()
     try:
-        rows = discover.next_cards(con, user["id"], max(1, min(limit, 20)))
+        held = [w.strip().lower() for w in exclude.split(",") if w.strip()][:40]
+        rows = discover.next_cards(con, user["id"], max(1, min(limit, 20)), held)
         words = con.execute("SELECT COUNT(*) FROM words WHERE user_id=? AND status!='deleted'", (user["id"],)).fetchone()[0]
         return {"cards": [discover.card_for(con, r) for r in rows], "words": words}
     finally:

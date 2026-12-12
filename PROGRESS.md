@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D96); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-12-11)
+## NOW (as of 2026-12-12)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Built:** service + app: **Words → Explore words** opens the deck (swipe right/left or Skip · Retain it · I know it). Simulator-checked; **needs a fresh install from Xcode** to try on your phone. Origin line on trial. **Next:** your call on shipping the taste order (recommender test: wins in the broad middle, not yet at the top).
+**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Built:** service + app: **Words → Explore words** opens the deck (swipe right/left or Skip · Retain it · I know it). Simulator-checked; **needs a fresh install from Xcode** to try on your phone. Origin line on trial. **2026-12-12: taste and horizon mix built** (founder): after community words the deck alternates 1:1 taste cards (like your words, "Because you retain X", no near-twins) and horizon cards (any theme, at your level). **Next:** fresh install from Xcode, swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio.
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -297,6 +297,28 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-12 — Explore words: taste and horizon mix (D97)
+
+- Founder: mix taste words (play to the reader's interests) with random words (widen their horizon); 1:1 for the
+  first ~100 swipes so both kinds get enough swipes to compare (at 4:1 only ~20 horizon cards in 100), then set
+  the ratio from retain rates. "Random" means random at the reader's level, which is the old level order, so
+  horizon cards are what the deck already dealt.
+- Built: `discover._taste` (BGE vectors, `baai/bge-large-en-v1.5`; each pool word scored by its 3 nearest of the
+  reader's words + 0.5 × closeness to their level, as in the hidden-words test) replaces the synonym "neighbours";
+  `_horizon` is the old level step; `next_cards` deals community, then the `MIX` pattern ("taste", "horizon"), one
+  filling when the other runs out. Sources recorded per swipe: community | taste | horizon.
+- No near-twins: one taste card per word of yours, and none within cosine 0.75 of a card in the batch or still on the
+  phone (BGE: rebut~refute 0.88, breather~lull 0.79, abate~pacify 0.73; random pairs' 99th percentile 0.64). The
+  first preview of your deck had rebut, refute, rebuke together; now rebut, emphatic, breather, resolute, instigate,
+  begrudge. Word-family matches (emphatic ← emphatically) stay in until your swipes say otherwise.
+- Vectors: pool from `data/discover/emb/baai__bge-large-en-v1.5.npy` (gitignored; `src/evals recommend embed` rebuilds
+  it); your words outside the pool embedded once into a new shared table `word_vectors` (yours: 16 words, ~$0.002;
+  first deck call 0.7 s, then 0.02 s). Embedding down → horizon cards only.
+- `GET /v1/discover/next?exclude=` takes the words the phone holds (the app sends its queue), so a refill doesn't
+  resend them. App: taste cards show "Because you retain X" and save with "via X".
+- Readout: `.venv/bin/python -m src.service.discover mix <user_id>` (retain rate per source; empty so far).
+- 173 service tests pass (6 new); service restarted, healthy; Explore words UI test passes. Not on the phone yet.
 
 ### 2026-12-11 — Discover words: swipe deck proposed (D97); pool measured
 

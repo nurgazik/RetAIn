@@ -134,7 +134,7 @@ struct ExploreView: View {
         if verdict == "retained" { retained += 1 } else { skipped += 1 }
         do {
             try await RetAInClient.shared.discoverSwipe(card.word, verdict: verdict, source: card.source,
-                                                         via: card.source == "neighbour" ? card.because : nil)
+                                                         via: card.source == "taste" ? card.because : nil)
             if verdict == "retained" { NotificationCenter.default.post(name: .wordsChanged, object: nil) }
         } catch {
             self.error = "Couldn't save that. \(error.localizedDescription)"
@@ -143,11 +143,11 @@ struct ExploreView: View {
         await writeExamples()
     }
 
-    /// More cards from the server; words already queued (not yet swiped, so the server may send them again) are skipped.
+    /// More cards from the server, which is told the words already queued so it deals new ones.
     private func refill() async {
         guard !exhausted else { loading = false; return }
         do {
-            let deck = try await RetAInClient.shared.discoverNext(limit: 6)
+            let deck = try await RetAInClient.shared.discoverNext(limit: 6, holding: queue.map(\.word))
             let have = Set(queue.map(\.word))
             let fresh = deck.cards.filter { !have.contains($0.word) }
             if fresh.isEmpty { exhausted = true }
@@ -239,7 +239,7 @@ struct DeckCard: View {
     private var why: String? {
         switch card.source {
         case "community": return card.readers.map { "Saved by \($0) readers" }
-        case "neighbour": return card.because.map { "Because you retain \($0)" }
+        case "taste": return card.because.map { "Because you retain \($0)" }
         default: return nil
         }
     }

@@ -1,10 +1,10 @@
-"""Discover words (D97): the pool, the deck's order (community → neighbours → level) and the reader's verdicts."""
+"""Discover words (D97): the pool, the deck's order (community, then taste and horizon cards) and the reader's verdicts."""
 import json
 import pathlib
 
 import pytest
 
-from conftest import DISCOVER_POOL
+from conftest import DISCOVER_POOL, EMBED_CALLS, TASTE_THEMES
 
 KEPT = {r["word"] for r in DISCOVER_POOL if r["verdict"] == "keep"} - {"puto"}
 
@@ -62,7 +62,7 @@ def test_card_shows_the_labellers_meaning(client):
 
 def test_skip_and_know_hide_the_word_without_saving_it(client):
     first = _deck(client)["cards"][0]["word"]
-    r = client.post(f"/v1/discover/{first}", json={"verdict": "known", "source": "level"})
+    r = client.post(f"/v1/discover/{first}", json={"verdict": "known", "source": "horizon"})
     assert r.status_code == 200 and r.json()["saved"] is None
     assert first not in {c["word"] for c in _deck(client)["cards"]}
     assert first not in {w["word"] for w in client.get("/v1/words").json()["words"]}
@@ -71,7 +71,7 @@ def test_skip_and_know_hide_the_word_without_saving_it(client):
 def test_retain_saves_the_word_and_counts_toward_the_first_run(client, quiet):
     before = _deck(client)
     word = before["cards"][0]["word"]
-    r = client.post(f"/v1/discover/{word}", json={"verdict": "retained", "source": "level"})
+    r = client.post(f"/v1/discover/{word}", json={"verdict": "retained", "source": "horizon"})
     assert r.status_code == 200 and r.json()["saved"]["word"] == word
     after = _deck(client)
     assert after["words"] == before["words"] + 1 and word not in {c["word"] for c in after["cards"]}
@@ -96,14 +96,70 @@ def test_community_words_need_five_other_readers(client):
     assert all(c["source"] != "community" for c in cards[1:])   # morass (4 readers) and platelet (not in pool) aren't
 
 
-def test_neighbours_come_from_the_readers_own_cards(client, quiet):
-    from service import dictionary
-    if not dictionary.DICT_PATH.exists():
-        pytest.skip("no reference dictionary")
-    client.post("/v1/words", json={"word": "admonish"})
-    neighbours = [c for c in _deck(client)["cards"] if c["source"] == "neighbour"]
-    assert neighbours and all(c["because"] == "admonish" for c in neighbours)
-    assert neighbours[0]["word"] in KEPT
+def _save(client, *words):
+    """The dev user's own words, straight into the table (no dictionary or model involved); the words they're seeded
+    with (data/words.json) are set aside, so the taste order sees only these."""
+    import service.db as db
+    _deck(client)                                        # the dev user is created on the first request
+    con = db.connect()
+    uid = con.execute("SELECT id FROM users WHERE apple_sub='dev'").fetchone()[0]
+    con.execute("UPDATE words SET status='deleted' WHERE user_id=?", (uid,))
+    for w in words:
+        con.execute("INSERT INTO words (user_id, word, definition, added) VALUES (?,?,'x','2026-12-12')", (uid, w))
+    con.commit()
+    con.close()
+
+
+def test_taste_cards_alternate_with_horizon_cards(client):
+    _save(client, "admonish", "marsh")                   # two themes: scolding, swamps and snags
+    cards = _deck(client, 6)["cards"]
+    assert [c["source"] for c in cards[:4]] == ["taste", "horizon", "taste", "horizon"]
+    taste = {c["because"]: c["word"] for c in cards if c["source"] == "taste"}
+    assert taste.keys() == {"admonish", "marsh"}         # one card per word of theirs: no batch of near-twins
+    assert taste["admonish"] in {"chide", "rebuke", "reprimand", "assail"} and taste["marsh"] in {"morass", "bugbear"}
+
+
+def test_no_near_twins_in_a_batch_or_after_the_phones_cards(client):
+    scolding = TASTE_THEMES[0]
+    _save(client, "admonish", "scold")                   # two words of theirs, one theme: one scolding card, not two
+    cards = _deck(client, 6)["cards"]
+    dealt = [c["word"] for c in cards if c["source"] == "taste" and c["word"] in scolding]
+    assert len(dealt) == 1
+    r = client.get("/v1/discover/next", params={"limit": 6, "exclude": dealt[0]})
+    assert not [c for c in r.json()["cards"] if c["source"] == "taste" and c["word"] in scolding]   # twins wait
+
+
+def test_horizon_fills_when_taste_runs_out(client):
+    _save(client, "admonish")
+    cards = _deck(client, 6)["cards"]
+    assert [c["source"] for c in cards].count("taste") == 1 and len(cards) == 6
+
+
+def test_a_readers_words_are_embedded_once(client):
+    _save(client, "admonish", "chide")                   # chide is a pool word: its vector is already there
+    EMBED_CALLS.clear()                                  # (the seeded words were embedded on the first request)
+    _deck(client)
+    _deck(client)
+    assert EMBED_CALLS == [["admonish"]]
+
+
+def test_the_deck_works_without_vectors(client, monkeypatch):
+    import service.discover as D
+    import service.embed as E
+    _save(client, "admonish")
+    monkeypatch.setattr(E, "embed", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
+    cards = _deck(client, 6)["cards"]                    # the embedding call fails: horizon cards only
+    assert len(cards) == 6 and {c["source"] for c in cards} == {"horizon"}
+    monkeypatch.setattr(D, "_pool_vectors", lambda path: None)   # no vectors file at all
+    assert {c["source"] for c in _deck(client, 6)["cards"]} == {"horizon"}
+
+
+def test_words_the_phone_holds_are_not_sent_again(client):
+    _save(client, "admonish", "marsh")
+    first = [c["word"] for c in _deck(client, 4)["cards"]]
+    r = client.get("/v1/discover/next", params={"limit": 4, "exclude": ",".join(first)})
+    again = [c["word"] for c in r.json()["cards"]]
+    assert again and not set(first) & set(again)
 
 
 def test_level_moves_rarer_after_i_know_it(client):
@@ -113,7 +169,7 @@ def test_level_moves_rarer_after_i_know_it(client):
     uid = con.execute("SELECT id FROM users WHERE apple_sub='dev'").fetchone()[0]
     start = D.level(con, uid)
     for w in sorted(KEPT)[:5]:
-        D.record(con, uid, w, "known", "level", "2026-12-11", f"2026-12-11T00:00:0{len(w) % 10}")
+        D.record(con, uid, w, "known", "horizon", "2026-12-11", f"2026-12-11T00:00:0{len(w) % 10}")
     con.commit()
     assert D.level(con, uid) == pytest.approx(max(start - 5 * D.KNOWN_STEP, D.LOW))
     con.close()

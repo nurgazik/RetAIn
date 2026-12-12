@@ -191,10 +191,18 @@ CREATE TABLE IF NOT EXISTS discover_seen (
     user_id     TEXT NOT NULL REFERENCES users(id),
     word        TEXT NOT NULL,
     verdict     TEXT NOT NULL,        -- retained | skipped | known
-    source      TEXT,                 -- community | neighbour | level: which source showed it
+    source      TEXT,                 -- community | taste | horizon (before 2026-12-12: neighbour | level)
     at          TEXT NOT NULL,
     day         TEXT NOT NULL,
     PRIMARY KEY (user_id, word)
+);
+-- the deck's taste order (D97): vectors of readers' words outside the pool ("word: meaning"), shared, no user data;
+-- the pool's own vectors are a file (config DISCOVER_VECTORS)
+CREATE TABLE IF NOT EXISTS word_vectors (
+    model       TEXT NOT NULL,
+    text        TEXT NOT NULL,
+    vec         BLOB NOT NULL,        -- float32, L2-normalised
+    PRIMARY KEY (model, text)
 );
 -- which bank sentences each user has answered (D60), so nobody sees the same fill-in twice
 CREATE TABLE IF NOT EXISTS sentence_views (

@@ -83,8 +83,11 @@ final class RetAInClient {
         try await send(request("v1/lookup", method: "POST", body: ["word": word]), as: Lookup.self)
     }
     /// D97: the discover deck's next cards (no model call).
-    func discoverNext(limit: Int = 5) async throws -> DiscoverDeck {
-        try await send(request("v1/discover/next", query: [URLQueryItem(name: "limit", value: String(limit))]), as: DiscoverDeck.self)
+    /// `holding`: words already on the phone, not yet swiped, so the server deals new ones (and no near-twins of them).
+    func discoverNext(limit: Int = 5, holding: [String] = []) async throws -> DiscoverDeck {
+        var query = [URLQueryItem(name: "limit", value: String(limit))]
+        if !holding.isEmpty { query.append(URLQueryItem(name: "exclude", value: holding.joined(separator: ","))) }
+        return try await send(request("v1/discover/next", query: query), as: DiscoverDeck.self)
     }
     /// D97: the reader's verdict on a deck card (retained | skipped | known). Retained saves the word like Add does.
     func discoverSwipe(_ word: String, verdict: String, source: String, via: String? = nil) async throws {

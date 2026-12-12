@@ -37,7 +37,7 @@ struct Lookup: Decodable {
 
 /// D94: a dictionary word offered by the Words tab's search when the user hasn't saved what they typed.
 /// D97: the discover deck's cards. `sense` is the meaning to show (0-based; the labeller's choice, often not
-/// Wiktionary's first); `source` says why the word is here (community | neighbour | level).
+/// Wiktionary's first); `source` says why the word is here (community | taste | horizon).
 struct DiscoverDeck: Decodable {
     let cards: [DiscoverCard]
     let words: Int                // the reader's words

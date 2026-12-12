@@ -34,5 +34,8 @@ DISCOVER_POOL = pathlib.Path(os.environ.get("RETAIN_DISCOVER_POOL")
 # The deck card's Origin line (D97, on trial): Wiktionary etymologies for the pool's words.
 DISCOVER_ORIGINS = pathlib.Path(os.environ.get("RETAIN_DISCOVER_ORIGINS")
                                 or (sorted((ROOT / "data" / "discover").glob("origins-*.json")) or [""])[-1])
+# The deck's taste order (D97): the pool's word vectors (BGE via OpenRouter), built by `src/evals recommend embed`.
+DISCOVER_VECTORS = pathlib.Path(os.environ.get("RETAIN_DISCOVER_VECTORS")
+                                or ROOT / "data" / "discover" / "emb" / "baai__bge-large-en-v1.5.npy")
 if not os.environ.get("RETAIN_SESSION_SECRET"):
     print("[warn] RETAIN_SESSION_SECRET not set — sessions won't survive a restart")

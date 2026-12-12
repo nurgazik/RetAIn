@@ -8,8 +8,13 @@ or regional. Rebuilt by hand when the Wiktionary download is refreshed:
 
     .venv/bin/python -m src.service.discover build [out.json]
     .venv/bin/python -m src.service.discover origins data/discover/labels-….json data/discover/origins-….json
+    .venv/bin/python -m src.service.discover mix <user_id>      (the taste vs horizon trial: retain rate per source)
+
+The deck deals community words first, then taste cards (pool words like the reader's own, by BGE vectors) alternating
+with horizon cards (any theme, at the reader's level): MIX below.
 """
 import json
+import os
 import pathlib
 import random
 import re
@@ -18,10 +23,11 @@ import sys
 from collections import Counter
 from functools import lru_cache
 
+import numpy as np
 from wordfreq import get_frequency_dict, zipf_frequency
 
-from . import dictionary, rarity
-from .config import DISCOVER_ORIGINS
+from . import dictionary, embed, rarity
+from .config import DISCOVER_ORIGINS, DISCOVER_VECTORS
 
 LOW, HIGH = 2.0, 4.0                       # Zipf: uncommon + occasional (D90)
 POS = {"noun", "verb", "adj", "adv"}      # parts of speech a reader collects
@@ -127,7 +133,15 @@ def report(pool: list, n: int = 50, seed: int = 7) -> None:
 K = 5                      # community: a word shows as "Saved by N readers" once at least K other readers saved it
 DEFAULT_LEVEL = 3.5        # a reader with no carded words starts in the Occasional band (D90)
 KNOWN_STEP = 0.1           # each "I know it" among the last 20 verdicts moves the level this much rarer
-NEAREST = 200              # level source: pick from this many words nearest the reader's level, in a seeded shuffle
+NEAREST = 200              # horizon: pick from this many words nearest the reader's level, in a seeded shuffle
+# The deck's mix after community words (founder 2026-12-12): taste cards play to what the reader already saves,
+# horizon cards widen their range. The pattern repeats; 1:1 for the first ~100 swipes, then set from retain rates.
+MIX = ("taste", "horizon")
+TASTE_K = 3                # taste: a pool word's score is the mean of its K highest similarities to the reader's words
+RARITY_WEIGHT = 0.5        # taste: how much closeness to the reader's level counts beside taste (the eval's setting)
+TWIN = 0.75                # taste: a card this similar (cosine) to one already dealt is a near-twin, left for later;
+                           # BGE: rebut~refute 0.88, breather~lull 0.79, abate~pacify 0.73; random pairs' 99th pct 0.64
+EMBED_CAP = 50             # vectors fetched per request for the reader's words outside the pool (~$0.0001 each)
 VERDICTS = ("retained", "skipped", "known")
 # Hand-excluded after the 2026-12-11 check: puto (a Spanish vulgarity; English Wiktionary only lists the rice cake),
 # minx (its main sense demeans women), spook (also a racial slur). Kept out whatever a labelling says.
@@ -171,21 +185,75 @@ def _community(con, uid: str, n: int) -> list:
     return [dict(r) | {"source": "community"} for r in rows]
 
 
-def _neighbours(con, uid: str, n: int) -> list:
-    """Synonyms Wiktionary's editors wrote on the reader's own cards (D89), newest word first."""
-    pool = {r["word"]: dict(r) for r in con.execute(
-        f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", {"u": uid})}
-    out, seen = [], set()
-    for r in con.execute("SELECT w.word, s.synonyms FROM words w JOIN senses s ON s.lexicon_id = w.lexicon_id "
-                         "WHERE w.user_id=? AND w.status != 'deleted' AND s.synonyms IS NOT NULL "
-                         "ORDER BY w.id DESC, s.ord", (uid,)):
-        for syn in json.loads(r["synonyms"]):
-            s = syn.lower()
-            if s in pool and s not in seen:
-                seen.add(s)
-                out.append(pool[s] | {"source": "neighbour", "because": r["word"]})
-                if len(out) == n:
-                    return out
+@lru_cache(maxsize=1)
+def _pool_vectors(path: str):
+    """The pool's vectors (one row per word, model and word order in the .json beside the .npy), or None."""
+    p = pathlib.Path(path)
+    meta = p.with_suffix(".json")
+    if not path or not p.exists() or not meta.exists():
+        return None
+    m = json.loads(meta.read_text())
+    return np.load(p), {w: i for i, w in enumerate(m["words"])}, m["model"]
+
+
+def _profile(con, uid: str, pool: np.ndarray, index: dict, model: str) -> tuple:
+    """The reader's words and a vector for each: the pool's own for pool words, otherwise "word: first meaning" from
+    the shared `word_vectors` cache, fetching up to EMBED_CAP missing ones (a failed fetch leaves them out this time)."""
+    rows = con.execute("SELECT w.word, (SELECT s.gloss FROM senses s WHERE s.lexicon_id = w.lexicon_id ORDER BY s.ord "
+                       "LIMIT 1) AS gloss FROM words w WHERE w.user_id=? AND w.status != 'deleted' ORDER BY w.id",
+                       (uid,)).fetchall()
+    texts = {r["word"]: embed.text(r["word"], r["gloss"]) if r["gloss"] else r["word"]
+             for r in rows if r["word"] not in index}
+    cached = {t: np.frombuffer(v, dtype=np.float32) for t, v in con.execute(
+        f"SELECT text, vec FROM word_vectors WHERE model=? AND text IN ({','.join('?' * len(texts))})",
+        (model, *texts.values()))} if texts else {}
+    missing = [t for t in texts.values() if t not in cached][:EMBED_CAP]
+    if missing:
+        try:
+            m, _ = embed.embed(missing, model, os.environ.get("OPENROUTER_API_KEY", ""))
+            con.executemany("INSERT OR REPLACE INTO word_vectors (model, text, vec) VALUES (?,?,?)",
+                            [(model, t, v.tobytes()) for t, v in zip(missing, m)])
+            con.commit()
+            cached |= dict(zip(missing, m))
+        except Exception as e:   # the deck still works: those words just don't shape this batch
+            print(f"[discover] embedding {len(missing)} words failed: {e}")
+    words, vecs = [], []
+    for r in rows:
+        v = pool[index[r["word"]]] if r["word"] in index else cached.get(texts[r["word"]])
+        if v is not None:
+            words.append(r["word"])
+            vecs.append(v)
+    return words, (np.stack(vecs) if vecs else np.zeros((0, pool.shape[1]), dtype=np.float32))
+
+
+def _taste(con, uid: str, n: int, exclude: set) -> list:
+    """Pool words most like the reader's own (the hidden-words test: data/evals/recommend-2026-12-11.json), at about
+    their level. Never a run of near-twins: at most one card per word of theirs, and none within TWIN of a card in
+    this batch or still on the phone."""
+    pv = _pool_vectors(str(DISCOVER_VECTORS))
+    if pv is None:
+        return []
+    pool, index, model = pv
+    words, vecs = _profile(con, uid, pool, index, model)
+    cands = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", {"u": uid})
+             if r["word"] in index and r["word"] not in exclude]
+    if not words or not cands:
+        return []
+    cm = pool[[index[r["word"]] for r in cands]]
+    t = embed.taste(cm, vecs, TASTE_K)
+    rar = -np.abs(np.array([r["zipf"] for r in cands], dtype=np.float32) - level(con, uid))
+    score = (t - t.mean()) / (t.std() + 1e-9) + RARITY_WEIGHT * rar / (rar.std() + 1e-9)
+    out, used = [], set()
+    dealt = [pool[index[w]] for w in exclude if w in index]
+    for i in np.argsort(-score, kind="stable"):
+        near = words[int(np.argmax(vecs @ cm[i]))]
+        if near in used or any(float(d @ cm[i]) >= TWIN for d in dealt):
+            continue
+        used.add(near)
+        dealt.append(cm[i])
+        out.append(cands[i] | {"source": "taste", "because": near})
+        if len(out) == n:
+            break
     return out
 
 
@@ -199,22 +267,34 @@ def level(con, uid: str) -> float:
     return min(max(base - KNOWN_STEP * known, LOW), HIGH - 0.01)
 
 
-def _at_level(con, uid: str, n: int) -> list:
+def _horizon(con, uid: str, n: int, exclude: set) -> list:
+    """Words at the reader's level, whatever their theme: a seeded shuffle of the NEAREST by rarity."""
     target = level(con, uid)
     near = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()} "
-                                         f"ORDER BY ABS(zipf - :t), word LIMIT :m", {"u": uid, "t": target, "m": NEAREST})]
+                                         f"ORDER BY ABS(zipf - :t), word LIMIT :m", {"u": uid, "t": target, "m": NEAREST})
+            if r["word"] not in exclude]
     seen = con.execute("SELECT COUNT(*) FROM discover_seen WHERE user_id=?", (uid,)).fetchone()[0]
     random.Random(f"{uid}:{seen}").shuffle(near)   # varied but repeatable: the same state gives the same cards
-    return [r | {"source": "level"} for r in near[:n]]
+    return [r | {"source": "horizon"} for r in near[:n]]
 
 
-def next_cards(con, uid: str, n: int = 5) -> list:
-    """The deck's next words: community → neighbours → the reader's level, each filling what the one before left."""
-    out = _community(con, uid, n)
-    for source in (_neighbours, _at_level):
-        if len(out) < n:
-            have = {r["word"] for r in out}
-            out += [r for r in source(con, uid, n) if r["word"] not in have][: n - len(out)]
+def next_cards(con, uid: str, n: int = 5, exclude=()) -> list:
+    """The deck's next words: community words first, then taste and horizon cards in the MIX pattern; when one runs
+    out the other fills. `exclude`: words the phone already holds, not yet swiped."""
+    exclude = set(exclude)
+    out = [r for r in _community(con, uid, n + len(exclude)) if r["word"] not in exclude][:n]
+    have = {r["word"] for r in out}
+    sources = {"taste": iter(_taste(con, uid, n, exclude | have)), "horizon": iter(_horizon(con, uid, n, exclude | have))}
+    i = misses = 0
+    while len(out) < n and misses < len(MIX):
+        r = next((r for r in sources[MIX[i % len(MIX)]] if r["word"] not in have), None)
+        i += 1
+        if r is None:
+            misses += 1
+            continue
+        misses = 0
+        have.add(r["word"])
+        out.append(r)
     return out
 
 
@@ -262,6 +342,14 @@ if __name__ == "__main__":
     if cmd == "build":
         path = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else pathlib.Path("discover_pool.json")
         report(build(path))
+    elif cmd == "mix":       # mix <user_id>: the taste vs horizon trial, how often each kind of card was retained
+        from . import db
+        con = db.connect()
+        print(f"{'source':<10} {'cards':>5} {'retained':>9} {'skipped':>8} {'known':>6}")
+        for r in con.execute("SELECT source, COUNT(*) n, SUM(verdict='retained') r, SUM(verdict='skipped') s, "
+                             "SUM(verdict='known') k FROM discover_seen WHERE user_id=? GROUP BY source ORDER BY n DESC",
+                             (sys.argv[2],)):
+            print(f"{r['source'] or '?':<10} {r['n']:>5} {r['r']:>4} ({r['r'] / r['n']:>3.0%}) {r['s']:>8} {r['k']:>6}")
     elif cmd == "origins":   # origins <labels.json> <out.json>
         build_origins(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))
     else:

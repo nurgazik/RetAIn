@@ -4,6 +4,7 @@ import os
 import pathlib
 import sys
 
+import numpy as np
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -31,6 +32,18 @@ DISCOVER_POOL = [
         ("puto", 2.36, "keep", 1, "A rice cake made of boiled or steamed rice."),
     ]]
 
+# Made-up themes for the taste order: words of one theme get near-identical vectors, every other word its own corner.
+TASTE_THEMES = [{"chide", "rebuke", "reprimand", "assail", "admonish", "scold"}, {"morass", "bugbear", "marsh"}]
+EMBED_CALLS = []
+
+
+def _theme_vector(word):
+    for i, theme in enumerate(TASTE_THEMES):
+        if word in theme:
+            v = np.array([1.0 if j == i else 0.0 for j in range(4)]) + 0.01 * (sorted(theme).index(word) + 1)
+            return (v / np.linalg.norm(v)).astype(np.float32)
+    return (np.array([0, 0, 1, 1]) / np.sqrt(2)).astype(np.float32)
+
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
@@ -42,6 +55,11 @@ def client(tmp_path, monkeypatch):
     pool = tmp_path / "labels-test.json"   # D97: a small discover pool (real labels), not the 6,000-word file
     pool.write_text(json.dumps({"meta": {"built": "2026-12-11"}, "words": DISCOVER_POOL}))
     monkeypatch.setenv("RETAIN_DISCOVER_POOL", str(pool))
+    vecs = tmp_path / "vectors-test.npy"   # the taste order: made-up 4-d vectors, one cluster per theme (TASTE_THEMES)
+    kept = [r["word"] for r in DISCOVER_POOL if r["verdict"] == "keep"]
+    np.save(vecs, np.stack([_theme_vector(w) for w in kept]))
+    vecs.with_suffix(".json").write_text(json.dumps({"model": "test/embed", "words": kept}))
+    monkeypatch.setenv("RETAIN_DISCOVER_VECTORS", str(vecs))
     for m in [k for k in sys.modules if k == "service" or k.startswith("service.")]:
         del sys.modules[m]
     import service.engine as engine
@@ -57,6 +75,14 @@ def client(tmp_path, monkeypatch):
                 "qc_rejected": [], "invented_numbers": [], "attempts": 1, "invented_unmarked": []}
 
     monkeypatch.setattr(engine.G, "generate_piece", fake_generate_piece)
+    import service.embed as embed   # never the real embeddings API: a word's vector is its theme's
+
+    def fake_embed(texts, model, key, tries=4):
+        EMBED_CALLS.append(list(texts))
+        return np.stack([_theme_vector(t.split(":")[0]) for t in texts]), 0
+
+    EMBED_CALLS.clear()
+    monkeypatch.setattr(embed, "embed", fake_embed)
     from fastapi.testclient import TestClient
     with TestClient(app_mod.app) as c:
         c.headers["Authorization"] = "Bearer dev-test"
