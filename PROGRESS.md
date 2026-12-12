@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-12 (D98): practise one exercise again, under Today's practice.** Practice shows Today's practice first, then three cards (Fill in the word · Hangman · Use it or explain it) that start one exercise alone, in rounds of 5 with a checkpoint; every answer counts toward the same 15 (D85). Layout A from the Figma drafts. Simulator: a hangman game from its card moved Today's practice from Start to 1 of 15. **Next:** try it on the phone (fresh install from Xcode). Caveat logged in D98: per minute, fill-in earns about as much XP as use it.
+**2026-12-12 (D98): practise one exercise again, under Today's practice.** Practice shows Today's practice first, then three cards (Fill in the word · Hangman · Use it or explain it) that start one exercise alone, in rounds of 5 with a checkpoint; every answer counts toward the same 15 (D85). Layout A from the Figma drafts. Simulator: a hangman game from its card moved Today's practice from Start to 1 of 15. **Next:** try it on the phone (fresh install from Xcode). Caveat logged in D98: per minute, fill-in earns about as much XP as use it. **D99 (same day):** the session now serves the exercise least done today (ties fill-in → hangman → use it), so after single exercises it catches up the skipped types; alone it cycles as before.
 **2026-12-12 (D97): Explore words, a swipe deck in the Words tab: built, on your phone, closed out.** Words → **Explore words** deals one word card at a time (Wiktionary meaning, AI-written example, similar words, origin on trial). Swipe right / **Retain it** saves; left / **Skip for now** hides it 30 days (a second skip is final); **I know it** (full width) is final and moves the deck rarer. Order: community words (≥ 5 readers), then **taste** cards (like your words, BGE vectors, "Because you retain X", no near-twins) alternating 1:1 with **horizon** cards (any theme, at your level). Pool: 6,471 words labelled once by Claude agents. No first-run gate, no daily cap, no XP. **Next:** swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio. **Open:** onboarding (UX-3), hoarding (UX-35), a Wiktionary credit before anyone else installs (AD-9).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
@@ -298,6 +298,20 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-12 (night) — The session catches up what single exercises skipped (D99, UX-36)
+
+- Founder asked whether D98's design makes sense. Answer: yes (one queue per exercise shared by both ways in; count
+  derived from today's answers; XP halving at 5 lines up with 5 of each), with one weak spot: the session's next
+  exercise came from done mod 3, so after 10 fill-ins alone it kept rotating and could serve more fill-ins.
+- Founder kept the goal as a count (let the reader choose, reward with XP) and agreed to a smarter session → **D99**:
+  each card is the exercise with the fewest answers today, ties in the old order. Alone it is the same cycle.
+- Built: `DailySession.order` sorts by today's count per exercise (`done(_:)`, new); `sessionStep` unchanged (it
+  already skips an exercise with nothing left).
+- Tests: unit `PracticeStepTests` 19 pass (1 new: alone it cycles; after 10 fill-ins it alternates hangman / use it).
+  UI: `DailySessionScreenTests` first failed on its old strict-cycle check (the dev account had extra hangman answers
+  from the single-exercise test, so the session served fill, fill, use it: the new rule working); the check now
+  allows repeats until all three kinds have come, then expects the cycle; passes. `SingleExerciseScreenTests` passes.
 
 ### 2026-12-12 (evening) — Practise one exercise again (D98, UX-36)
 

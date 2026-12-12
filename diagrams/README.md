@@ -20,7 +20,7 @@ choosing (a live quality gate), dashed grey boxes plain code.
 | [flow-fill-in-the-word.md](flow-fill-in-the-word.md) | Fills the blank in a sentence | sentence writer (only when the user has answered every banked sentence for the word); the answer is checked by code | D53, D56, D60, D73 | built |
 | [flow-hangman.md](flow-hangman.md) | Guesses a word letter by letter from its meaning | none (code only) | D69 | built |
 | [flow-use-it-or-explain-it.md](flow-use-it-or-explain-it.md) | Sees a word alone; uses it in a sentence or explains what it means, gets a verdict | sentence judge · feedback writer · meaning judge | D53, D78 | built |
-| [flow-daily-session.md](flow-daily-session.md) | Opens Practice and does today's 15: fill-in → hangman → use it, cycled; an end screen, then Keep going in threes | none of its own (each card is one of the exercises above); one exercise alone from its card below (D98) | D85, D86, D98 | built |
+| [flow-daily-session.md](flow-daily-session.md) | Opens Practice and does today's 15: the exercise least done today first, so fill-in → hangman → use it when level; an end screen, then Keep going in threes | none of its own (each card is one of the exercises above); one exercise alone from its card below (D98) | D85, D86, D98, D99 | built |
 | [flow-discover-words.md](flow-discover-words.md) | Swipes through word cards: right to retain, left to skip, "I know it" button; taste and horizon cards 1:1 | BGE embeddings of your words (once each; eval `src/evals recommend`); pool labelled once; Retain runs save-a-word | D97 | built |
 | [flow-see-it-in-action.md](flow-see-it-in-action.md) | Opens a word's card and watches it in film and TV clips (PlayPhrase.me) | none (a link out) | D75 | built |
 

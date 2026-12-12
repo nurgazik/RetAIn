@@ -166,7 +166,25 @@ final class PracticeStepTests: XCTestCase {
         items[0].attempts.fill = a; items[1].attempts.hangman = a; items[2].attempts.meaning = a; items[3].attempts.fill = a
         let s = DailySession(practice: PracticeSet(day: "2026-12-05", items: items, remaining: ["ahead": 20]))
         XCTAssertEqual(s.done, 4); XCTAssertEqual(s.words, 4)
-        XCTAssertEqual(s.order.first, .hangman)  // 4 done: the cycle's second turn
+        XCTAssertEqual(s.order.first, .hangman)  // fill-in 2, hangman 1, use it 1: least done, tie in cycle order
+    }
+
+    /// D99: the session serves the exercise least done today; alone it is the same cycle as before.
+    func testTheSessionCatchesUpTheExercisesPractisedLeast() {
+        var items = (1...20).map { item($0) }
+        let a = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
+        func order() -> [PracticeExercise] { DailySession(practice: PracticeSet(day: "2026-12-12", items: items, remaining: ["ahead": 20])).order }
+        XCTAssertEqual(order(), [.fill, .hangman, .write])
+        items[0].attempts.fill = a
+        XCTAssertEqual(order().first, .hangman)
+        items[1].attempts.hangman = a
+        XCTAssertEqual(order().first, .write)
+        items[2].attempts.write = a
+        XCTAssertEqual(order().first, .fill)            // 1 / 1 / 1: back to the start of the cycle
+        for i in 3..<12 { items[i].attempts.fill = a }   // fill-in up to 10, practised alone
+        XCTAssertEqual(order(), [.hangman, .write, .fill])
+        items[12].attempts.hangman = a
+        XCTAssertEqual(order().first, .write)           // hangman 2, use it 1: alternates between the two
     }
 
     func testTheGoalIsReachedAndMissesComeBack() {

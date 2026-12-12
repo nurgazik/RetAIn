@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Daily practice (D53, D56, D60; diagrams/flow-daily-session.md, flow-fill-in-the-word.md, flow-hangman.md,
-/// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 15 exercises cycling
-/// fill-in → hangman → use it, an end screen, then Keep going in cycles of 3. Below it, one card per exercise starts
+/// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 15 exercises, each turn the
+/// exercise least done today (D99; ties fill-in → hangman → use it, so alone it cycles), an end screen, then Keep going
+/// in turns of 3. Below it, one card per exercise starts
 /// that exercise alone (D98, amends D86), in rounds of 5 with a checkpoint between them; its answers count toward the
 /// same 15. No list of today's words (D86).
 /// One list, no limit (D66): every learning word, due ones first. Each exercise claims its own rounds of 5 (D79), so the
@@ -75,8 +76,10 @@ struct DailySession {
     static let cycle: [PracticeExercise] = [.fill, .hangman, .write]   // fastest first: the bar moves early (D85)
     let practice: PracticeSet
 
+    /// One exercise's answers today: one per word.
+    func done(_ e: PracticeExercise) -> Int { practice.items.filter(e.done).count }
     /// Exercises answered today: one per word per exercise.
-    var done: Int { practice.items.reduce(0) { n, item in n + Self.cycle.filter { $0.done(item) }.count } }
+    var done: Int { Self.cycle.reduce(0) { $0 + done($1) } }
     /// Exercises still possible today: each exercise once per word, words not yet in the set included
     /// (`left`, assumed to get a fill-in sentence).
     var open: Int { Self.cycle.reduce(0) { n, e in n + practice.items.filter(e.pending).count } + Self.cycle.count * practice.left }
@@ -84,8 +87,11 @@ struct DailySession {
     var reached: Bool { done >= goal }
     /// About 27 s an exercise: the founder's mean answer times (fill-in 16, hangman 35, use it 30; n = 202).
     var minutes: Int { max(1, Int((Double(goal) * 27 / 60).rounded())) }
-    /// The cycle from where today's count leaves it, so leaving and coming back keeps the turn.
-    var order: [PracticeExercise] { (0..<Self.cycle.count).map { Self.cycle[(done + $0) % Self.cycle.count] } }
+    /// The exercise least done today first, ties in the cycle's order (D99, amends D85's fixed cycle): the session alone
+    /// still cycles, and after one exercise practised alone it catches up the others.
+    var order: [PracticeExercise] {
+        Self.cycle.enumerated().sorted { (done($0.element), $0.offset) < (done($1.element), $1.offset) }.map(\.element)
+    }
     /// Words with a miss today (any exercise): they come back tomorrow.
     var missed: [PracticeItem] {
         practice.items.filter { i in
