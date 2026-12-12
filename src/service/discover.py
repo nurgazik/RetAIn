@@ -11,6 +11,7 @@ or regional. Rebuilt by hand when the Wiktionary download is refreshed:
 import json
 import pathlib
 import random
+import sqlite3
 import sys
 from collections import Counter
 
@@ -34,10 +35,20 @@ def _candidates() -> list:
                   if w in vocab and len(w) >= 4 and LOW - 0.5 <= zipf_frequency(w, "en") < HIGH + 0.2)
 
 
-def entry(word: str) -> dict | None:
+def _inflection_of(con, word: str) -> list:
+    """The words Wiktionary says `word` is an inflection of (briefed → brief), even when it has meanings of its own."""
+    return sorted({f.lower() for (data,) in con.execute("SELECT data FROM entries WHERE word=?", (word,))
+                   for s in json.loads(data)["senses"] for f in s.get("form_of", [])} - {word})
+
+
+def entry(word: str, con=None) -> dict | None:
     """The pool row for `word`, or None when the deck shouldn't show it."""
     found = dictionary.lookup(word)
     if not found or found["headword"] != word or found["points_to"]:
+        return None
+    # An inflection the card keeps for its own meanings (briefed, swept) is still the base word's form: the deck shows
+    # the base. Unless the form is the more common word (intoxicating 2.97 vs intoxicate 1.94: people meet the form).
+    if con is not None and any(zipf_frequency(b, "en") >= zipf_frequency(word, "en") for b in _inflection_of(con, word)):
         return None
     senses = found["senses"]
     if senses[0]["pos"] not in POS or NARROW & set(senses[0]["tags"]):
@@ -54,8 +65,9 @@ def build(out: pathlib.Path) -> list:
     cands = _candidates()
     print(f"[discover] {len(cands):,} candidates", file=sys.stderr)
     pool = []
+    con = sqlite3.connect(f"file:{dictionary.DICT_PATH}?mode=ro", uri=True)
     for i, w in enumerate(cands, 1):
-        row = entry(w)
+        row = entry(w, con)
         if row:
             pool.append(row)
         if i % 5000 == 0:
