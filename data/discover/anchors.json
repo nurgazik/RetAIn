@@ -1,0 +1,12 @@
+[
+ {"word":"erode","verdict":"keep","meaning":1},{"word":"assail","verdict":"keep","meaning":1},
+ {"word":"vociferous","verdict":"keep","meaning":1},{"word":"morass","verdict":"keep","meaning":1},
+ {"word":"conjecture","verdict":"keep","meaning":1},{"word":"obstinate","verdict":"keep","meaning":1},
+ {"word":"chide","verdict":"keep","meaning":1},{"word":"bugbear","verdict":"keep","meaning":1},
+ {"word":"hegemony","verdict":"keep","meaning":1},{"word":"shoddy","verdict":"keep","meaning":1},
+ {"word":"catty","verdict":"keep","meaning":2},{"word":"plait","verdict":"keep","meaning":2},
+ {"word":"picayune","verdict":"keep","meaning":4},
+ {"word":"platelet","reason":"technical"},{"word":"zander","reason":"species"},{"word":"grandly","reason":"derivative"},
+ {"word":"bugatti","reason":"brand"},{"word":"jefe","reason":"loanword"},{"word":"cheerful","reason":"basic"},
+ {"word":"bazooka","reason":"basic"},{"word":"briefed","reason":"derivative"},{"word":"legate","reason":"obscure"}
+]

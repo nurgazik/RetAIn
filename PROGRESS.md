@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-11 (D97, proposed): discover words, a swipe deck.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Built so far: the pool builder only** (`src/service/discover.py`, not wired in). **Finding:** frequency + dictionary alone make a weak deck (32,073 words; about 1 in 4 deck-worthy in a 50-word sample, assistant's read); your neighbours are much better (307 words from your 235). **Waiting on the founder:** how the pool decides "worth learning" (model judge with an eval, or a curated list).
+**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Next: step 3, the service** (`discover_pool` + `discover_seen` tables, `GET /v1/discover/next`, `POST /v1/discover/{word}`), then the iOS deck.
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -317,6 +317,24 @@ itself via the fetchers.
   of `data/dictionary/wiktionary.db` from the dump on disk.
 - Open for the founder: how the pool decides "worth learning" (a model judge over the pool once, with a golden set
   per D55 and Jev per D54; or a licensed curated list, research first). Service and app work wait on it.
+
+### 2026-12-11 (evening) — Discover pool labelled (D97)
+
+- Founder asked why not let Claude label the pool directly: agreed. It is a one-off curation, checked by sampling its
+  output, not a model step that runs per request, so D55's eval set doesn't apply; the result is a stored list.
+- Pilot (500 words, two Opus agents, rubric + 20 anchors): 98% verdict agreement on 50 shared words; 19% kept; founder
+  reviewed 50 (25 keep / 25 drop) and agreed with all. Sonnet on the same 500: 94% agreement with Opus, mostly over
+  words whose first Wiktionary meaning isn't the everyday one → rubric v2: never drop for that, name the meaning to show.
+- Pool fix: inflections that keep their own meanings (briefed, swept) are dropped unless more common than the base
+  (intoxicating stays); 32,073 → 30,450 (fluted, commanding, stumped lost).
+- Full run (founder-approved): 102 Sonnet agents × 300 words, ~60 min, ~8.9M tokens on the Claude Code plan, 0 redo.
+  **6,474 kept (21.3%)**; drops: derivative 6,107, basic 5,504, technical 4,574, obscure 3,306, brand 2,014, species 1,425,
+  loanword 991, offensive 55. 2,663 keeps show a meaning other than Wiktionary's first (15 checked, all sensible:
+  funnel → "to channel", verge → "an extreme limit"). Founder approved the card showing the labeller's meaning.
+- Opus spot-check, 300 random words: 93% verdict agreement; of Opus's keeps Sonnet kept 84%, of Sonnet's keeps Opus
+  agreed with 79%; same meaning on 40 of 46 both-kept. Disagreements are mostly taste (amulet, devise, hush, squat);
+  one clear miss: *puto* kept (a rice cake; also a Spanish vulgarity). Skip handles the rest.
+- Saved: `data/discover/labels-2026-12-11.json` (all 30,450 with verdict, reason, meaning, gloss), `rubric.md`, `anchors.json`.
 
 ### 2026-12-10 — Spelling check live (D96)
 
