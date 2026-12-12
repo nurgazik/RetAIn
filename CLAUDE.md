@@ -65,6 +65,30 @@ in `spikes/`.
   respect them) and §9 Horizon 3 (parked ideas: "someday" items go there), the backlog's
   done ledger, and the NOW block of PROGRESS.md.
 
+## Closeout (for the closeout skill)
+
+The founder runs `/closeout` by hand when a feature is done. What to check, and what triggers each:
+
+- **Docs:**
+  - `PRD.md` decisions log: a product decision made or changed → a new D-n, or a dated amendment
+    on the existing one (never rewrite the original text).
+  - `docs/backlog.md`: items started or finished → a dated progress note in the row; finished → the
+    done ledger; a DEC-n answered → its row and the items it blocked.
+  - `PROGRESS.md`: every closeout → the NOW block (state, next) and a dated entry at the top of the log.
+  - `docs/architecture.md`: a new or changed table, endpoint, config setting, data file or rebuild
+    procedure → its section (the current state, not the history).
+  - `diagrams/`: a flow changed → its diagram and its row (status column) in `diagrams/README.md`.
+  - Evals: a model step added or changed → its eval in `src/evals/` and results in `data/evals/` (D55);
+    rewrite-model changes → `docs/model-bakeoff.md` and `data/evals/models.json`.
+  - `docs/poc2-transform.md`, `docs/content-sources.md`: only when the engine or content sources change.
+  - `CLAUDE.md`: Current phase and Key documents, when the project's shape changes.
+- **Verify:** `.venv/bin/python -m pytest tests -q`; after `src/` or `prompts/` changes, restart the
+  service (`launchctl kickstart -k gui/$(id -u)/com.retain.service`) and `curl -s localhost:8585/healthz`;
+  app changes: `xcodegen generate` if files were added, then the feature's UI tests in `ios/RetAIn/`
+  (dev token from `.env.local` as `TEST_RUNNER_RETAIN_DEV_TOKEN`).
+- **Outside the repo (offer, never do unasked):** `git push`; the founder's evals & orchestration Google
+  Sheet (a model step's eval, model, cut-off, score, cost); Figma screens.
+
 ## Working conventions
 
 - **Fundamentals demand research + joint decisions.** For anything foundational
