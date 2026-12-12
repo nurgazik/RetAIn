@@ -298,6 +298,18 @@ vacation coding ends). Home Mac: clone normally with personal credentials; recre
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
 
+### 2026-12-12 (late) — Explore words: long cards scroll, filled corner badges (D97)
+
+- Founder QA: does long content scroll; edge cases; Retain badge should be blue, Skip barely visible.
+- Card content now scrolls inside the card when it overflows (fade at the foot, "Because you retain…" pinned below);
+  a drag's direction is locked at its start: sideways swipes, up/down scrolls. The word follows the text-size
+  setting (capped at 72 pt, shrinks to fit long words). Badges filled (RETAIN brand blue, SKIP grey) and moved to
+  the corner the card swings away from, so the word stays readable (a 17-letter word can still sit under one).
+- Worst case checked with a debug-only demo deck (`-exploreDemo`, `App/ExploreDemoCards.swift`: the longest word
+  and meaning, 3 similar words, a full origin; no server calls): UI test `testLongCardScrollsAndStillSwipes` passes on
+  iPhone 17 and on a new iPhone SE simulator ("RetAIn SE") at default, XXXL and accessibility-large text. The card
+  stays above the buttons, scrolls to the origin, and a sideways swipe deals the next card.
+
 ### 2026-12-12 (later) — Skip for now (D97)
 
 - Founder: the three verdicts differ in permanence; I know it is final, skip should be temporary. Assistant pushback

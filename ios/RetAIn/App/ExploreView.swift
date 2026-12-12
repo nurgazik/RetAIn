@@ -15,6 +15,7 @@ struct ExploreView: View {
     @State private var exhausted = false
     @State private var error: String?
     @State private var drag: CGSize = .zero
+    @State private var horizontal: Bool?   // a drag's direction, locked at its start: sideways swipes, up/down scrolls the card
     @State private var leaving: (word: String, dx: CGFloat)?
     @State private var retained = 0
     @State private var skipped = 0
@@ -30,10 +31,10 @@ struct ExploreView: View {
                         .accessibilityHidden(true)
                 }
                 if let top = queue.first {
-                    DeckCard(card: top, stamp: stamp)
-                        .offset(x: drag.width + (leaving?.word == top.word ? leaving!.dx : 0), y: drag.height * 0.15)
+                    DeckCard(card: top, stamp: stamp, scrollLocked: horizontal == true)
+                        .offset(x: drag.width + (leaving?.word == top.word ? leaving!.dx : 0))
                         .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag.width) / 22))
-                        .gesture(swipe(top))
+                        .simultaneousGesture(swipe(top))   // simultaneous: the card's own scrolling keeps working
                         .id(top.word)
                         .transition(.opacity)
                         .accessibilityIdentifier("explore-card")
@@ -107,8 +108,13 @@ struct ExploreView: View {
 
     private func swipe(_ top: DiscoverCard) -> some Gesture {
         DragGesture(minimumDistance: 12)
-            .onChanged { v in if leaving == nil { drag = v.translation } }
+            .onChanged { v in
+                if horizontal == nil { horizontal = abs(v.translation.width) > abs(v.translation.height) }
+                if horizontal == true, leaving == nil { drag = CGSize(width: v.translation.width, height: 0) }
+            }
             .onEnded { v in
+                defer { horizontal = nil }
+                guard horizontal == true else { return }
                 let dx = v.translation.width + v.predictedEndTranslation.width * 0.25
                 if abs(dx) > threshold {
                     Task { await decide(top, dx > 0 ? "retained" : "skipped") }
@@ -133,6 +139,9 @@ struct ExploreView: View {
             leaving = nil
         }
         if verdict == "retained" { retained += 1 } else { skipped += 1 }
+        #if DEBUG
+        if ExploreDemoCards.on { return }   // UI tests' demo deck: nothing recorded
+        #endif
         do {
             try await RetAInClient.shared.discoverSwipe(card.word, verdict: verdict, source: card.source,
                                                          via: card.source == "taste" ? card.because : nil)
@@ -147,6 +156,9 @@ struct ExploreView: View {
     /// More cards from the server, which is told the words already queued so it deals new ones.
     private func refill() async {
         guard !exhausted else { loading = false; return }
+        #if DEBUG
+        if ExploreDemoCards.on { queue = ExploreDemoCards.all; exhausted = true; loading = false; return }
+        #endif
         do {
             let deck = try await RetAInClient.shared.discoverNext(limit: 6, holding: queue.map(\.word))
             let have = Set(queue.map(\.word))
@@ -178,13 +190,61 @@ struct DeckCard: View {
     enum Stamp { case retain, skip }
     let card: DiscoverCard
     var stamp: Stamp? = nil
+    var scrollLocked = false
+    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 40   // follows the reader's text size
+    @State private var contentHeight: CGFloat = 0
+    @State private var viewport: CGFloat = 0
+    private let fade: CGFloat = 32
+
+    /// More than fits: the card scrolls, and a fade at its foot says there's more.
+    private var overflows: Bool { contentHeight > viewport + 1 }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        VStack(spacing: 0) {
+            ScrollView(.vertical) {
+                content
+                    .padding([.horizontal, .top], 22)
+                    .padding(.bottom, overflows ? fade + 8 : 12)   // the last line clears the fade when scrolled down
+                    .background(GeometryReader { g in
+                        Color.clear.onAppear { contentHeight = g.size.height }
+                            .onChange(of: g.size.height) { _, h in contentHeight = h }
+                    })
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+            .scrollDisabled(scrollLocked)
+            .background(GeometryReader { g in
+                Color.clear.onAppear { viewport = g.size.height }.onChange(of: g.size.height) { _, h in viewport = h }
+            })
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: overflows ? fade : 0)
+                }
+            }
+            .accessibilityIdentifier("explore-card-scroll")
+            if let why {
+                Text(why).font(.footnote.italic()).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity).padding(.horizontal, 22).padding(.bottom, 18)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: 520)
+        .background(Color.card, in: shape)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Color.ink, lineWidth: 2))
+        .background(shape.fill(Color.ink).offset(y: 5))
+        // In the corner the card moves away from, like a stamp, so the word stays readable.
+        .overlay(alignment: stamp == .retain ? .topLeading : .topTrailing) { stampView.padding(16) }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(spacing: 8) {
-                Text(card.word).font(.system(size: 40, weight: .bold, design: .serif)).foregroundStyle(Color.ink)
-                    .minimumScaleFactor(0.6).lineLimit(1)
+                Text(card.word).font(.system(size: min(wordSize, 72), weight: .bold, design: .serif))
+                    .foregroundStyle(Color.ink).minimumScaleFactor(0.35).lineLimit(1)
                 HStack(spacing: 10) {
                     if let ipa = card.card?.ipa.first?.ipa { Text(ipa).font(.callout).foregroundStyle(Color.inkSoft) }
                     Button { Speech.say(card.word) } label: { Image(systemName: "speaker.wave.2") }
@@ -217,18 +277,11 @@ struct DeckCard: View {
             if let origin = card.origin {
                 section("Origin") {
                     Text(origin).font(.subheadline).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("explore-origin")
                 }
             }
-            Spacer(minLength: 0)
-            if let why { Text(why).font(.footnote.italic()).foregroundStyle(Color.inkSoft).frame(maxWidth: .infinity) }
         }
-        .padding(22)
-        .frame(maxWidth: .infinity, maxHeight: 520)
-        .background(Color.card, in: shape)
-        .overlay(shape.strokeBorder(Color.ink, lineWidth: 2))
-        .background(shape.fill(Color.ink).offset(y: 5))
-        .overlay(alignment: .top) { stampView.padding(.top, 18) }
-        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var meaning: some View {
