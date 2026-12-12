@@ -97,7 +97,7 @@ def run(user_id: str, models: list) -> dict:
                 scores = np.random.default_rng(SEED + f).random(len(words)).astype(np.float32)
             elif name == "rarity":
                 scores = rarity
-            elif name == "synonyms":   # today's deck: synonyms of the reader's words first, then rarity
+            elif name == "synonyms":   # the deck's first order (before 2026-12-12): synonyms of the reader's words, then rarity
                 scores = rarity + np.array([10.0 if w in nb else 0.0 for w in words], dtype=np.float32)
             else:
                 pool_m = vecs[model][0]
