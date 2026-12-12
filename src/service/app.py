@@ -200,7 +200,7 @@ def discover_next(limit: int = 5, exclude: str = "", user=Depends(auth.current_u
     con = db.connect()
     try:
         held = [w.strip().lower() for w in exclude.split(",") if w.strip()][:40]
-        rows = discover.next_cards(con, user["id"], max(1, min(limit, 20)), held)
+        rows = discover.next_cards(con, user["id"], max(1, min(limit, 20)), held, day=user["day"])
         words = con.execute("SELECT COUNT(*) FROM words WHERE user_id=? AND status!='deleted'", (user["id"],)).fetchone()[0]
         return {"cards": [discover.card_for(con, r) for r in rows], "words": words}
     finally:

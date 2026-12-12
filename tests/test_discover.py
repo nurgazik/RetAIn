@@ -138,9 +138,18 @@ def test_horizon_fills_when_taste_runs_out(client):
 def test_a_readers_words_are_embedded_once(client):
     _save(client, "admonish", "chide")                   # chide is a pool word: its vector is already there
     EMBED_CALLS.clear()                                  # (the seeded words were embedded on the first request)
+    import service.db as db
+    con = db.connect()
+    before = con.execute("SELECT COUNT(*) FROM calls WHERE purpose='discover-embed'").fetchone()[0]
     _deck(client)
     _deck(client)
     assert EMBED_CALLS == [["admonish"]]
+    rows = con.execute("SELECT model, tokens_in, usd, host, day FROM calls WHERE purpose='discover-embed' "
+                       "ORDER BY id").fetchall()[before:]
+    con.close()
+    assert len(rows) == 1                                # the one fetch is in the cost log, at OpenRouter's billed price
+    assert rows[0]["model"] == "test/embed" and rows[0]["tokens_in"] == 5 and rows[0]["usd"] == pytest.approx(5e-8)
+    assert rows[0]["host"] == "test" and rows[0]["day"]
 
 
 def test_the_deck_works_without_vectors(client, monkeypatch):

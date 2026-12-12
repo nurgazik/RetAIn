@@ -298,6 +298,17 @@ vacation coding ends). Home Mac: clone normally with personal credentials; recre
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
 
+### 2026-12-12 (closeout follow-up) — Embedding calls now in the cost log (D97)
+
+- Closeout found the one model step whose spend wasn't visible: the deck's BGE embedding calls. Founder: "we should
+  track the cost - no doubt". `embed.embed` now returns OpenRouter's usage (tokens, billed `usage.cost`, provider,
+  ms); `discover._profile` writes a `calls` row (purpose `discover-embed`) against the reader's day, so it counts in
+  Settings' spend. Test checks the row; 174 pass. Service restarted, healthy.
+- Real check on a scratch copy of the database (cache emptied): 25 words, 291 tokens, $0.0000029, DeepInfra, 588 ms,
+  logged. **Earlier estimate of ~$0.0001 a word was ~1,000× too high**; corrected in the PRD (D97 note),
+  architecture, diagram, code comment and the evals sheet (row 8.2). `src/evals recommend embed` prints the billed
+  cost too.
+
 ### 2026-12-12 (closeout) — Explore words closed out (D97); closeout skill
 
 - Founder: docs had gaps after "done" (architecture had no section until asked). Built a global `closeout` skill

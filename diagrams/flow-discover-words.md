@@ -40,7 +40,7 @@ flowchart TD
 - **Taste and horizon, 1:1 (founder 2026-12-12).** Taste plays to what you already save; horizon widens your range.
   Each swipe is stored with its source, so after ~100 swipes `python -m src.service.discover mix <user>` shows the
   retain rate of each and the lasting ratio is set from it. One embedding call per new word of yours outside the pool
-  (~$0.0001, cached in `word_vectors`); if it fails, the deck still deals (those words just don't shape taste yet).
+  (~$0.0000001 a word, cached in `word_vectors`, logged in `calls` as `discover-embed`); if it fails, the deck still deals (those words just don't shape taste yet).
 - **Skip for now (founder 2026-12-12).** The left swipe is the reversible verdict: a skipped word can be dealt again
   after 30 days, only if it still ranks, and a second skip retires it. I know it and Retain it are final.
 - **"I know it" is logged, not added to Words** (assistant default; the founder may change it). It is also the signal

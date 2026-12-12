@@ -41,12 +41,13 @@ def embed_pool(model: str) -> None:
     import os
     from service import engine  # noqa: F401  (loads .env.local into the environment)
     words = pool()
-    m, tokens = E.embed([E.text(r["word"], r["gloss"]) for r in words], model, os.environ["OPENROUTER_API_KEY"])
+    m, usage = E.embed([E.text(r["word"], r["gloss"]) for r in words], model, os.environ["OPENROUTER_API_KEY"])
+    tokens = usage["tokens"]
     EMB.mkdir(parents=True, exist_ok=True)
     np.save(EMB / f"{slug(model)}.npy", m)
     (EMB / f"{slug(model)}.json").write_text(json.dumps({"model": model, "words": [r["word"] for r in words],
                                                           "dims": m.shape[1], "tokens": tokens, "pool": DISCOVER_POOL.name}))
-    print(f"{model}: {len(words):,} words × {m.shape[1]} dims, {tokens:,} tokens")
+    print(f"{model}: {len(words):,} words × {m.shape[1]} dims, {tokens:,} tokens, ${usage['usd']:.4f}")
 
 
 def _load(model: str) -> tuple:

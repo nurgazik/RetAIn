@@ -79,7 +79,8 @@ def client(tmp_path, monkeypatch):
 
     def fake_embed(texts, model, key, tries=4):
         EMBED_CALLS.append(list(texts))
-        return np.stack([_theme_vector(t.split(":")[0]) for t in texts]), 0
+        return np.stack([_theme_vector(t.split(":")[0]) for t in texts]), {"tokens": 5 * len(texts),
+                                                                            "usd": 5e-8 * len(texts), "ms": 7, "host": "test"}
 
     EMBED_CALLS.clear()
     monkeypatch.setattr(embed, "embed", fake_embed)

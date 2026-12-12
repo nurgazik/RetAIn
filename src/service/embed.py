@@ -17,8 +17,10 @@ def text(word: str, gloss: str) -> str:
 
 
 def embed(texts: list, model: str, key: str, tries: int = 4) -> tuple:
-    """→ (float32 matrix, one normalised row per text, total prompt tokens)."""
-    rows, tokens = [], 0
+    """→ (float32 matrix, one normalised row per text; usage: {tokens, usd, ms, host}). `usd` is what OpenRouter
+    billed (its `usage.cost`), `host` who served the last batch."""
+    rows, tokens, usd, host = [], 0, 0.0, None
+    start = time.monotonic()
     for i in range(0, len(texts), BATCH):
         chunk = texts[i:i + BATCH]
         for attempt in range(tries):
@@ -31,7 +33,10 @@ def embed(texts: list, model: str, key: str, tries: int = 4) -> tuple:
                 if len(data) != len(chunk):
                     raise ValueError(f"{len(data)} vectors for {len(chunk)} texts")
                 rows += [d["embedding"] for d in data]
-                tokens += body.get("usage", {}).get("prompt_tokens", 0)
+                usage = body.get("usage", {})
+                tokens += usage.get("prompt_tokens", 0)
+                usd += usage.get("cost") or 0.0
+                host = body.get("provider") or host
                 break
             except Exception:
                 if attempt == tries - 1:
@@ -39,7 +44,7 @@ def embed(texts: list, model: str, key: str, tries: int = 4) -> tuple:
                 time.sleep(2 ** attempt)
     m = np.asarray(rows, dtype=np.float32)
     m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-12
-    return m, tokens
+    return m, {"tokens": tokens, "usd": usd, "ms": int((time.monotonic() - start) * 1000), "host": host}
 
 
 def taste(pool: np.ndarray, profile: np.ndarray, k: int = 3) -> np.ndarray:

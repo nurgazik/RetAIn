@@ -27,7 +27,7 @@ from functools import lru_cache
 import numpy as np
 from wordfreq import get_frequency_dict, zipf_frequency
 
-from . import dictionary, embed, rarity
+from . import db, dictionary, embed, rarity
 from .config import DISCOVER_ORIGINS, DISCOVER_VECTORS
 
 LOW, HIGH = 2.0, 4.0                       # Zipf: uncommon + occasional (D90)
@@ -142,7 +142,7 @@ TASTE_K = 3                # taste: a pool word's score is the mean of its K hig
 RARITY_WEIGHT = 0.5        # taste: how much closeness to the reader's level counts beside taste (the eval's setting)
 TWIN = 0.75                # taste: a card this similar (cosine) to one already dealt is a near-twin, left for later;
                            # BGE: rebut~refute 0.88, breather~lull 0.79, abate~pacify 0.73; random pairs' 99th pct 0.64
-EMBED_CAP = 50             # vectors fetched per request for the reader's words outside the pool (~$0.0001 each)
+EMBED_CAP = 50             # vectors fetched per request for the reader's words outside the pool (~$0.0000001 each)
 VERDICTS = ("retained", "skipped", "known")
 SKIP_BACK_DAYS = 30        # "Skip for now" (founder 2026-12-12): a skipped word may be dealt again after this many days
 SKIP_RETIRE = 2            # ... until its second skip, which is final; Retain it and I know it are final at once
@@ -206,9 +206,10 @@ def _pool_vectors(path: str):
     return np.load(p), {w: i for i, w in enumerate(m["words"])}, m["model"]
 
 
-def _profile(con, uid: str, pool: np.ndarray, index: dict, model: str) -> tuple:
+def _profile(con, uid: str, pool: np.ndarray, index: dict, model: str, day: str) -> tuple:
     """The reader's words and a vector for each: the pool's own for pool words, otherwise "word: first meaning" from
-    the shared `word_vectors` cache, fetching up to EMBED_CAP missing ones (a failed fetch leaves them out this time)."""
+    the shared `word_vectors` cache, fetching up to EMBED_CAP missing ones (a failed fetch leaves them out this time).
+    A fetch is logged in `calls` (purpose `discover-embed`, OpenRouter's billed cost) against the reader's day."""
     rows = con.execute("SELECT w.word, (SELECT s.gloss FROM senses s WHERE s.lexicon_id = w.lexicon_id ORDER BY s.ord "
                        "LIMIT 1) AS gloss FROM words w WHERE w.user_id=? AND w.status != 'deleted' ORDER BY w.id",
                        (uid,)).fetchall()
@@ -220,7 +221,9 @@ def _profile(con, uid: str, pool: np.ndarray, index: dict, model: str) -> tuple:
     missing = [t for t in texts.values() if t not in cached][:EMBED_CAP]
     if missing:
         try:
-            m, _ = embed.embed(missing, model, os.environ.get("OPENROUTER_API_KEY", ""))
+            m, usage = embed.embed(missing, model, os.environ.get("OPENROUTER_API_KEY", ""))
+            db.record_calls(con, uid, None, [("discover-embed", model, usage["tokens"], 0, usage["ms"], usage["usd"],
+                                              None, None, None, usage["host"])], {}, day=day)
             con.executemany("INSERT OR REPLACE INTO word_vectors (model, text, vec) VALUES (?,?,?)",
                             [(model, t, v.tobytes()) for t, v in zip(missing, m)])
             con.commit()
@@ -236,7 +239,7 @@ def _profile(con, uid: str, pool: np.ndarray, index: dict, model: str) -> tuple:
     return words, (np.stack(vecs) if vecs else np.zeros((0, pool.shape[1]), dtype=np.float32))
 
 
-def _taste(con, uid: str, n: int, exclude: set) -> list:
+def _taste(con, uid: str, n: int, exclude: set, day: str) -> list:
     """Pool words most like the reader's own (the hidden-words test: data/evals/recommend-2026-12-11.json), at about
     their level. Never a run of near-twins: at most one card per word of theirs, and none within TWIN of a card in
     this batch or still on the phone."""
@@ -244,7 +247,7 @@ def _taste(con, uid: str, n: int, exclude: set) -> list:
     if pv is None:
         return []
     pool, index, model = pv
-    words, vecs = _profile(con, uid, pool, index, model)
+    words, vecs = _profile(con, uid, pool, index, model, day)
     cands = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", _args(uid))
              if r["word"] in index and r["word"] not in exclude]
     if not words or not cands:
@@ -288,13 +291,14 @@ def _horizon(con, uid: str, n: int, exclude: set) -> list:
     return [r | {"source": "horizon"} for r in near[:n]]
 
 
-def next_cards(con, uid: str, n: int = 5, exclude=()) -> list:
+def next_cards(con, uid: str, n: int = 5, exclude=(), day: str = "") -> list:
     """The deck's next words: community words first, then taste and horizon cards in the MIX pattern; when one runs
-    out the other fills. `exclude`: words the phone already holds, not yet swiped."""
+    out the other fills. `exclude`: words the phone already holds, not yet swiped. `day`: the reader's day, for the
+    cost log of any embedding call."""
     exclude = set(exclude)
     out = [r for r in _community(con, uid, n + len(exclude)) if r["word"] not in exclude][:n]
     have = {r["word"] for r in out}
-    sources = {"taste": iter(_taste(con, uid, n, exclude | have)), "horizon": iter(_horizon(con, uid, n, exclude | have))}
+    sources = {"taste": iter(_taste(con, uid, n, exclude | have, day)), "horizon": iter(_horizon(con, uid, n, exclude | have))}
     i = misses = 0
     while len(out) < n and misses < len(MIX):
         r = next((r for r in sources[MIX[i % len(MIX)]] if r["word"] not in have), None)

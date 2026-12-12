@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS calls (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    TEXT,
     piece_id   TEXT,
-    purpose    TEXT NOT NULL,       -- generate | qc | fact | repair | card | feedback | meaning (D78) | …
+    purpose    TEXT NOT NULL,       -- generate | qc | fact | repair | card | feedback | meaning (D78) | discover-embed (D97) | …
     model      TEXT NOT NULL,
     tokens_in  INTEGER,
     tokens_out INTEGER,

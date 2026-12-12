@@ -493,7 +493,8 @@ app `ios/RetAIn/App/ExploreView.swift`.
 - `discover_seen(user_id, word, verdict retained|skipped|known, source community|taste|horizon, at, day, skips;
   PK user_id+word)`: one row per word a reader swiped, holding the latest verdict and how often it was skipped.
 - `word_vectors(model, text, vec BLOB; PK model+text)`: vectors of readers' words outside the pool ("word: first
-  meaning"), shared by all readers, no user data; fetched when first needed (≤ 50 per request, ~$0.0001 each).
+  meaning"), shared by all readers, no user data; fetched when first needed (≤ 50 per request; OpenRouter bills ~$0.0000001 a word). Each fetch is a `calls` row
+  (purpose `discover-embed`, billed cost and host from OpenRouter's reply), so it counts in the reader's spend.
 
 **Endpoints**
 - `GET /v1/discover/next?limit=&exclude=` → `{cards, words}`. `exclude`: comma-separated words the phone already
