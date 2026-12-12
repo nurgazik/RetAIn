@@ -460,3 +460,72 @@ A similar word tapped on a card shows its own card in a popover, with "Add to my
   then local-Wiktionary words starting with it ranked by wordfreq; no hyphenated compounds or word forms unless typed;
   at least 2 letters. No model, nothing written. The Words tab calls it when the query isn't one of the user's words.
 - Events gain kind `preview` (surface `words`, the word's text; `word_id` only if already saved): a Words-tab look-up.
+
+### Explore words: the discover deck (D97, 2026-12-11/12)
+
+A swipe deck of word cards in the Words tab (**Explore words** under Add). Diagram:
+`diagrams/flow-discover-words.md`. Code: `src/service/discover.py` (pool builder + serving), `src/service/embed.py`,
+app `ios/RetAIn/App/ExploreView.swift`.
+
+**The pool (built once, offline; refreshed by hand)**
+- Candidates by code: single English words in both the local Wiktionary (D48) and wordfreq, word-family Zipf 2–4
+  (Uncommon + Occasional, D90), carded as themselves (no names, inflections, variants: the D94 rules), no offensive or
+  slang/regional main meaning. 30,450 candidates (2026-12-11).
+- Labelled once by Claude Sonnet agents against `data/discover/rubric.md` + `anchors.json`: keep/drop, a reason, and
+  **which meaning to show** (1-based `meaning`; the shown text is Wiktionary's, verbatim). Opus re-check on 300: 93%
+  agree. 6,474 kept; `EXCLUDE` in code removes 3 more by hand (foreign vulgarities English Wiktionary can't flag).
+  Output: `data/discover/labels-YYYY-MM-DD.json`.
+- Origins: `data/discover/origins-YYYY-MM-DD.json`, Wiktionary etymologies (CC BY-SA) for 6,128 kept words; the card
+  shows the first sentence (`short_origin`, ≤ 160 characters).
+- Vectors: `data/discover/emb/baai__bge-large-en-v1.5.npy` + `.json` (word order, model), 1,024 dims per word from
+  "word: meaning" via OpenRouter embeddings. Gitignored (~26 MB); rebuild with the command below.
+- **Refresh** (when the Wiktionary dump is refreshed; the labelling step costs agent time, so the founder decides):
+  1. `.venv/bin/python -m src.service.discover build <candidates.json>`: candidates + a counts report.
+  2. Label them (agents, same rubric) into a new `labels-<date>.json`.
+  3. `.venv/bin/python -m src.service.discover origins <labels.json> data/discover/origins-<date>.json`
+  4. `.venv/bin/python src/evals recommend embed baai/bge-large-en-v1.5` (cents; overwrites the vectors file).
+  5. Restart the service. Startup loads the newest `labels-*.json` into `discover_pool` (idempotent upsert, nothing
+     deleted; serving reads only the newest `built`). Config: `RETAIN_DISCOVER_POOL`, `RETAIN_DISCOVER_ORIGINS`,
+     `RETAIN_DISCOVER_VECTORS` override the paths.
+
+**Tables** (additive)
+- `discover_pool(word PK, zipf, meaning, gloss, built)`: the kept words of each labelling.
+- `discover_seen(user_id, word, verdict retained|skipped|known, source community|taste|horizon, at, day, skips;
+  PK user_id+word)`: one row per word a reader swiped, holding the latest verdict and how often it was skipped.
+- `word_vectors(model, text, vec BLOB; PK model+text)`: vectors of readers' words outside the pool ("word: first
+  meaning"), shared by all readers, no user data; fetched when first needed (≤ 50 per request, ~$0.0001 each).
+
+**Endpoints**
+- `GET /v1/discover/next?limit=&exclude=` → `{cards, words}`. `exclude`: comma-separated words the phone already
+  holds (≤ 40), so a refill deals new ones. Each card: word, gloss, `sense` (0-based meaning to show), zipf, band,
+  source, `readers` (community) or `because` (taste), the shared word card as a lookup shows it, origin. No model
+  call except embedding new reader words.
+- `POST /v1/discover/{word} {verdict, source, via}` → `{word, verdict, saved}`. 404 when the word isn't in the pool.
+  `retained` goes through the normal save (`add_word`, D95: examples written after; `via` = a taste card's because).
+
+**Order** (`next_cards`)
+1. **Community:** pool words saved by ≥ 5 other readers (`K`), shown "Saved by N readers" (counts only).
+2. Then the `MIX` pattern, 1:1 for now: **taste** (each pool word scored by the mean of its 3 highest cosine
+   similarities to the reader's words, z-scored, + 0.5 × closeness to their level; one card per word of theirs, none
+   within cosine 0.75 of a dealt card) and **horizon** (a seeded shuffle of the 200 words nearest the reader's
+   level). When one runs out the other fills; no vectors (file missing, embedding down) means horizon only.
+3. **Level:** median Zipf of the reader's carded words, moved 0.1 rarer per "I know it" in their last 20 verdicts,
+   kept within 2–3.99.
+
+**Verdicts:** right swipe / Retain it saves the word; left swipe / Skip for now hides it for 30 days
+(`SKIP_BACK_DAYS`), then it can be dealt again through the normal order, and a second skip is final
+(`SKIP_RETIRE`); I know it is final and moves the level. No XP. Words the reader already has (any status) never
+appear.
+
+**Measuring:** `.venv/bin/python -m src.service.discover mix <user_id>` (retain rate per source: the taste vs
+horizon trial). The order's offline eval: `.venv/bin/python src/evals recommend run <user_id> [models]`
+(hidden-words test; 2026-12-11, n = 219: taste+rarity with BGE put 31.5% of hidden words in the top 500, rarity
+alone 14.2%; report in `data/evals/recommend-2026-12-11.json`).
+
+**App:** `ExploreView` keeps a queue, refills at < 3 cards (6 at a time, sending its queue as `exclude`), and asks
+`POST /v1/lookup` to write examples for the top two cards that lack one. Long cards scroll inside the card; a drag's
+direction is locked at its start (sideways swipes, vertical scrolls). Debug builds only: `-exploreDemo` deals two
+fixed cards (`ExploreDemoCards.swift`) with no server calls, for the worst-case UI test.
+
+**Not in this build:** a first-run gate (UX-3), undo, skips as a negative taste signal, a Wiktionary credit line
+(needed before anyone else installs).
