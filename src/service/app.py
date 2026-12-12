@@ -8,8 +8,8 @@ from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
-from . import auth, db, dictionary, engine, points, practice, rarity, stats
-from .config import DAILY_CAP, MAX_CHARS, MIN_WORDS
+from . import auth, db, dictionary, discover, engine, points, practice, rarity, stats
+from .config import DAILY_CAP, DISCOVER_POOL, MAX_CHARS, MIN_WORDS
 
 
 @asynccontextmanager
@@ -18,6 +18,9 @@ async def lifespan(app: FastAPI):
     con = db.connect()  # cards from before D61 get their rarity, before D89 their synonyms (local data, no model)
     rarity.backfill(con)
     dictionary.backfill_synonyms(con)
+    loaded = discover.load_pool(con, DISCOVER_POOL)   # D97: the labelled pool, once per build
+    if loaded:
+        print(f"[service] discover pool: {loaded} words from {DISCOVER_POOL.name}")
     con.close()
     # Recovery: a piece caught mid-generation by a restart is re-queued (generation is idempotent).
     con = db.connect()
@@ -178,6 +181,45 @@ def _looked_up(con, user, word: str) -> dict:
     saved = con.execute("SELECT id, status FROM words WHERE user_id=? AND word IN (?, ?) AND status!='deleted'",
                         (user["id"], dictionary.lemma(word), card["headword"])).fetchone()
     return {"card": card, "saved": dict(saved) if saved else None}
+
+
+# ---------------------------------------------------------------- discover words (D97)
+
+class DiscoverIn(BaseModel):
+    verdict: str = Field(pattern="^(retained|skipped|known)$")
+    source: str | None = Field(None, max_length=20)   # community | neighbour | level, as the card said
+    via: str | None = Field(None, max_length=60)      # a neighbour's "because" word: kept on the saved word (D92)
+
+
+@app.get("/v1/discover/next")
+def discover_next(limit: int = 5, user=Depends(auth.current_user)):
+    """D97: the deck's next cards: community (saved by ≥ 5 other readers) → synonyms of the reader's words → the pool
+    at their level. Each card is the word's card as a lookup shows it (no model call), `sense` marks the meaning to
+    show. `words` counts the reader's words, for the first run (UX-3: at least 20)."""
+    con = db.connect()
+    try:
+        rows = discover.next_cards(con, user["id"], max(1, min(limit, 20)))
+        words = con.execute("SELECT COUNT(*) FROM words WHERE user_id=? AND status!='deleted'", (user["id"],)).fetchone()[0]
+        return {"cards": [discover.card_for(con, r) for r in rows], "words": words}
+    finally:
+        con.close()
+
+
+@app.post("/v1/discover/{word}")
+def discover_swipe(word: str, body: DiscoverIn, later: BackgroundTasks, user=Depends(auth.current_user)):
+    """D97: the reader's verdict on a deck card. Retained → saved like any added word (D95: replies at once, examples
+    after); skipped / known → only recorded. Either way the word never shows again. 404 for a word not in the pool."""
+    word = word.strip().lower()
+    con = db.connect()
+    try:
+        if not discover.in_pool(con, word):
+            raise HTTPException(404, "not in the discover pool")
+        discover.record(con, user["id"], word, body.verdict, body.source, user["day"], db.now())
+        con.commit()
+    finally:
+        con.close()
+    saved = add_word(WordIn(word=word, via=body.via), later, user) if body.verdict == "retained" else None
+    return {"word": word, "verdict": body.verdict, "saved": saved}
 
 
 @app.get("/v1/dictionary")

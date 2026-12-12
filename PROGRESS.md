@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Next: step 3, the service** (`discover_pool` + `discover_seen` tables, `GET /v1/discover/next`, `POST /v1/discover/{word}`), then the iOS deck.
+**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Service built** (`GET /v1/discover/next`, `POST /v1/discover/{word}`; server restarted, your deck opens with synonyms of your words). **Next: the iOS deck** (Figma card).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -317,6 +317,22 @@ itself via the fetchers.
   of `data/dictionary/wiktionary.db` from the dump on disk.
 - Open for the founder: how the pool decides "worth learning" (a model judge over the pool once, with a golden set
   per D55 and Jev per D54; or a licensed curated list, research first). Service and app work wait on it.
+
+### 2026-12-11 (night) — Discover service built (D97)
+
+- Profanity check of the 6,474 kept words against every English Wiktionary sense tagged vulgar/offensive/derogatory:
+  16 hits, all on minor senses; the card's chosen meaning is clean for 14. Hand-excluded: puto, minx, spook →
+  **6,471**. Limitation: the dump has English entries only, so foreign-language vulgarities (puto) can't be caught by code.
+- Service: `discover_pool` (loaded at startup from the newest `data/discover/labels-*.json`; upserts, never deletes;
+  only the newest build is served) and `discover_seen` (one row per reader and word). `GET /v1/discover/next?limit=`
+  → community (≥ 5 other readers, in pool) → neighbours (synonyms on the reader's cards, newest word first) → level
+  (median rarity of the reader's carded words, 3.5 if none, 0.1 rarer per "I know it" in the last 20; seeded shuffle of
+  the 200 nearest). Each card = the lookup card (no model) + `sense` to show + source/readers/because; `words` = the
+  reader's word count for the 20-word first run. `POST /v1/discover/{word}` {verdict, source, via}: retained → the
+  normal add-word path (D95; a neighbour keeps `via`); skipped/known → recorded only.
+- Tests: 10 new (tests/test_discover.py; a 16-row pool from the real labels in conftest); full suite 167 passed.
+  Server restarted, healthy; on the founder's account the deck opens with boon, godsend (← windfall), absolve,
+  exonerate (← vindicate), indefensible (← untenable).
 
 ### 2026-12-11 (evening) — Discover pool labelled (D97)
 

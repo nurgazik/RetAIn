@@ -178,6 +178,24 @@ CREATE TABLE IF NOT EXISTS hangman_games (
     seconds     REAL,                -- from the word appearing to the game ending, as the phone timed it
     created_at  TEXT NOT NULL
 );
+-- Discover words (D97): the labelled pool's kept words, loaded from data/discover/ at startup (shared, no user data;
+-- rows from an older build stay but serving reads the newest), and each reader's swipes (a word seen never returns).
+CREATE TABLE IF NOT EXISTS discover_pool (
+    word        TEXT PRIMARY KEY,
+    zipf        REAL NOT NULL,        -- word-family rarity (D61)
+    meaning     INTEGER NOT NULL,     -- which of the card's meanings to show, 1-based (the labeller's choice)
+    gloss       TEXT NOT NULL,        -- that meaning's definition
+    built       TEXT NOT NULL         -- the labelling it came from (2026-12-11)
+);
+CREATE TABLE IF NOT EXISTS discover_seen (
+    user_id     TEXT NOT NULL REFERENCES users(id),
+    word        TEXT NOT NULL,
+    verdict     TEXT NOT NULL,        -- retained | skipped | known
+    source      TEXT,                 -- community | neighbour | level: which source showed it
+    at          TEXT NOT NULL,
+    day         TEXT NOT NULL,
+    PRIMARY KEY (user_id, word)
+);
 -- which bank sentences each user has answered (D60), so nobody sees the same fill-in twice
 CREATE TABLE IF NOT EXISTS sentence_views (
     user_id     TEXT NOT NULL REFERENCES users(id),

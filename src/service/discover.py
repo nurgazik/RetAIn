@@ -87,6 +87,122 @@ def report(pool: list, n: int = 50, seed: int = 7) -> None:
         print(f"  {r['word']:<18} {r['zipf']:.2f} {r['band']:<10} {r['pos']:<5} {r['gloss'][:70]}")
 
 
+# ---- serving (D97): the stored pool, the deck's order, the reader's verdicts --------------------------------------
+
+K = 5                      # community: a word shows as "Saved by N readers" once at least K other readers saved it
+DEFAULT_LEVEL = 3.5        # a reader with no carded words starts in the Occasional band (D90)
+KNOWN_STEP = 0.1           # each "I know it" among the last 20 verdicts moves the level this much rarer
+NEAREST = 200              # level source: pick from this many words nearest the reader's level, in a seeded shuffle
+VERDICTS = ("retained", "skipped", "known")
+# Hand-excluded after the 2026-12-11 check: puto (a Spanish vulgarity; English Wiktionary only lists the rice cake),
+# minx (its main sense demeans women), spook (also a racial slur). Kept out whatever a labelling says.
+EXCLUDE = {"puto", "minx", "spook"}
+
+
+def load_pool(con, path: pathlib.Path | None) -> int:
+    """Copy the labelled pool's kept words into `discover_pool` (idempotent; nothing deleted: rows from an older
+    build stay but are ignored, since serving reads only the newest build). Returns rows written, 0 when current."""
+    if not path or not pathlib.Path(path).exists():
+        return 0
+    data = json.loads(pathlib.Path(path).read_text())
+    built = data["meta"]["built"]
+    have = con.execute("SELECT COUNT(*) FROM discover_pool WHERE built=?", (built,)).fetchone()[0]
+    rows = [(r["word"], r["zipf"], r["meaning"], r["gloss"], built) for r in data["words"]
+            if r["verdict"] == "keep" and r["word"] not in EXCLUDE]
+    if have == len(rows):
+        return 0
+    con.executemany("INSERT INTO discover_pool (word, zipf, meaning, gloss, built) VALUES (?,?,?,?,?) "
+                    "ON CONFLICT(word) DO UPDATE SET zipf=excluded.zipf, meaning=excluded.meaning, "
+                    "gloss=excluded.gloss, built=excluded.built", rows)
+    con.commit()
+    return len(rows)
+
+
+_CURRENT = "built = (SELECT MAX(built) FROM discover_pool)"
+
+
+def _unseen(col: str = "word") -> str:
+    """Not already the reader's word (any status: a deleted word stays gone) and not swiped before."""
+    return (f"{col} NOT IN (SELECT word FROM words WHERE user_id=:u) "
+            f"AND {col} NOT IN (SELECT word FROM discover_seen WHERE user_id=:u)")
+
+
+def _community(con, uid: str, n: int) -> list:
+    rows = con.execute(f"SELECT p.*, COUNT(DISTINCT w.user_id) AS readers FROM discover_pool p "
+                       f"JOIN words w ON w.word = p.word AND w.status != 'deleted' AND w.user_id != :u "
+                       f"WHERE p.{_CURRENT} AND {_unseen('p.word')} "
+                       f"GROUP BY p.word HAVING readers >= :k ORDER BY readers DESC, p.word LIMIT :n",
+                       {"u": uid, "k": K, "n": n}).fetchall()
+    return [dict(r) | {"source": "community"} for r in rows]
+
+
+def _neighbours(con, uid: str, n: int) -> list:
+    """Synonyms Wiktionary's editors wrote on the reader's own cards (D89), newest word first."""
+    pool = {r["word"]: dict(r) for r in con.execute(
+        f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()}", {"u": uid})}
+    out, seen = [], set()
+    for r in con.execute("SELECT w.word, s.synonyms FROM words w JOIN senses s ON s.lexicon_id = w.lexicon_id "
+                         "WHERE w.user_id=? AND w.status != 'deleted' AND s.synonyms IS NOT NULL "
+                         "ORDER BY w.id DESC, s.ord", (uid,)):
+        for syn in json.loads(r["synonyms"]):
+            s = syn.lower()
+            if s in pool and s not in seen:
+                seen.add(s)
+                out.append(pool[s] | {"source": "neighbour", "because": r["word"]})
+                if len(out) == n:
+                    return out
+    return out
+
+
+def level(con, uid: str) -> float:
+    """The reader's level: the median rarity of their carded words, moved rarer by recent "I know it"s."""
+    zs = sorted(r[0] for r in con.execute("SELECT l.zipf FROM words w JOIN lexicon l ON l.id = w.lexicon_id "
+                                          "WHERE w.user_id=? AND w.status != 'deleted' AND l.zipf IS NOT NULL", (uid,)))
+    base = zs[len(zs) // 2] if zs else DEFAULT_LEVEL
+    known = con.execute("SELECT COUNT(*) FROM (SELECT verdict FROM discover_seen WHERE user_id=? "
+                        "ORDER BY at DESC LIMIT 20) WHERE verdict='known'", (uid,)).fetchone()[0]
+    return min(max(base - KNOWN_STEP * known, LOW), HIGH - 0.01)
+
+
+def _at_level(con, uid: str, n: int) -> list:
+    target = level(con, uid)
+    near = [dict(r) for r in con.execute(f"SELECT * FROM discover_pool WHERE {_CURRENT} AND {_unseen()} "
+                                         f"ORDER BY ABS(zipf - :t), word LIMIT :m", {"u": uid, "t": target, "m": NEAREST})]
+    seen = con.execute("SELECT COUNT(*) FROM discover_seen WHERE user_id=?", (uid,)).fetchone()[0]
+    random.Random(f"{uid}:{seen}").shuffle(near)   # varied but repeatable: the same state gives the same cards
+    return [r | {"source": "level"} for r in near[:n]]
+
+
+def next_cards(con, uid: str, n: int = 5) -> list:
+    """The deck's next words: community → neighbours → the reader's level, each filling what the one before left."""
+    out = _community(con, uid, n)
+    for source in (_neighbours, _at_level):
+        if len(out) < n:
+            have = {r["word"] for r in out}
+            out += [r for r in source(con, uid, n) if r["word"] not in have][: n - len(out)]
+    return out
+
+
+def card_for(con, row: dict) -> dict:
+    """A deck card: the word's card as a lookup shows it (no model call), the meaning to show (0-based `sense`, the
+    labeller's choice, D97) and why it's here."""
+    found = dictionary.look_up(con, row["word"])
+    card = found[0] if found else None
+    sense = min(row["meaning"], len(card["senses"])) - 1 if card else 0
+    return {"word": row["word"], "gloss": row["gloss"], "sense": sense, "zipf": row["zipf"], "band": rarity.band(row["zipf"]),
+            "source": row["source"], "readers": row.get("readers"), "because": row.get("because"), "card": card}
+
+
+def record(con, uid: str, word: str, verdict: str, source: str | None, day: str, at: str) -> None:
+    con.execute("INSERT INTO discover_seen (user_id, word, verdict, source, at, day) VALUES (?,?,?,?,?,?) "
+                "ON CONFLICT(user_id, word) DO UPDATE SET verdict=excluded.verdict, at=excluded.at, day=excluded.day",
+                (uid, word, verdict, source, at, day))
+
+
+def in_pool(con, word: str) -> bool:
+    return con.execute(f"SELECT 1 FROM discover_pool WHERE word=? AND {_CURRENT}", (word,)).fetchone() is not None
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "build":

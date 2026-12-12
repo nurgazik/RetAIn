@@ -1,6 +1,7 @@
 # User flow: discover words (swipe deck)
 
-**Status: proposed 2026-12-11** (PRD D97; backlog UX-34, folds into UX-3). Not built. No model picks a word;
+**Status: service built 2026-12-11; app not yet** (PRD D97; backlog UX-34, folds into UX-3): `src/service/discover.py`,
+`GET /v1/discover/next`, `POST /v1/discover/{word}`, tables `discover_pool` and `discover_seen`; pool in `data/discover/`. No model picks a word;
 Retain uses the save-a-word flow ([flow-save-a-word.md](flow-save-a-word.md)), with its own models and evals.
 
 ```mermaid
@@ -22,15 +23,16 @@ flowchart TD
     K --> LOG
     LOG["POST /v1/discover/{word}: discover_seen<br/>(user, word, retained | skipped | known, day)<br/>a word you've seen never comes back"]:::code --> N
 
-    POOL["Pool script (run by hand when Wiktionary is refreshed):<br/>local Wiktionary (D48) × wordfreq Zipf 2–4 (D90)<br/>dictionary forms with a definition · no names or word forms (D94)<br/>no archaic / obsolete / offensive / slang / misspelling tags"]:::code -.-> C1
+    POOL["Pool, built once (2026-12-11): code picks 30,450 candidates<br/>(Wiktionary × wordfreq Zipf 2–4, no names, forms, offensive senses),<br/>Claude agents label keep/drop + the meaning to show (founder-approved rubric)<br/>→ 6,471 words, loaded into discover_pool at startup"]:::code -.-> C1
     POOL -.-> C2
     POOL -.-> C3
 
     classDef code stroke:#718096,stroke-dasharray:4 3
 ```
 
-- **No model, no new eval (D55).** Code builds the pool and ranks the cards. A model runs only after Retain,
-  where it writes the examples (save-a-word).
+- **No model when the deck runs.** The pool was labelled once by Claude agents (a one-off curation, checked by a
+  founder review of 50 and an Opus re-check of 300: 93% agreement), so D55's per-step eval doesn't apply. A model runs
+  only after Retain, where it writes the examples (save-a-word).
 - **Community from day one, falling through when empty.** It is one count over the `words` table we already have, so no new table.
   The pool filter keeps users' typos, slang and Unverified words (D96) out. Readers see counts, never who saved a word.
 - **No daily cap (founder, D97).** Hoarding is a known risk: more learning words means fewer exposures for each one in a

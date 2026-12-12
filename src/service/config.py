@@ -28,5 +28,8 @@ MIN_WORDS = int(os.environ.get("RETAIN_MIN_WORDS", "25"))  # a short Reddit comm
 TZ = ZoneInfo(os.environ.get("RETAIN_TZ", "America/Los_Angeles"))
 DAY_STARTS_HOUR = 4  # a session past midnight stays in one day (Anki's default)
 MAX_CHARS = 24000
+# Discover words (D97): the newest labelled pool in data/discover/ (labels-YYYY-MM-DD.json), loaded at startup.
+DISCOVER_POOL = pathlib.Path(os.environ.get("RETAIN_DISCOVER_POOL")
+                             or (sorted((ROOT / "data" / "discover").glob("labels-*.json")) or [""])[-1])
 if not os.environ.get("RETAIN_SESSION_SECRET"):
     print("[warn] RETAIN_SESSION_SECRET not set — sessions won't survive a restart")
