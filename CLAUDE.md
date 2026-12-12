@@ -52,6 +52,9 @@ in `spikes/`.
 - `src/evals/` — **standing model evals** (cheap × fast × quality) on the frozen golden set in
   `data/evals/golden/` (private reads gitignored); registry `data/evals/models.json`; results
   `data/evals.db`. `.venv/bin/python src/evals report`. Use this, not new one-off scripts.
+  `src/evals recommend` is the discover deck's order test (hidden words; D97).
+- `data/discover/` — the Explore words deck's pool (D97): `labels-*.json` (words labelled once, with the meaning to
+  show), `origins-*.json`, `rubric.md`; vectors in `emb/` (gitignored). Rebuild steps: `docs/architecture.md`.
 
 ## Backlog (for the add-to-backlog skill)
 

@@ -22,7 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
-**2026-12-11 (D97): discover words, a swipe deck: pool labelled.** Right = Retain it, left = Skip, an "I know it" button; onboarding (until 20 words) + always there; no daily cap (hoarding: UX-35, later). Words come from the community (≥ 5 readers, in the pool) → neighbours of your words → the pool at your level. **Pool done:** 30,450 candidates (code) labelled once by Claude Sonnet agents with a founder-approved rubric → **6,474 deck words**, each with the meaning to show (`data/discover/labels-2026-12-11.json`); Opus re-check on 300: 93% agree. **Built:** service + app: **Words → Explore words** opens the deck (swipe right/left or Skip · Retain it · I know it). Simulator-checked; **needs a fresh install from Xcode** to try on your phone. Origin line on trial. **2026-12-12: taste and horizon mix built** (founder): after community words the deck alternates 1:1 taste cards (like your words, "Because you retain X", no near-twins) and horizon cards (any theme, at your level). Left swipe = **Skip for now** (back after 30 days, final at the second skip); **I know it** is a full-width button and final. **Next:** fresh install from Xcode, swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio.
+**2026-12-12 (D97): Explore words, a swipe deck in the Words tab: built, on your phone, closed out.** Words → **Explore words** deals one word card at a time (Wiktionary meaning, AI-written example, similar words, origin on trial). Swipe right / **Retain it** saves; left / **Skip for now** hides it 30 days (a second skip is final); **I know it** (full width) is final and moves the deck rarer. Order: community words (≥ 5 readers), then **taste** cards (like your words, BGE vectors, "Because you retain X", no near-twins) alternating 1:1 with **horizon** cards (any theme, at your level). Pool: 6,471 words labelled once by Claude agents. No first-run gate, no daily cap, no XP. **Next:** swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio. **Open:** onboarding (UX-3), hoarding (UX-35), a Wiktionary credit before anyone else installs (AD-9).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
 **2026-12-08 (D95): save first, write examples later.** Adding a word replies in ~0.2 s (was 1.5–2 s: the model writing examples); the examples follow within ~1–2 s, and a card opened sooner fetches them ("Writing examples…"). Server restarted; UI test adds *lugubrious* and opens its card.
 **2026-12-06 (D94): look before you retain (Words tab).** Search shows your words, then "From the dictionary" (common words first, first meaning + rarity); a tap opens a preview (meanings, rarity, an example, **Retain it**). Share sheet, Siri and the **Add** field save at once (2026-12-07: Add went back to saving directly; founder: typing a word and tapping Add is the decision). On save the Add button turns green with a ✓ that pops in, plays the success haptic, and goes back to "Add" after 1.2 s (2026-12-08).
@@ -297,6 +297,19 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-12 (closeout) — Explore words closed out (D97); closeout skill
+
+- Founder: docs had gaps after "done" (architecture had no section until asked). Built a global `closeout` skill
+  (`~/.claude/skills/closeout/`, runs only on `/closeout`) and a Closeout section in `CLAUDE.md` listing each doc, what
+  triggers its update, the verify commands and the outside items. Researched first: community wrap-up skills (fotoflo
+  `done`, vishalsachdev `wrap-up-session`), Definition of Done, docs-as-code drift guidance.
+- First run, on Explore words: `docs/architecture.md` section (added earlier today); NOW block rewritten to the current
+  state; backlog UX-34 (on the phone 2026-12-12; its "skipped never returns" check amended for Skip for now), UX-3 (no
+  first-run gate for now), AD-9 (Wiktionary credit); diagram status; `CLAUDE.md` key documents (`data/discover/`, the
+  recommender eval). Stale code comment found: `src/evals/recommend.py` calls the synonym order "today's deck".
+- Founder tested the deck on the phone (2026-12-12): mechanics fine; asked for scrolling long cards and filled badges
+  (both built and pushed).
 
 ### 2026-12-12 (late) — Explore words: long cards scroll, filled corner badges (D97)
 
