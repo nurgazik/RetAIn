@@ -51,6 +51,10 @@ enum PracticeExercise: String, Hashable {
     var title: String {
         switch self { case .fill: "Fill in the word"; case .hangman: "Hangman"; case .write: "Use it or explain it" }
     }
+    /// The SF Symbol on its card under today's practice.
+    var icon: String {
+        switch self { case .fill: "character.cursor.ibeam"; case .hangman: "textformat.abc"; case .write: "text.bubble" }
+    }
     var subtitle: String {
         switch self {
         case .fill: "Type the word missing from a sentence"
@@ -503,6 +507,9 @@ struct PracticeView: View {
         let open = kind.available(set)
         return Button { Task { await start(kind) } } label: {
             HStack(spacing: 12) {
+                Image(systemName: kind.icon)
+                    .font(.body.weight(.semibold)).foregroundStyle(Color.brandText)
+                    .frame(width: 30).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title).font(.headline)
                     Text(subtitle(kind, set, open: open)).font(.subheadline).foregroundStyle(.secondary)
