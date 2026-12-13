@@ -589,30 +589,35 @@ struct PracticeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Mixed practice (D85, D99): the recommended way to the goal; it picks the exercise least done today.
+    /// Mixed practice (D85, D99): the recommended way to the goal; it picks the exercise least done today. The whole card
+    /// is the button (D100); a small ink-blue disc is the cue, and the line under the subtitle says what a tap does.
     private func sessionCard(_ s: DailySession) -> some View {
-        VStack(spacing: 14) {
-            Image("illo-mixed").resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
-            VStack(spacing: 4) {
-                Text("Mixed practice").font(.system(.title2, design: .serif).weight(.semibold))
-                Text(s.open == 0 ? "Nothing left to practise today" : "We pick the next exercise for you")
-                    .font(.callout).foregroundStyle(Color.inkSoft)
-            }
-            .multilineTextAlignment(.center)
-            if s.reached {
-                if s.open > 0 {
-                    Button { startSession() } label: { Text("Keep going").frame(maxWidth: .infinity) }
-                        .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("session-start")
+        let open = s.open > 0
+        let action = s.reached ? "Keep going" : s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)"
+        return Button { startSession() } label: {
+            VStack(spacing: 10) {
+                Image("illo-mixed").resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
+                HStack(alignment: .bottom, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Mixed practice").font(.system(.title2, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
+                        Text(open ? "We pick the next exercise for you" : "Nothing left to practise today")
+                            .font(.callout).foregroundStyle(Color.inkSoft)
+                        if open { Text(action).font(.callout.weight(.semibold)).foregroundStyle(Color.brandText).padding(.top, 4) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if open { GoDisc(busy: preparing) }
                 }
-            } else {
-                Button { startSession() } label: {
-                    Text(s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(FlatButtonStyle()).disabled(preparing).accessibilityIdentifier("session-start")
             }
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
+            .frame(maxWidth: .infinity)
+            .paperCard()
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20).frame(maxWidth: .infinity)
-        .paperCard()
+        .buttonStyle(CardPressStyle())
+        .disabled(!open || preparing)
+        .accessibilityLabel(open ? action : "Mixed practice: nothing left to practise today")   // what a tap does
+        .accessibilityHint(open ? "Mixed practice: we pick the next exercise for you" : "")
+        .accessibilityIdentifier("session-start")
     }
 
     /// Where today's practice pauses (D85): the full end screen at the goal or when nothing is left;
@@ -886,6 +891,34 @@ struct PracticeView: View {
     private func update(_ wordId: Int, _ change: (inout PracticeItem) -> Void) {
         guard let i = set?.items.firstIndex(where: { $0.wordId == wordId }) else { return }
         change(&set!.items[i])
+    }
+}
+
+/// The Mixed practice card's cue (D100): an ink-blue disc with an arrow that nudges right twice when the card
+/// appears, to invite the tap; still under Reduce Motion. A spinner while the session is being prepared.
+private struct GoDisc: View {
+    let busy: Bool
+    @State private var nudge = false
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Color.brand)
+            if busy { ProgressView().tint(.white) }
+            else { Image(systemName: "arrow.right").font(.body.weight(.bold)).foregroundStyle(.white).offset(x: nudge ? 5 : 0) }
+        }
+        .frame(width: 48, height: 48)
+        .accessibilityHidden(true)
+        .task {
+            guard !reduce else { return }
+            try? await Task.sleep(for: .seconds(0.8))
+            for _ in 0..<2 {
+                withAnimation(.easeOut(duration: 0.18)) { nudge = true }
+                try? await Task.sleep(for: .seconds(0.18))
+                withAnimation(.spring(duration: 0.3, bounce: 0.4)) { nudge = false }
+                try? await Task.sleep(for: .seconds(0.3))
+            }
+        }
     }
 }
 

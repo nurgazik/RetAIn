@@ -157,6 +157,16 @@ struct FlatButtonStyle: ButtonStyle {
     }
 }
 
+/// A whole card as a button (D100): it shrinks slightly while pressed.
+struct CardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(Motion.quick, value: configuration.isPressed)
+            .sensoryFeedback(.impact(flexibility: .soft), trigger: configuration.isPressed) { _, now in now }   // D88
+    }
+}
+
 extension View {
     /// A native list or form on paper: cream rows (give each row `.listRowBackground(Color.card)`), the
     /// system's swipe actions, search and pull-to-refresh untouched.
