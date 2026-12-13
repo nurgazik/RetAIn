@@ -17,7 +17,8 @@ cd "$IOS"
 xcodegen generate --quiet
 
 connected() {
-  xcrun devicectl device info details --device "$DEVICE" 2>/dev/null | grep -q 'tunnelState: connected'
+  # Read all of it before matching: grep -q stops early, and under pipefail the cut-off devicectl fails the check.
+  xcrun devicectl device info details --device "$DEVICE" 2>/dev/null | grep 'tunnelState: connected' >/dev/null
 }
 
 if [ "$MODE" = direct ] || { [ "$MODE" = auto ] && connected; }; then

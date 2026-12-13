@@ -318,8 +318,16 @@ itself via the fetchers.
   headless; simulator script builds, launches signed in, screenshots; AXe reads native screens. **AXe `--web` sees
   nothing in the reader** (it lists only links/buttons/fields), so the reader is checked by screenshot. Install-link
   build exported (2.2 MB) with entitlements intact and served on :8443.
-- Not yet verified: direct install (the phone left the network mid-session); the install link on the phone;
-  Remote Control (waits on the founder's one-time "Enable Remote Control?" answer in a terminal).
+- Then verified with the founder: Remote Control (he answered the one-time prompt; the agent took over; a session
+  from his phone read the repo); push on permission prompts on; **Require trusted devices** turned on (was off).
+  **First loop test, the founder asking from his phone:** an icon on each one-exercise card (`character.cursor.ibeam`,
+  `textformat.abc`, `text.bubble`; Practice tab), simulator-checked (first try's icons too big, fixed),
+  `SingleExerciseScreenTests` passes, delivered by **install link** with the phone off the Mac's network: installed
+  and seen on the phone. Kept for now (founder: the UI gets a revamp later); merged to `main`.
+  **Direct install** then worked on home Wi-Fi (installed and launched), after a fix in `deliver.sh`: its
+  connected check used `grep -q` under `pipefail`, so it always read "not connected" and fell back to the link.
+- Open: Fill in the word's subtitle wraps to two lines next to its icon. Two-step verification on claude.ai is off
+  (suggested). Pushes: none yet; both commits local.
 
 ### 2026-12-12 (night) — The session catches up what single exercises skipped (D99, UX-36)
 
