@@ -299,6 +299,28 @@ vacation coding ends). Home Mac: clone normally with personal credentials; recre
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
 
+### 2026-12-12 (late night) — Phone-driven build loop set up
+
+- Founder wants to build mostly from his phone (talk a feature through, Claude builds and delivers, he judges on the
+  iPhone). Researched before building (three passes + local checks), which changed the pasted setup plan:
+  - **Build and see:** Apple's command-line tools + AXe 2.2 (Homebrew), not MobileBuildMCP (can't see into web
+    views, issue #582; no release since Sept) nor Apple's Xcode MCP (needs Xcode open and a click; on 26.4 can't run
+    the app or install it on a phone).
+  - **Away from home:** a tailnet-only install link, not TestFlight (10–30+ min, invite failures reported Oct–Nov
+    2026). `devicectl` can't reach the phone over Tailscale (needs Bonjour, Apple engineer). TestFlight stays AD-6.
+  - **Remote Control:** launchd agent `com.retain.remote-control` (no window, restarts itself), not the Desktop app.
+- Built: skill `.claude/skills/ios-loop/` (`sim.sh`, `deliver.sh`, SKILL.md); launchd agents
+  `com.retain.remote-control` and `com.retain.builds` (127.0.0.1:8586); Tailscale Serve :8443 (tailnet only; Funnel
+  :443 unchanged and returns 404 for builds); CLAUDE.md "Phone-driven loop"; diagram `infra-phone-build-loop.md`.
+  Installed AXe 2.2.0, Claude Code 2.1.337 → 2.1.346; project allow rules for xcodebuild, xcodegen, simctl,
+  devicectl, axe.
+- Verified: the full project (paid team, all 4 targets with App Groups / Sign in with Apple) builds for the device
+  headless; simulator script builds, launches signed in, screenshots; AXe reads native screens. **AXe `--web` sees
+  nothing in the reader** (it lists only links/buttons/fields), so the reader is checked by screenshot. Install-link
+  build exported (2.2 MB) with entitlements intact and served on :8443.
+- Not yet verified: direct install (the phone left the network mid-session); the install link on the phone;
+  Remote Control (waits on the founder's one-time "Enable Remote Control?" answer in a terminal).
+
 ### 2026-12-12 (night) — The session catches up what single exercises skipped (D99, UX-36)
 
 - Founder asked whether D98's design makes sense. Answer: yes (one queue per exercise shared by both ways in; count

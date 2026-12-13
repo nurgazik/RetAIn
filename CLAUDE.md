@@ -92,6 +92,28 @@ The founder runs `/closeout` by hand when a feature is done. What to check, and 
 - **Outside the repo (offer, never do unasked):** `git push`; the founder's evals & orchestration Google
   Sheet (a model step's eval, model, cut-off, score, cost); Figma screens.
 
+## Phone-driven loop (the default way of working, from 2026-12-12)
+
+The founder steers from the Claude iOS app (Code tab, Remote Control); the Mac mini builds and
+delivers; he judges on his iPhone. Optimise for this; sitting at the Mac is the exception.
+
+1. **Spec first.** He describes one feature. Restate it as a short spec and wait for his yes
+   (sessions start in Plan mode: his global `defaultMode`). Product decisions are still discussed
+   before code, as everywhere in this file.
+2. **Branch** `feat/<slug>` off `main`, implement. After `src/`/`prompts/` changes restart the
+   service (the phone's build talks to this checkout's live service, branch code included).
+3. **Check it yourself** in the simulator with the `ios-loop` skill (`.claude/skills/ios-loop/`):
+   build, screenshot, AXe; fix until it matches the spec. Run the feature's UI tests.
+4. **Deliver** with `.claude/skills/ios-loop/deliver.sh`: phone on the Mac's Wi-Fi → direct
+   install; otherwise a tailnet-only install link (he opens it in Safari, taps Install).
+5. **Reply in 2–3 lines** (what changed, what to look at on the phone, what's unfinished), then
+   his numbered next step. Commit locally; merge to `main` on his word; push only at milestones.
+
+Machinery: launchd agents `com.retain.remote-control` (`claude remote-control` in this repo,
+log `~/Library/Logs/retain-remote-control.log`) and `com.retain.builds` (install-link server,
+127.0.0.1:8586 → Tailscale Serve :8443, tailnet only). Restart either with
+`launchctl kickstart -k gui/$(id -u)/<label>`. TestFlight is deferred to AD-6.
+
 ## Working conventions
 
 - **Fundamentals demand research + joint decisions.** For anything foundational
