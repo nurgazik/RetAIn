@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-12 (D98 layout): the Practice tab is one goal with two ways to reach it.** TODAY heading (goal + bar), then **Mixed practice** (the session), then **Or pick one** (three rows, each with its count today). On the phone; founder: "good for now". Pushed.
 **2026-12-12 (D98): practise one exercise again, under Today's practice.** Practice shows Today's practice first, then three cards (Fill in the word · Hangman · Use it or explain it) that start one exercise alone, in rounds of 5 with a checkpoint; every answer counts toward the same 15 (D85). Layout A from the Figma drafts. Simulator: a hangman game from its card moved Today's practice from Start to 1 of 15. **Next:** try it on the phone (fresh install from Xcode). Caveat logged in D98: per minute, fill-in earns about as much XP as use it. **D99 (same day):** the session now serves the exercise least done today (ties fill-in → hangman → use it), so after single exercises it catches up the skipped types; alone it cycles as before.
 **2026-12-12 (D97): Explore words, a swipe deck in the Words tab: built, on your phone, closed out.** Words → **Explore words** deals one word card at a time (Wiktionary meaning, AI-written example, similar words, origin on trial). Swipe right / **Retain it** saves; left / **Skip for now** hides it 30 days (a second skip is final); **I know it** (full width) is final and moves the deck rarer. Order: community words (≥ 5 readers), then **taste** cards (like your words, BGE vectors, "Because you retain X", no near-twins) alternating 1:1 with **horizon** cards (any theme, at your level). Pool: 6,471 words labelled once by Claude agents. No first-run gate, no daily cap, no XP. **Next:** swipe ~100 cards over a few days, then `python -m src.service.discover mix <your user id>` compares retain rates and we set the ratio. **Open:** onboarding (UX-3), hoarding (UX-35), a Wiktionary credit before anyone else installs (AD-9).
 **2026-12-10 (D96, live): misspellings get corrected, unknown words stay Unverified.** A typo is saved as the real word when Gemma and Jev (≥ 0.7 sure) pick the same one from the dictionary's near misses; the card says "you typed “…”". Wiktionary's own misspellings are corrected by code. Eval: 134 words, 1 wrong correction (Gemma alone: 8). Your *unincumbered* is now *unencumbered*. Server restarted; UI test adds *camaraderi* → *camaraderie*. **Needs a fresh install from Xcode** for the "you typed" line. *jumbatron* (your row and its shared AI card) and your test word *witchcraft* deleted (founder, 2026-12-10; backup in `data/backups/`). Pushed.
@@ -298,6 +299,19 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-12 (later still) — Practice tab: one goal, two ways to reach it (D98 layout, UX-36)
+
+- Founder, from the phone: the tab felt overwhelming, and it wasn't clear that the session and the single exercises
+  serve the same daily goal. Diagnosis: the 15 sat inside the session card; "Today's practice" named both the goal and
+  the session; four cards of equal weight.
+- Built (`App/PracticeView.swift`, layout and labels only): `goalHeader` (TODAY, "N of 15 exercises" + bar, or Done for
+  today), session card renamed **Mixed practice** ("We pick the next exercise for you"), **Or pick one** as one card of
+  three rows with "N today". Assistant's picks: "Mixed" over "Shuffle" (D99 balances, doesn't randomise); the count on
+  the title line (first try put it beside the subtitle, which wrapped).
+- Verified: simulator screenshots (done state only: the dev account was past 15); UI tests `PracticeScreenTests`,
+  `SingleExerciseScreenTests` (nav title now "Mixed practice"), `DailySessionScreenTests` pass. Delivered direct to
+  the phone; founder: "good for now". PRD D98 amended, backlog UX-36, `diagrams/flow-daily-session.md`. Merged, pushed.
 
 ### 2026-12-12 (late night) — Phone-driven build loop set up
 

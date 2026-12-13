@@ -1,15 +1,15 @@
 # User flow: today's practice (the daily session)
 
-**Status: built 2026-12-05; one exercise alone added back and the order made least-done-first 2026-12-12** (PRD D85, D86, D98, D99; backlog UX-33, UX-36): `ios/RetAIn/App/PracticeView.swift` (`DailySession`, the
+**Status: built 2026-12-05; one exercise alone added back and the order made least-done-first 2026-12-12; tab laid out as goal → Mixed practice → Or pick one, same day** (PRD D85, D86, D98, D99; backlog UX-33, UX-36): `ios/RetAIn/App/PracticeView.swift` (`DailySession`, the
 session screen and end screen). No server change, no model calls of its own: each card is one of the existing
 exercises ([fill-in](flow-fill-in-the-word.md), [hangman](flow-hangman.md), [use it or explain it](flow-use-it-or-explain-it.md)).
 
 ```mermaid
 flowchart TD
-    O([You open Practice]) --> CARD["Today's practice card<br/>goal = 15, or everything available today if less<br/>done = exercises answered today (D85)"]:::code
+    O([You open Practice]) --> CARD["Today's goal (the tab's heading)<br/>goal = 15, or everything available today if less<br/>done = exercises answered today (D85)<br/>then Mixed practice, then Or pick one"]:::code
     CARD -- "done < goal" --> START([Start / Continue])
     CARD -- "done ≥ goal" --> KG([Done for today ✓ · Keep going])
-    O --> ONE([Or: a card under it, one exercise alone (D98)])
+    O --> ONE([Or pick one: a row per exercise, with its count today (D98)])
     ONE --> SOLO["That exercise's words, rounds of 5,<br/>Round done · Next round / Back to Practice (D79)"]:::code
     SOLO -- "each answer counts toward the same 15" --> CARD
     START --> PICK{"Code: the exercise least done today (D99)<br/>ties: fill-in → hangman → use it<br/>(alone, this cycles)"}:::code
