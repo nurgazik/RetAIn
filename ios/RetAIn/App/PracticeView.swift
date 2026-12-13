@@ -205,14 +205,8 @@ struct PracticeView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     goalHeader(s).padding(.bottom, 8)
                     sessionCard(s)
-                    Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 16)
-                    VStack(spacing: 0) {
-                        ForEach(Array(DailySession.cycle.enumerated()), id: \.element) { i, kind in
-                            if i > 0 { Divider().overlay(Color.ink.opacity(0.25)).padding(.leading, 62) }
-                            exerciseRow(kind, set, today: s.done(kind))
-                        }
-                    }
-                    .paperCard()
+                    Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 20)
+                    ForEach(DailySession.cycle, id: \.self) { kind in exerciseRow(kind, set, today: s.done(kind)) }
                     if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
                 }
                 .padding()
@@ -515,32 +509,31 @@ struct PracticeView: View {
 
     // MARK: the tab: today's practice (D85) and one exercise (D98)
 
-    /// One exercise alone (D98): a row of the "Or pick one" card; the whole row is the button, so Mixed practice keeps
-    /// the only primary button. `today` (its answers today) ties it to the goal above.
+    /// One exercise alone (D98): a card of its own under "Or pick one" (D100: room for the name and the description);
+    /// the whole card is the button. `today` (its answers today) ties it to the goal above.
     private func exerciseRow(_ kind: PracticeExercise, _ set: PracticeSet, today: Int) -> some View {
         let open = kind.available(set)
         return Button { Task { await start(kind) } } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
                 Image(kind.illustration).resizable().scaledToFit()
-                    .frame(width: 64, height: 45).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {   // the count on the title line leaves the subtitle its width
-                        Text(kind.title).font(.headline)
-                        Spacer(minLength: 8)
-                        if open && today > 0 { Text("\(today) today").font(.footnote).foregroundStyle(.secondary) }
-                    }
-                    Text(subtitle(kind, set, open: open)).font(.subheadline).foregroundStyle(.secondary)
+                    .frame(width: 76, height: 54).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(kind.title).font(.headline).foregroundStyle(Color.ink)
+                    Text(subtitle(kind, set, open: open)).font(.subheadline).foregroundStyle(Color.inkSoft)
+                        .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                    if open && today > 0 { Text("\(today) today").font(.footnote).foregroundStyle(Color.inkFaint).padding(.top, 2) }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if preparing { ProgressView() }
-                else if open { Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(Color.brandText) }
-                else { Image(systemName: "checkmark").foregroundStyle(.green) }
+                else if open { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkFaint) }
+                else { Image(systemName: "checkmark").foregroundStyle(Color.done) }
             }
-            .padding(.vertical, 12).padding(.leading, 10).padding(.trailing, 14)
+            .padding(.vertical, 18).padding(.leading, 12).padding(.trailing, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            .paperCard()
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(.plain).disabled(!open || preparing)
+        .buttonStyle(CardPressStyle()).disabled(!open || preparing)
         .accessibilityIdentifier("exercise-\(kind.rawValue)")
     }
 
