@@ -16,6 +16,7 @@ struct SheetView: View {
     @State private var phase: Phase = .sending
     @State private var elapsed = 0
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @AppStorage(Appearance.key, store: SessionStore.defaults) private var appearance = Appearance.system
 
     var body: some View {
         NavigationStack {
@@ -47,6 +48,7 @@ struct SheetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.paper.ignoresSafeArea())   // D70
             .navigationTitle("RetAIn").navigationBarTitleDisplayMode(.inline)
+            .preferredColorScheme(appearance.scheme)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { onDone() } } }
         }
         .onReceive(tick) { _ in elapsed += 1 }

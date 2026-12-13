@@ -30,6 +30,16 @@ extension Color {
     static let blobMint = pair(0xDCEFE4, 0x233A2D)
 }
 
+/// Light or dark, set in Settings regardless of the phone's setting; System follows the phone. Kept in the app
+/// group so the share sheet and the Safari action match the app.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "appearance"
+    var id: String { rawValue }
+    var label: String { switch self { case .system: "System"; case .light: "Light"; case .dark: "Dark" } }
+    var scheme: ColorScheme? { switch self { case .system: nil; case .light: .light; case .dark: .dark } }
+}
+
 extension UIColor {
     convenience init(rgb: UInt32) {
         self.init(red: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255,
