@@ -14,7 +14,7 @@ struct SignInView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Text("RetAIn").font(.hand(64, relativeTo: .largeTitle)).fontDesign(nil).foregroundStyle(Color.brandText)
+            Text("RetAIn").font(.system(size: 52, weight: .bold, design: .serif)).foregroundStyle(Color.ink)
             Text("Your words, in whatever you're reading.").foregroundStyle(Color.inkSoft)
             Spacer()
             SignInWithAppleButton(.signIn) { request in
@@ -27,17 +27,16 @@ struct SignInView: View {
             if let error { Text(error).font(.caption).foregroundStyle(.red).multilineTextAlignment(.center).padding(.horizontal) }
             #if DEBUG
             VStack(spacing: 6) {
-                TextField("Developer token (simulator)", text: $devToken).textFieldStyle(.plain).padding(10).paperCard(radius: 12, edge: 2)
+                TextField("Developer token (simulator)", text: $devToken).textFieldStyle(.plain).padding(10).paperCard(radius: 12)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                 Button("Use developer token") { SessionStore.token = devToken; session.signedIn = true }
-                    .disabled(devToken.isEmpty).buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+                    .disabled(devToken.isEmpty).buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
             }.padding(.horizontal, 32).font(.footnote)
             #endif
             Spacer(minLength: 40)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.paper.ignoresSafeArea())   // D70
-        .fontDesign(.rounded)
     }
 
     private func handle(_ result: Result<ASAuthorization, Error>) async {

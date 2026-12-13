@@ -46,7 +46,6 @@ struct SheetView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.paper.ignoresSafeArea())   // D70
-            .fontDesign(.rounded)
             .navigationTitle("RetAIn").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { onDone() } } }
         }

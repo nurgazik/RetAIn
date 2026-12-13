@@ -38,7 +38,7 @@ struct SynonymPill: View {
                 .fixedSize(horizontal: false, vertical: true)   // a long phrase wraps inside its pill, never "…"
                 .padding(.horizontal, 11).padding(.vertical, 5)
                 .background(saved ? Color.highlighter.opacity(0.45) : Color.card, in: Capsule())
-                .overlay(Capsule().strokeBorder(saved ? Color.clear : Color.ruled, lineWidth: 1.5))
+                .overlay(Capsule().strokeBorder(saved ? Color.clear : Color.hairline, lineWidth: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

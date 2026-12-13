@@ -23,7 +23,7 @@ targets:
   RetAIn:
     type: application
     platform: iOS
-    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: com.retain.app}}
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: com.retain.app, ASSETCATALOG_COMPILER_APPICON_NAME: ""}}   # no app icon yet; the catalog holds illustrations (D100)
     sources: [App, Shared]
     entitlements:
       path: Config/App.entitlements

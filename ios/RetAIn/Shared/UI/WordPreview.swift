@@ -45,7 +45,7 @@ struct WordPreview: View {
         .task(id: word) { await load() }
     }
 
-    private var title: Font { style == .popover ? .title3.weight(.bold) : .system(.largeTitle, design: .rounded).weight(.heavy) }
+    private var title: Font { style == .popover ? .title3.weight(.bold) : .system(.largeTitle).weight(.semibold) }
 
     @ViewBuilder private func content(_ l: Lookup) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -115,7 +115,7 @@ struct WordPreview: View {
         Button { Task { await retain(headword) } } label: {
             HStack { if adding { ProgressView() } else { Text(label) } }.frame(maxWidth: .infinity)
         }
-        .buttonStyle(ChunkyButtonStyle(height: 44)).disabled(adding)
+        .buttonStyle(FlatButtonStyle(height: 44)).disabled(adding)
         .padding(.top, 2).accessibilityIdentifier("synonym-add")
     }
 

@@ -64,14 +64,14 @@ struct HangmanCard: View {
                 }
                 Text(text).font(.system(.body, design: .serif)).fontDesign(.serif).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .paperCard(radius: 14, edge: 2)
+                    .paperCard(radius: 18)
             } else if item.fill != nil {
                 Button {
                     withAnimation(Motion.quick(reduceMotion)) { hinted = true }   // the hint unfolds (D88)
                     EventQueue.shared.hinted(exercise: "hangman", wordId: item.wordId,
                                              detail: item.note?.isEmpty == false ? "sentence+note" : "sentence")
                 } label: { Label("Hint", systemImage: "lightbulb").frame(maxWidth: .infinity) }
-                    .buttonStyle(ChunkyButtonStyle(kind: .secondary)).accessibilityIdentifier("hangman-hint")
+                    .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("hangman-hint")
             }
             keyboard
         }
@@ -169,7 +169,7 @@ struct HangmanCard: View {
                 .font(.headline).foregroundStyle(game.won ? .green : .red)
             Text("Tap the word to see its card.").font(.caption).foregroundStyle(.secondary)
             Button { onNext() } label: { Text("Next").frame(maxWidth: .infinity) }
-                .buttonStyle(ChunkyButtonStyle()).disabled(finishing)
+                .buttonStyle(FlatButtonStyle()).disabled(finishing)
         }
         .accessibilityIdentifier("hangman-result")
     }
@@ -179,7 +179,7 @@ struct HangmanCard: View {
             ForEach(HangmanGame.keys, id: \.self) { c in
                 let used = game.guesses.contains(c), hit = game.letters.contains(c)
                 Button { tap(c) } label: {
-                    Text(String(c).uppercased()).font(.system(.title3, design: .rounded).weight(.heavy))
+                    Text(String(c).uppercased()).font(.system(.title3).weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(used ? (hit ? Color.onHighlighter : Color.inkSoft.opacity(0.5)) : Color.ink)
                 }
@@ -206,13 +206,10 @@ private struct KeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         let raised = state != .miss
-        let down = configuration.isPressed || !raised
         return configuration.label
             .background(state == .hit ? Color.highlighter : state == .miss ? Color.paper : Color.card, in: shape)
-            .overlay(shape.strokeBorder(Color.ink.opacity(raised ? 1 : 0.25), lineWidth: 1.5))
-            .offset(y: down ? 3 : 0)
-            .background(shape.fill(Color.ink.opacity(raised ? 1 : 0)).offset(y: 3))
-            .padding(.bottom, 3)
+            .overlay(shape.strokeBorder(Color.hairline.opacity(raised ? 1 : 0), lineWidth: 1))
+            .scaleEffect(configuration.isPressed && raised ? 0.95 : 1)
             .animation(.spring(response: 0.15, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }

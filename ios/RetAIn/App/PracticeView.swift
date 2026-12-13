@@ -55,6 +55,10 @@ enum PracticeExercise: String, Hashable {
     var icon: String {
         switch self { case .fill: "character.cursor.ibeam"; case .hangman: "textformat.abc"; case .write: "text.bubble" }
     }
+    /// Its drawing (D100), in App/Illustrations.xcassets.
+    var illustration: String {
+        switch self { case .fill: "illo-fill"; case .hangman: "illo-hangman"; case .write: "illo-write" }
+    }
     var subtitle: String {
         switch self {
         case .fill: "Type the word missing from a sentence"
@@ -240,7 +244,7 @@ struct PracticeView: View {
             VStack(spacing: 16) {
                 Text(error).font(.callout).foregroundStyle(.red)
                 Button { sessionStep() } label: { Text("Try again").frame(maxWidth: .infinity) }
-                    .buttonStyle(ChunkyButtonStyle())
+                    .buttonStyle(FlatButtonStyle())
             }
             .padding().frame(maxHeight: .infinity)
         } else {
@@ -336,9 +340,9 @@ struct PracticeView: View {
             Text("Meaning: \(item.definition)").font(.callout).foregroundStyle(Color.inkSoft)
             if let note = item.note, !note.isEmpty {   // in the card, so the keyboard doesn't cover it
                 let shown = fillResult == nil ? YourNote.hidingWord(note, word: item.word) : note  // blanked until solved
-                (Text("your note: ").font(.hand(18, relativeTo: .caption1)).foregroundStyle(Color.inkSoft)   // handwritten,
-                    + Text(shown).font(.hand(22, relativeTo: .body)).foregroundStyle(Color.brandText))          // as on the note card (D70)
-                .fontDesign(nil)   // the app-wide rounded design would otherwise replace the handwriting
+                (Text("your note: ").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)   // handwritten,
+                    + Text(shown).font(.system(.body, design: .serif).italic()).foregroundStyle(Color.brandText))          // as on the note card (D70)
+                .fontDesign(nil)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("practice-note")
             }
@@ -377,7 +381,7 @@ struct PracticeView: View {
                         Text(option).font(.system(.body, design: .serif)).fontDesign(.serif).lineLimit(1).minimumScaleFactor(0.7)
                             .strikethrough(tried).frame(maxWidth: .infinity).padding(.vertical, 10)
                     }
-                    .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 46)).disabled(busy || tried)
+                    .buttonStyle(FlatButtonStyle(kind: .secondary, height: 46)).disabled(busy || tried)
                     .accessibilityIdentifier("hint-option")
                 }
             }
@@ -389,7 +393,7 @@ struct PracticeView: View {
             HStack { if hinting { ProgressView().padding(.trailing, 4) }; Label(title, systemImage: "lightbulb") }
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(ChunkyButtonStyle(kind: .secondary)).disabled(hinting || busy)
+        .buttonStyle(FlatButtonStyle(kind: .secondary)).disabled(hinting || busy)
     }
 
     // MARK: hangman (D69)
@@ -418,7 +422,7 @@ struct PracticeView: View {
             if let r = writeResult {
                 Text(answer).font(.system(.body, design: .serif)).fontDesign(.serif).padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .paperCard(radius: 14, edge: 2)
+                    .paperCard(radius: 18)
                 verdictBanner(r.verdict, reason: r.reason, fix: r.fix)
                 meaningList(r.meanings)
                 if r.verdict == "wrong" {   // the full card, as the Words tab and the reader open it
@@ -447,7 +451,7 @@ struct PracticeView: View {
                               text: $answer, axis: .vertical)
                         .focused($typing)
                         .lineLimit(3...6).textFieldStyle(.plain).font(.system(.body, design: .serif)).fontDesign(.serif)
-                        .padding(12).paperCard(radius: 14, edge: 2)
+                        .padding(12).paperCard(radius: 18)
                         .accessibilityIdentifier("write-input")
                     checkButton(disabled: answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) { await submitWrite(item) }
                 }
@@ -517,9 +521,8 @@ struct PracticeView: View {
         let open = kind.available(set)
         return Button { Task { await start(kind) } } label: {
             HStack(spacing: 12) {
-                Image(systemName: kind.icon)
-                    .font(.body.weight(.semibold)).foregroundStyle(Color.brandText)
-                    .frame(width: 30).accessibilityHidden(true)
+                Image(kind.illustration).resizable().scaledToFit()
+                    .frame(width: 64, height: 45).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {   // the count on the title line leaves the subtitle its width
                         Text(kind.title).font(.headline)
@@ -533,7 +536,7 @@ struct PracticeView: View {
                 else if open { Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(Color.brandText) }
                 else { Image(systemName: "checkmark").foregroundStyle(.green) }
             }
-            .padding(.vertical, 14).padding(.leading, 20).padding(.trailing, 14)
+            .padding(.vertical, 12).padding(.leading, 10).padding(.trailing, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -557,9 +560,9 @@ struct PracticeView: View {
             Button { Task { await nextRound(exercise) } } label: {
                 HStack { if preparing { ProgressView().padding(.trailing, 4) }; Text("Next round") }.frame(maxWidth: .infinity)
             }
-            .buttonStyle(ChunkyButtonStyle()).disabled(preparing).accessibilityIdentifier("next-round")
+            .buttonStyle(FlatButtonStyle()).disabled(preparing).accessibilityIdentifier("next-round")
             Button { leave() } label: { Text("Back to Practice").frame(maxWidth: .infinity) }
-                .buttonStyle(ChunkyButtonStyle(kind: .secondary)).accessibilityIdentifier("back-to-practice")
+                .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("back-to-practice")
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
         }
         .padding().frame(maxHeight: .infinity)
@@ -571,12 +574,14 @@ struct PracticeView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("TODAY").font(.caption.bold()).foregroundStyle(.secondary)
             if s.reached {
-                Label(s.open == 0 ? "That's everything for today" : "Done for today", systemImage: "checkmark.seal.fill")
-                    .font(.title2.bold()).foregroundStyle(.green)
+                Label {
+                    Text(s.open == 0 ? "That's everything for today" : "Done for today").foregroundStyle(Color.ink)
+                } icon: { Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.done) }
+                    .font(.system(.title2, design: .serif).bold())
                 Text("\(s.done) exercise\(s.done == 1 ? "" : "s") today").font(.callout).foregroundStyle(.secondary)
             } else {
                 Text(s.done == 0 ? "\(s.goal) exercises · about \(s.minutes) min" : "\(s.done) of \(s.goal) exercises")
-                    .font(.title2.bold())
+                    .font(.system(.title2, design: .serif).bold())
                 InkProgress(value: Double(s.done), total: Double(s.goal)).accessibilityIdentifier("session-progress")
             }
         }
@@ -586,25 +591,27 @@ struct PracticeView: View {
 
     /// Mixed practice (D85, D99): the recommended way to the goal; it picks the exercise least done today.
     private func sessionCard(_ s: DailySession) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Mixed practice").font(.title3.bold())
+        VStack(spacing: 14) {
+            Image("illo-mixed").resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
+            VStack(spacing: 4) {
+                Text("Mixed practice").font(.system(.title2, design: .serif).weight(.semibold))
                 Text(s.open == 0 ? "Nothing left to practise today" : "We pick the next exercise for you")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(Color.inkSoft)
             }
+            .multilineTextAlignment(.center)
             if s.reached {
                 if s.open > 0 {
                     Button { startSession() } label: { Text("Keep going").frame(maxWidth: .infinity) }
-                        .buttonStyle(ChunkyButtonStyle(kind: .secondary)).accessibilityIdentifier("session-start")
+                        .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("session-start")
                 }
             } else {
                 Button { startSession() } label: {
                     Text(s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(ChunkyButtonStyle()).disabled(preparing).accessibilityIdentifier("session-start")
+                .buttonStyle(FlatButtonStyle()).disabled(preparing).accessibilityIdentifier("session-start")
             }
         }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20).frame(maxWidth: .infinity)
         .paperCard()
     }
 
@@ -619,9 +626,9 @@ struct PracticeView: View {
                     Label("+\(DailySession.cycle.count) more done", systemImage: "plus.circle.fill").font(.title2.bold())
                     Text("\(s.done) exercises today").font(.callout).foregroundStyle(.secondary)
                 } else {
-                    Image(systemName: finished ? "checkmark.seal.fill" : "flag.checkered")
-                        .font(.system(size: 56)).foregroundStyle(Color.highlighter)
-                    Text(finished ? "That's everything for today" : "Done for today").font(.title.bold())
+                    Image("illo-done").resizable().scaledToFit().frame(maxHeight: 200).accessibilityHidden(true)
+                    Text(finished ? "That's everything for today" : "Done for today")
+                        .font(.system(.largeTitle, design: .serif).bold())
                         .multilineTextAlignment(.center).accessibilityIdentifier("session-done")
                     Text("\(s.done) exercise\(s.done == 1 ? "" : "s") · \(s.words) word\(s.words == 1 ? "" : "s")")
                         .font(.headline)
@@ -637,10 +644,10 @@ struct PracticeView: View {
                 }
                 if !finished {
                     Button { keepGoing() } label: { Text("Keep going").frame(maxWidth: .infinity) }
-                        .buttonStyle(ChunkyButtonStyle()).accessibilityIdentifier("keep-going")
+                        .buttonStyle(FlatButtonStyle()).accessibilityIdentifier("keep-going")
                 }
                 Button { leave() } label: { Text("Finish").frame(maxWidth: .infinity) }
-                    .buttonStyle(ChunkyButtonStyle(kind: finished ? .primary : .secondary)).accessibilityIdentifier("session-finish")
+                    .buttonStyle(FlatButtonStyle(kind: finished ? .primary : .secondary)).accessibilityIdentifier("session-finish")
             }
             .padding()
         }
@@ -659,12 +666,12 @@ struct PracticeView: View {
         Button { typing = false; Task { await action() } } label: {
             HStack { if busy { ProgressView().padding(.trailing, 4) }; Text("Check") }.frame(maxWidth: .infinity)
         }
-        .buttonStyle(ChunkyButtonStyle()).disabled(disabled || busy)
+        .buttonStyle(FlatButtonStyle()).disabled(disabled || busy)
     }
 
     private func nextButton() -> some View {
         Button { advance() } label: { Text("Next").frame(maxWidth: .infinity) }
-            .buttonStyle(ChunkyButtonStyle())
+            .buttonStyle(FlatButtonStyle())
     }
 
     private func resultBanner(ok: Bool, title: String, detail: String?) -> some View {
@@ -887,8 +894,8 @@ struct YourNote: View {
     let note: String
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("your note").font(.hand(18, relativeTo: .caption1)).foregroundStyle(Color.inkSoft)
-            Text(note).font(.hand(26, relativeTo: .body)).foregroundStyle(Color.brandText)
+            Text("your note").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)
+            Text(note).font(.system(.title3, design: .serif).italic()).foregroundStyle(Color.brandText)
         }
         .noteCard()
         .accessibilityElement(children: .combine)

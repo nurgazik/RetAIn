@@ -63,10 +63,10 @@ struct ExploreView: View {
                 .buttonStyle(.borderless).foregroundStyle(Color.ink)
                 .accessibilityLabel("Close").accessibilityIdentifier("explore-close")
             Spacer()
-            Text("Explore words").font(.system(.headline, design: .rounded).weight(.heavy)).foregroundStyle(Color.ink)
+            Text("Explore words").font(.system(.headline).weight(.semibold)).foregroundStyle(Color.ink)
             Spacer()
             Text(retained > 0 ? "+\(retained)" : " ")   // words kept this time (no first-run goal yet: D97)
-                .font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Color.inkSoft)
+                .font(.system(.subheadline).weight(.bold)).foregroundStyle(Color.inkSoft)
                 .frame(minWidth: 44, alignment: .trailing)
                 .accessibilityLabel("\(retained) retained")
         }
@@ -77,13 +77,13 @@ struct ExploreView: View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
                 Button("Skip for now") { Task { await decide(top, "skipped") } }   // = swipe left; may come back in 30 days
-                    .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 50))
+                    .buttonStyle(FlatButtonStyle(kind: .secondary, height: 50))
                     .accessibilityHint("It may come back in a month").accessibilityIdentifier("explore-skip")
                 Button("Retain it") { Task { await decide(top, "retained") } }      // = swipe right
-                    .buttonStyle(ChunkyButtonStyle(height: 50)).accessibilityIdentifier("explore-retain")
+                    .buttonStyle(FlatButtonStyle(height: 50)).accessibilityIdentifier("explore-retain")
             }
             Button("I know it") { Task { await decide(top, "known") } }             // final: never shown again
-                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+                .buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
                 .accessibilityHint("Never shows it again, and moves to rarer words").accessibilityIdentifier("explore-known")
         }
         .disabled(leaving != nil)
@@ -94,7 +94,7 @@ struct ExploreView: View {
             Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Color.brandText)
             Text("That's every word for now.").font(.headline).foregroundStyle(Color.ink)
             Text("New ones come as you save more words.").font(.subheadline).foregroundStyle(Color.inkSoft)
-            Button("Back to Words") { dismiss() }.buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+            Button("Back to Words") { dismiss() }.buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
                 .frame(maxWidth: 220).padding(.top, 8)
         }
         .frame(maxHeight: .infinity)
@@ -233,8 +233,7 @@ struct DeckCard: View {
         .frame(maxWidth: .infinity, maxHeight: 520)
         .background(Color.card, in: shape)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(Color.ink, lineWidth: 2))
-        .background(shape.fill(Color.ink).offset(y: 5))
+        .shadow(color: Color.ink.opacity(0.10), radius: 18, y: 10)
         // In the corner the card moves away from, like a stamp, so the word stays readable.
         .overlay(alignment: stamp == .retain ? .topLeading : .topTrailing) { stampView.padding(16) }
         .accessibilityElement(children: .contain)
@@ -310,11 +309,10 @@ struct DeckCard: View {
             let retain = stamp == .retain   // filled, so it reads over the card: Retain in the main buttons' blue
             let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
             Text(retain ? "RETAIN" : "SKIP")
-                .font(.system(.title2, design: .rounded).weight(.black))
+                .font(.system(.title2).weight(.bold))
                 .foregroundStyle(retain ? Color.white : Color.card)
                 .padding(.horizontal, 14).padding(.vertical, 6)
                 .background(retain ? Color.brand : Color.inkSoft, in: shape)
-                .overlay(shape.strokeBorder(retain ? Color.brandEdge : Color.ink, lineWidth: 2))
                 .rotationEffect(.degrees(stamp == .retain ? -8 : 8))
                 .transition(.opacity)
         }

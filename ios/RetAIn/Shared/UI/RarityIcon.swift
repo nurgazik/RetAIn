@@ -85,7 +85,7 @@ struct RarityLegend: View {
                     layout {
                         RarityIcon(band: band)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(Rarity.label(band).lowercased()).font(.system(.body, design: .serif)).fontDesign(.serif).italic()   // the app's rounded default overrides design: alone
+                            Text(Rarity.label(band).lowercased()).font(.system(.body, design: .serif)).fontDesign(.serif).italic()
                                 .foregroundStyle(Color.ink)
                             Text(Rarity.often(band)).font(.subheadline).foregroundStyle(.secondary)
                         }

@@ -14,7 +14,6 @@ struct RootView: View {
                 ReadsView().tabItem { Label("My Reads", systemImage: "books.vertical") }.tag("reads")
                 ProfileView().tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag("profile")  // D76: Settings lives inside
             }
-            .fontDesign(.rounded)   // D70: SF Pro Rounded app-wide; the reader's serif and the handwriting set their own
             .tint(.brandText)
             // The widget links to retain://word/<id>: open that word in the Words tab.
             .onOpenURL { url in

@@ -101,7 +101,7 @@ struct WordCardView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle).weight(.semibold))
                 if word.typed == nil, let h = shownCard?.headword, h != word.word {
                     Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary)
                 }
@@ -134,14 +134,14 @@ struct WordCardView: View {
         if editing {
             VStack(alignment: .leading, spacing: 8) {
                 TextField("A translation, an example of your own, anything", text: $draft, axis: .vertical)
-                    .lineLimit(3...10).textFieldStyle(.plain).font(.hand(24, relativeTo: .body)).foregroundStyle(Color.brandText)
-                    .focused($focused).noteCard(text: .hand(24, relativeTo: .body), label: nil)
+                    .lineLimit(3...10).textFieldStyle(.plain).font(.system(.title3, design: .serif).italic()).foregroundStyle(Color.brandText)
+                    .focused($focused).noteCard()
                     .onChange(of: draft) { _, d in if d.count > Self.noteLimit { draft = String(d.prefix(Self.noteLimit)) } }
                     .accessibilityIdentifier("note-field")
                 HStack {
-                    Button("Save") { Task { await save() } }.buttonStyle(ChunkyButtonStyle(height: 44)).disabled(saving)
+                    Button("Save") { Task { await save() } }.buttonStyle(FlatButtonStyle(height: 44)).disabled(saving)
                         .accessibilityIdentifier("note-save")
-                    Button("Cancel") { editing = false; noteError = nil }.buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44)).disabled(saving)
+                    Button("Cancel") { editing = false; noteError = nil }.buttonStyle(FlatButtonStyle(kind: .secondary, height: 44)).disabled(saving)
                     if saving { ProgressView() }
                 }
                 if let noteError { Text(noteError).font(.caption).foregroundStyle(.red) }
@@ -150,17 +150,17 @@ struct WordCardView: View {
         } else if let note, !note.isEmpty {
             VStack(alignment: .leading, spacing: 0) {  // D70: a note card, the one place with ruled lines
                 HStack {
-                    Text("your note").font(.hand(18, relativeTo: .caption1)).foregroundStyle(Color.inkSoft)
+                    Text("your note").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)
                     Spacer()
                     if onNote != nil { Button("Edit") { draft = note; editing = true }.font(.caption.weight(.bold)).buttonStyle(.borderless) }
                 }
-                Text(note).font(.hand(26, relativeTo: .body)).foregroundStyle(Color.brandText)
+                Text(note).font(.system(.title3, design: .serif).italic()).foregroundStyle(Color.brandText)
                     .textSelection(.enabled).accessibilityIdentifier("note-text")
             }
             .noteCard()
         } else if onNote != nil {
             Button { draft = ""; editing = true } label: { Label("Add a note", systemImage: "square.and.pencil") }
-                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44)).fixedSize().accessibilityIdentifier("note-add")
+                .buttonStyle(FlatButtonStyle(kind: .secondary, height: 44)).fixedSize().accessibilityIdentifier("note-add")
         }
     }
 
@@ -239,20 +239,20 @@ struct WordCardView: View {
                 if let surface { EventQueue.shared.lookedUp("watch", wordId: word.id, surface: surface) }
                 watching = true
             } label: { Label("See it in action", systemImage: "play.rectangle.fill") }
-                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 48))
+                .buttonStyle(FlatButtonStyle(kind: .secondary, height: 48))
                 .accessibilityIdentifier("see-it-in-action")
                 .fullScreenCover(isPresented: $watching) {
                     SafariView(url: PlayPhrase.searchURL(shownCard?.headword ?? word.word)) { watching = false }.ignoresSafeArea()
                 }
             HStack {   // the status buttons split the width
                 if !word.isUnverified, word.status == "learning" {
-                    Button("Mark as retained") { onStatus("retained") }.buttonStyle(ChunkyButtonStyle(height: 48))
+                    Button("Mark as retained") { onStatus("retained") }.buttonStyle(FlatButtonStyle(height: 48))
                 }
                 if word.status == "retained" {  // D71: back into practice, starting over like a new word
-                    Button("Retain again") { onStatus("learning") }.buttonStyle(ChunkyButtonStyle(height: 48))
+                    Button("Retain again") { onStatus("learning") }.buttonStyle(FlatButtonStyle(height: 48))
                         .accessibilityIdentifier("learn-again")
                 }
-                Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(ChunkyButtonStyle(kind: .destructive, height: 48))
+                Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(FlatButtonStyle(kind: .destructive, height: 48))
                     .accessibilityIdentifier("delete-word")
             }
         }

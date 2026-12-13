@@ -98,13 +98,13 @@ struct WordsView: View {
                     }
                 }
                 .disabled((newWord.trimmingCharacters(in: .whitespaces).isEmpty && !showTick) || busy)
-                .buttonStyle(ChunkyButtonStyle(kind: showTick ? .done : .primary, height: 36)).frame(width: 76)
+                .buttonStyle(FlatButtonStyle(kind: showTick ? .done : .primary, height: 36)).frame(width: 76)
                 .accessibilityLabel(showTick ? "Added" : "Add")
                 .sensoryFeedback(.gotIt, trigger: added)
             }
             .listRowBackground(Color.card)
             Button { exploring = true } label: { Label("Explore words", systemImage: "rectangle.stack") }   // D97
-                .buttonStyle(ChunkyButtonStyle(kind: .secondary, height: 44))
+                .buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
                 .listRowBackground(Color.card).listRowSeparator(.hidden)
                 .accessibilityIdentifier("explore-words")
         }
