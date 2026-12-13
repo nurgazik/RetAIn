@@ -50,7 +50,7 @@ struct HangmanCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Text("HANGMAN").font(.caption.bold()).foregroundStyle(.secondary)
+                ExerciseLabel(kind: .hangman)   // D100
                 Spacer()
                 lives
             }
@@ -164,9 +164,8 @@ struct HangmanCard: View {
     private var result: some View {
         VStack(alignment: .leading, spacing: 12) {
             let wrong = game.wrong
-            Label(game.won ? "Got it" + (wrong > 0 ? " · \(wrong) wrong guess\(wrong == 1 ? "" : "es")" : "") : "Out of lives",
-                  systemImage: game.won ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.headline).foregroundStyle(game.won ? .green : .red)
+            VerdictTitle(title: game.won ? "Got it" + (wrong > 0 ? " · \(wrong) wrong guess\(wrong == 1 ? "" : "es")" : "") : "Out of lives",
+                         tone: game.won ? .right : .wrong)
             Text("Tap the word to see its card.").font(.caption).foregroundStyle(.secondary)
             Button { onNext() } label: { Text("Next").frame(maxWidth: .infinity) }
                 .buttonStyle(FlatButtonStyle()).disabled(finishing)

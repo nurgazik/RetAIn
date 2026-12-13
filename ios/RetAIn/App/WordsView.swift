@@ -30,6 +30,7 @@ struct WordsView: View {
     @AppStorage("wordsSort") private var sort: WordsSort = .az
     @Environment(\.scenePhase) private var scenePhase
     @State private var exploring = false   // D97: the discover deck, full screen
+    @State private var loaded = false      // the first load answered: an empty list is really empty
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -103,10 +104,21 @@ struct WordsView: View {
                 .sensoryFeedback(.gotIt, trigger: added)
             }
             .listRowBackground(Color.card)
-            Button { exploring = true } label: { Label("Explore words", systemImage: "rectangle.stack") }   // D97
-                .buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
-                .listRowBackground(Color.card).listRowSeparator(.hidden)
-                .accessibilityIdentifier("explore-words")
+        }
+        Section {   // D97, D100: a card of its own with its drawing, like Practice's
+            Button { exploring = true } label: {
+                IllustratedRow(image: "illo-explore", title: "Explore words", subtitle: "New words to retain, one card at a time")
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(CardPressStyle())
+            .listRowBackground(Color.card)
+            .accessibilityIdentifier("explore-words")
+        }
+        if loaded, words.isEmpty {   // D100: a new reader's first screen here
+            IllustratedMessage(image: "illo-notebook", title: "Your words live here",
+                               message: "Add a word above, or share one to RetAIn from any app.", maxHeight: 120)
+                .padding(.vertical, 12)
+                .listRowBackground(Color.clear)
         }
         if groups.isEmpty, !words.isEmpty {
             Text(show == .retained ? "No retained words yet." : "No words here.").foregroundStyle(Color.inkSoft)
@@ -154,7 +166,7 @@ struct WordsView: View {
                     Button { preview(h.headword) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(h.headword).font(.body.weight(.bold)).foregroundStyle(Color.ink)
+                                Text(h.headword).font(.system(.body, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
                                 if let r = h.rarity { RarityIcon(band: r.band, scale: 0.6).accessibilityLabel(r.label) }
                                 if h.saved { Text("retaining").font(.caption2).foregroundStyle(.secondary) }
                                 Spacer()
@@ -214,7 +226,7 @@ struct WordsView: View {
         NavigationLink(value: w) {
             VStack(alignment: .leading) {
                 HStack {
-                    Text(highlighted(w.word)).font(.body.weight(.bold))
+                    Text(highlighted(w.word)).font(.system(.body, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
                     if let r = w.rarity { RarityIcon(band: r.band, scale: 0.6).accessibilityLabel(r.label) }
                     if let n = w.servings, n > 0 { Text("· \(n)").foregroundStyle(.secondary).font(.caption) }
                     if w.isUnverified { Text("Unverified").font(.caption2).foregroundStyle(.orange) }
@@ -273,7 +285,7 @@ struct WordsView: View {
     }
     private func load() async {
         do {
-            words = try await RetAInClient.shared.words(); error = nil
+            words = try await RetAInClient.shared.words(); error = nil; loaded = true
             WordsStore.replaceAll(words); WidgetCenter.shared.reloadAllTimelines()
         } catch { self.error = error.localizedDescription }
     }

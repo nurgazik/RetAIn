@@ -9,17 +9,28 @@ struct ReadsView: View {
     var body: some View {
         NavigationStack {
             List {
-                if pieces.isEmpty { Text("Nothing yet. In any app, share a page or selected text to RetAIn.").foregroundStyle(.secondary) }
-                ForEach(pieces) { p in
-                    Button { Task { await open(p) } } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(p.title ?? "Untitled").font(.body.weight(.bold)).foregroundStyle(Color.ink)
-                            Text("\(String(p.createdAt.prefix(10))) · \(p.wordsUsed.count) word\(p.wordsUsed.count == 1 ? "" : "s")\(p.wordsUsed.isEmpty ? "" : ": " + p.wordsUsed.joined(separator: ", "))")
-                                .font(.caption).foregroundStyle(.secondary)
+                Section {   // D100: how reads get here, with its drawing; the whole screen when there are none yet
+                    IllustratedRow(image: "illo-reads", title: pieces.isEmpty ? "Nothing read yet" : "Share anything you read",
+                                   subtitle: "In any app, share a page or selected text to RetAIn: it comes back with your words in it.",
+                                   chevron: false)
+                        .padding(.vertical, 6)
+                        .accessibilityElement(children: .combine)
+                }
+                .listRowBackground(Color.card)
+                Section {
+                    ForEach(pieces) { p in
+                        Button { Task { await open(p) } } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(p.title ?? "Untitled").font(.system(.body, design: .serif).weight(.semibold))
+                                    .foregroundStyle(Color.ink).multilineTextAlignment(.leading)
+                                Text("\(String(p.createdAt.prefix(10))) · \(p.wordsUsed.count) word\(p.wordsUsed.count == 1 ? "" : "s")\(p.wordsUsed.isEmpty ? "" : ": " + p.wordsUsed.joined(separator: ", "))")
+                                    .font(.caption).foregroundStyle(Color.inkSoft)
+                            }
+                            .padding(.vertical, 2)
                         }
                     }
-                    .listRowBackground(Color.card)
                 }
+                .listRowBackground(Color.card)
                 if let error { Text(error).foregroundStyle(.red).font(.caption) }
             }
             .notebookList()   // D70

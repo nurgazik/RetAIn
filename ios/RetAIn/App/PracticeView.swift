@@ -196,8 +196,8 @@ struct PracticeView: View {
 
     @ViewBuilder private func content(_ set: PracticeSet) -> some View {
         if set.items.isEmpty && set.left == 0 {
-            ContentUnavailableView("Nothing to practise", systemImage: "checkmark.seal",
-                                   description: Text("Add words in the Words tab."))
+            IllustratedMessage(image: "illo-notebook", title: "Nothing to practise",   // D100
+                               message: "Add words in the Words tab.").padding(24)
         } else {
             // Today's goal owns the screen; below it the two ways to reach it, which both count (D98).
             let s = DailySession(practice: set)
@@ -295,7 +295,7 @@ struct PracticeView: View {
 
     private func fillCard(_ item: PracticeItem) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            label("Fill in the word", nil)
+            ExerciseLabel(kind: .fill)
             let lastWrong = item.fill?.wrong?.last
             // D65: the gap is the input; a hidden field behind it takes the typing. D70: sentence + meaning on a paper card
             VStack(alignment: .leading, spacing: 14) {
@@ -409,8 +409,8 @@ struct PracticeView: View {
     private func writeCard(_ item: PracticeItem) -> some View {
         let hasNote = !(item.note ?? "").isEmpty
         return VStack(alignment: .leading, spacing: 16) {
-            label("Use it or explain it", nil)
-            Text(item.word).font(.system(.largeTitle, design: .serif)).fontDesign(.serif).bold()
+            ExerciseLabel(kind: .write)
+            Text(item.word).font(.system(.largeTitle, design: .serif)).fontDesign(.serif).bold().foregroundStyle(Color.ink)
                 .highlighterSweep(["natural", "right"].contains(writeResult?.verdict ?? ""))   // a right answer (D88)
                 .accessibilityIdentifier("practice-word")
             if let r = writeResult {
@@ -488,16 +488,16 @@ struct PracticeView: View {
     /// the corrected sentence is grammar polish ("Polished:"), not a mistake; otherwise it's the usage fix ("Try:"))
     /// or an explanation (D78: right / close / wrong, no fix).
     private func verdictBanner(_ verdict: String, reason: String?, fix: String? = nil) -> some View {
-        let (title, color, icon): (String, Color, String) = switch verdict {
-        case "natural": ("Meaning correct", .green, "checkmark.circle.fill")   // a sentence
-        case "right": ("Right", .green, "checkmark.circle.fill")
-        case "close": ("Close", .orange, "exclamationmark.circle.fill")
-        case "wrong": ("Not quite right", .red, "xmark.circle.fill")
-        default: ("Could be better", .orange, "exclamationmark.circle.fill")
+        let (title, tone): (String, VerdictTitle.Tone) = switch verdict {
+        case "natural": ("Meaning correct", .right)   // a sentence
+        case "right": ("Right", .right)
+        case "close": ("Close", .nearly)
+        case "wrong": ("Not quite right", .wrong)
+        default: ("Could be better", .nearly)
         }
         return VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: icon).font(.headline).foregroundStyle(color)
-            if let reason, !reason.isEmpty { Text(reason).font(.callout) }
+            VerdictTitle(title: title, tone: tone)
+            if let reason, !reason.isEmpty { Text(reason).font(.callout).foregroundStyle(Color.ink) }
             if let fix, !fix.isEmpty {
                 Text(verdict == "natural" ? "Polished:" : "Try:").font(.callout).bold()
                 MarkedFix(mine: answer, fixed: fix)   // what changed in the user's sentence, marked
@@ -546,16 +546,16 @@ struct PracticeView: View {
     /// Between rounds of one exercise (D60, D98): the next five, or back to the tab.
     private func checkpoint(_ set: PracticeSet, _ exercise: PracticeExercise) -> some View {
         let left = exercise.more(set)
-        return VStack(spacing: 16) {
-            Label("Round done", systemImage: "flag.checkered").font(.title2.bold())
-            Text("\(left) more word\(left == 1 ? "" : "s") on your list")
-                .font(.callout).foregroundStyle(.secondary)
+        return VStack(spacing: 16) {   // D100: a drawing, a title, one ink-blue button, the other action as text
+            IllustratedMessage(image: "illo-round", title: "Round done",
+                               message: "\(left) more word\(left == 1 ? "" : "s") on your list")
+                .padding(.bottom, 12)
             Button { Task { await nextRound(exercise) } } label: {
                 HStack { if preparing { ProgressView().padding(.trailing, 4) }; Text("Next round") }.frame(maxWidth: .infinity)
             }
             .buttonStyle(FlatButtonStyle()).disabled(preparing).accessibilityIdentifier("next-round")
-            Button { leave() } label: { Text("Back to Practice").frame(maxWidth: .infinity) }
-                .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("back-to-practice")
+            Button { leave() } label: { Text("Back to Practice") }
+                .buttonStyle(TextButtonStyle()).accessibilityIdentifier("back-to-practice")
             if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
         }
         .padding().frame(maxHeight: .infinity)
@@ -621,44 +621,58 @@ struct PracticeView: View {
         return ScrollView {
             VStack(spacing: 16) {
                 if stop == .extra && !finished {
-                    Label("+\(DailySession.cycle.count) more done", systemImage: "plus.circle.fill").font(.title2.bold())
-                    Text("\(s.done) exercises today").font(.callout).foregroundStyle(.secondary)
-                } else {
+                    IllustratedMessage(image: "illo-round", title: "+\(DailySession.cycle.count) more done",
+                                       message: "\(s.done) exercises today", maxHeight: 120)
+                        .padding(.vertical, 12)
+                } else {   // D100: the day's story, as the approved sketch
                     Image("illo-done").resizable().scaledToFit().frame(maxHeight: 200).accessibilityHidden(true)
                     Text(finished ? "That's everything for today" : "Done for today")
-                        .font(.system(.largeTitle, design: .serif).bold())
+                        .font(.system(.largeTitle, design: .serif).bold()).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.center).accessibilityIdentifier("session-done")
-                    Text("\(s.done) exercise\(s.done == 1 ? "" : "s") · \(s.words) word\(s.words == 1 ? "" : "s")")
-                        .font(.headline)
-                    if let xp = points?.today { Text("\(xp) XP today").font(.callout).foregroundStyle(.secondary) }
+                    (Text("You practised ") + Text("\(s.words) word\(s.words == 1 ? "" : "s")").bold() + Text(" today"))
+                        .font(.body).foregroundStyle(Color.inkSoft)
+                    StatColumns(columns: [
+                        .init(value: "\(s.done)", label: s.done == 1 ? "exercise" : "exercises"),
+                        .init(value: points.map { "\($0.today)" } ?? "–", label: "XP today"),
+                        .init(value: points.map { "\(max($0.best?.xp ?? 0, $0.today))" } ?? "–", label: "best day"),
+                    ])
+                    .padding(.vertical, 16).padding(.horizontal, 8)
+                    .paperCard(radius: 18)
                     if !s.missed.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("BACK TOMORROW").font(.caption.bold()).foregroundStyle(.secondary)
-                            Text(s.missed.map(\.word).joined(separator: " · ")).font(.callout)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Back tomorrow").font(.headline).foregroundStyle(Color.ink)
+                            FlowLayout(spacing: 8, lineSpacing: 8) {
+                                ForEach(s.missed, id: \.wordId) { i in
+                                    Text(i.word).font(.system(.body, design: .serif)).foregroundStyle(Color.ink)
+                                        .padding(.horizontal, 14).padding(.vertical, 6)
+                                        .background(Color.card, in: Capsule())
+                                        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: 1))
+                                }
+                            }
                         }
-                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .paperCard(radius: 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                        .accessibilityElement(children: .combine)
                     }
                 }
-                if !finished {
-                    Button { keepGoing() } label: { Text("Keep going").frame(maxWidth: .infinity) }
-                        .buttonStyle(FlatButtonStyle()).accessibilityIdentifier("keep-going")
+                VStack(spacing: 4) {   // one ink-blue button; the other choice as text (D100)
+                    if !finished {
+                        Button { keepGoing() } label: { Text("Keep going").frame(maxWidth: .infinity) }
+                            .buttonStyle(FlatButtonStyle()).accessibilityIdentifier("keep-going")
+                        Button { leave() } label: { Text("Finish") }
+                            .buttonStyle(TextButtonStyle()).accessibilityIdentifier("session-finish")
+                    } else {
+                        Button { leave() } label: { Text("Finish").frame(maxWidth: .infinity) }
+                            .buttonStyle(FlatButtonStyle()).accessibilityIdentifier("session-finish")
+                    }
                 }
-                Button { leave() } label: { Text("Finish").frame(maxWidth: .infinity) }
-                    .buttonStyle(FlatButtonStyle(kind: finished ? .primary : .secondary)).accessibilityIdentifier("session-finish")
+                .padding(.top, 12)
             }
             .padding()
         }
     }
 
     // MARK: pieces
-
-    private func label(_ title: String, _ sub: String?) -> some View {
-        HStack {
-            Text(title.uppercased()).font(.caption.bold()).foregroundStyle(.secondary)
-            if let sub { Spacer(); Text(sub).font(.caption).foregroundStyle(.secondary) }
-        }
-    }
 
     private func checkButton(disabled: Bool, _ action: @escaping () async -> Void) -> some View {
         Button { typing = false; Task { await action() } } label: {
@@ -673,10 +687,9 @@ struct PracticeView: View {
     }
 
     private func resultBanner(ok: Bool, title: String, detail: String?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill").font(.headline)
-                .foregroundStyle(ok ? .green : .red)
-            if let detail { Text(detail).font(.callout) }
+        VStack(alignment: .leading, spacing: 8) {
+            VerdictTitle(title: title, tone: ok ? .right : .wrong)
+            if let detail { Text(detail).font(.callout).foregroundStyle(Color.ink) }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .paperCard(radius: 16)
@@ -937,5 +950,42 @@ struct YourNote: View {
                 return text.replacingOccurrences(of: "\\b\(stem)\\w*", with: "_____",
                                                  options: [.regularExpression, .caseInsensitive])
             }
+    }
+}
+
+/// An exercise's name over its card (D100; the fill-in sketch): its drawing small, then the name.
+struct ExerciseLabel: View {
+    let kind: PracticeExercise
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(kind.illustration).resizable().scaledToFit().frame(width: 46, height: 32).accessibilityHidden(true)
+            Text(kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.inkSoft)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("exercise-header-\(kind.rawValue)")
+        }
+    }
+}
+
+/// An answer's verdict (D100; the fill-in sketch): a filled disc with its mark, then the title in New York. Right is
+/// highlighter yellow, nearly orange, wrong red.
+struct VerdictTitle: View {
+    enum Tone { case right, nearly, wrong }
+    let title: String
+    let tone: Tone
+    @ScaledMetric(relativeTo: .title3) private var disc: CGFloat = 28   // grows with the text
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: tone == .right ? "checkmark" : tone == .nearly ? "exclamationmark" : "xmark")
+                .font(.footnote.weight(.heavy))
+                .foregroundStyle(tone == .right ? Color.onHighlighter : Color.white)
+                .frame(width: disc, height: disc)
+                .background(tone == .right ? Color.highlighter : tone == .nearly ? Color.orange : Color.red, in: Circle())
+                .alignmentGuide(.firstTextBaseline) { [disc] in $0[VerticalAlignment.center] + disc * 0.22 }   // centred on the capitals
+                .accessibilityHidden(true)
+            Text(title).font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)   // wraps, never "…"
+        }
     }
 }

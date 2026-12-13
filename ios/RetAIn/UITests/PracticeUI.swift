@@ -4,7 +4,7 @@ import XCTest
 /// cards (any answer will do) until that kind comes up. Shared by the practice UI tests.
 extension XCUIApplication {
     static let practiceCards: [(header: String, kind: String)] =
-        [("FILL IN THE WORD", "fill"), ("HANGMAN", "hangman"), ("USE IT OR EXPLAIN IT", "write")]
+        [("exercise-header-fill", "fill"), ("exercise-header-hangman", "hangman"), ("exercise-header-write", "write")]
 
     /// Opens the Practice tab and waits for today's practice card; false when this simulator isn't signed in.
     func openPractice() -> Bool {

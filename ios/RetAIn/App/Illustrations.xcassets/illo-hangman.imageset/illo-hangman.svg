@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84" width="120" height="84"><circle cx="60" cy="44" r="31" fill="#E8E3F3"/>
-    <g font-family="ui-serif, Georgia, serif" font-weight="700" font-size="14" fill="#2B3A55" text-anchor="middle">
+    <g font-family="Georgia" font-weight="700" font-size="14" fill="#2B3A55" text-anchor="middle">
      <rect fill="#FFFFFF" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2" stroke="#2B3A55" x="19" y="36" width="18" height="23" rx="4"/><text x="28" y="52">L</text>
      <rect fill="#FFFFFF" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2" stroke="#2B3A55" x="41" y="36" width="18" height="23" rx="4"/><path fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#2B3A55" d="M45 54h10" stroke-width="1.8"/>
      <rect fill="#F5CF4A" x="63" y="36" width="18" height="23" rx="4"/><rect fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2" stroke="#2B3A55" x="63" y="36" width="18" height="23" rx="4"/><text x="72" y="52">N</text>

@@ -34,7 +34,7 @@ struct SynonymPill: View {
 
     var body: some View {
         Button { showing = true } label: {
-            Text(word).font(.subheadline.weight(.medium)).foregroundStyle(Color.ink)
+            Text(word).font(.system(.subheadline, design: .serif)).foregroundStyle(Color.ink)   // D100: words in New York
                 .fixedSize(horizontal: false, vertical: true)   // a long phrase wraps inside its pill, never "…"
                 .padding(.horizontal, 11).padding(.vertical, 5)
                 .background(saved ? Color.highlighter.opacity(0.45) : Color.card, in: Capsule())

@@ -23,12 +23,12 @@ final class SingleExerciseScreenTests: XCTestCase {
         guard hangman.isEnabled else { throw XCTSkip("hangman has nothing left today on this account") }
 
         hangman.tap()
-        XCTAssertTrue(app.staticTexts["HANGMAN"].waitForExistence(timeout: 45), "hangman didn't open from its card")
+        XCTAssertTrue(app.staticTexts["exercise-header-hangman"].waitForExistence(timeout: 45), "hangman didn't open from its card")
         XCTAssertFalse(app.navigationBars["Mixed practice"].exists, "opened mixed practice, not the one exercise")
         shot("02-hangman")
         app.answerPracticeCard("hangman")
         // Still hangman: its next word, the checkpoint between rounds, or back on the tab when it has nothing left.
-        let landed = app.staticTexts["HANGMAN"].waitForExistence(timeout: 20) || app.buttons["next-round"].exists
+        let landed = app.staticTexts["exercise-header-hangman"].waitForExistence(timeout: 20) || app.buttons["next-round"].exists
             || start.exists
         XCTAssertTrue(landed, "nowhere to go after the game")
         shot("03-after-one-game")

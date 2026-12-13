@@ -20,11 +20,11 @@ enum PieceHTML {
         <style>
           /* Dynamic Type: root size follows the iOS text-size setting (17px at default); every rem scales */
           html { font: -apple-system-body; }
-          body { font-family: ui-serif, Georgia, 'Times New Roman', serif; background: #F7F0DC; color: #26221c;
+          body { font-family: ui-serif, Georgia, 'Times New Roman', serif; background: #FAF7F0; color: #26221c;   /* D100 paper */
                  margin: 0; padding: 1.25rem 1.25rem 4rem 1.75rem; line-height: 1.65; -webkit-text-size-adjust: 100%; }
           .kicker { font-family: -apple-system, sans-serif; font-size: .75rem; letter-spacing: .12em;
                     text-transform: uppercase; color: #8a6d3b; margin-bottom: .5rem; }
-          h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 1.25rem; }
+          h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 1.25rem; color: #2B3A55; }
           /* the page's own summary, sub-headline and source line: shown as the source had them */
           h1:has(+ .standfirst) { margin-bottom: .6rem; }
           .standfirst { margin: 0 0 1.4rem; }

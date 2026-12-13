@@ -8,30 +8,60 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("XP") {
-                    LabeledContent("Today", value: points.map { "\($0.today)" } ?? "–")
-                    LabeledContent("Best day", value: points.map(Self.best) ?? "–")
-                    LabeledContent("This week", value: points.map { "\($0.week)" } ?? "–")
-                    LabeledContent("All time", value: points.map { "\($0.total)" } ?? "–")
+            ScrollView {   // D100: a card per number family, each with its drawing; the same numbers as before
+                VStack(spacing: 16) {
+                    statCard(image: "illo-xp", value: points.map { "\($0.today) XP" } ?? "– XP", caption: "Today", columns: [
+                        .init(value: points.map { "\(max($0.best?.xp ?? 0, $0.today))" } ?? "–", label: "Best day",
+                              note: points.flatMap(Self.bestDay)),
+                        .init(value: points.map { "\($0.week)" } ?? "–", label: "This week"),
+                        .init(value: points.map { "\($0.total)" } ?? "–", label: "All time"),
+                    ])
+                    statCard(image: "illo-streak", value: stats.map { Self.days($0.streak.current) } ?? "–",
+                             caption: "Current streak", columns: [
+                        .init(value: stats.map { Self.days($0.streak.best) } ?? "–", label: "Longest"),
+                        .init(value: stats.map { "\($0.streak.totalDays)" } ?? "–", label: "Days practised"),
+                    ])
+                    NavigationLink { SettingsView() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "gearshape").foregroundStyle(Color.brandText).accessibilityHidden(true)
+                            Text("Settings").foregroundStyle(Color.ink)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkFaint)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, 18).padding(.vertical, 16)
+                        .paperCard(radius: 18)
+                        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(CardPressStyle())   // one button, read as "Settings"
                 }
-                .listRowBackground(Color.card)
-                Section("Streak") {
-                    LabeledContent("Current", value: stats.map { Self.days($0.streak.current) } ?? "–")
-                    LabeledContent("Longest", value: stats.map { Self.days($0.streak.best) } ?? "–")
-                    LabeledContent("Days practised", value: stats.map { "\($0.streak.totalDays)" } ?? "–")
-                }
-                .listRowBackground(Color.card)
-                Section {
-                    NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gearshape") }
-                }
-                .listRowBackground(Color.card)
+                .padding()
             }
-            .notebookList()   // D70
+            .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Profile")
             .task { await load() }          // each time the tab appears: practice elsewhere changes the numbers
             .refreshable { await load() }
         }
+    }
+
+    /// A number family on a card: its drawing, the headline number in New York, then the rest in columns (as on the
+    /// end screen): number, label, and an optional third line (the best day's date).
+    private func statCard(image: String, value: String, caption: String, columns: [StatColumns.Column]) -> some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 16) {
+                Image(image).resizable().scaledToFit().frame(width: 96, height: 68).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(value).font(.system(.title, design: .serif).bold()).foregroundStyle(Color.ink)
+                        .contentTransition(.numericText())
+                    Text(caption).font(.subheadline).foregroundStyle(Color.inkSoft)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Rectangle().fill(Color.hairline).frame(height: 1)
+            StatColumns(columns: columns)
+        }
+        .padding(18)
+        .paperCard()
     }
 
     private func load() async {
@@ -43,6 +73,13 @@ struct ProfileView: View {
     }
 
     static func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
+
+    /// The best day's date under its number on the XP card: "Nov 8", or "today".
+    static func bestDay(_ p: Points) -> String? {
+        let full = best(p)
+        guard let dot = full.range(of: " · ") else { return nil }
+        return String(full[dot.upperBound...])
+    }
 
     /// "210 · Nov 8"; today's date reads "today".
     static func best(_ p: Points) -> String {

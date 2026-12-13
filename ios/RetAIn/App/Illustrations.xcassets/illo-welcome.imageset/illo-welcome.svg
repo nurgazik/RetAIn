@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
+ <circle cx="150" cy="106" r="80" fill="#DDE7F3"/>
+ <circle fill="#F5CF4A" cx="84" cy="50" r="13"/>
+ <rect fill="#FFFFFF" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="100" y="38" width="94" height="130" rx="12"/>
+ <rect fill="#F5CF4A" x="139" y="71" width="32" height="11" rx="2.5"/>
+ <rect fill="#F5CF4A" x="115" y="127" width="30" height="11" rx="2.5"/>
+ <path stroke="#2B3A55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M115 60h64M115 76.5h20M175 76.5h4M115 93h64M115 109.5h44M149 132.5h30M115 149h52"/>
+ <path fill="none" stroke="#2B3A55" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 5" d="M172 84q16 4 20 16"/>
+ <g transform="rotate(7 214 128)"><rect fill="#FFFFFF" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="176" y="102" width="80" height="54" rx="9"/>
+  <text x="188" y="126" font-family="Georgia" font-weight="700" font-size="17" fill="#2B3A55">Aa</text>
+  <path stroke="#2B3A55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M188 137h52M188 146h34"/></g>
+ <path d="M70.0 84.0l2.9 5.1 5.1 2.9-5.1 2.9-2.9 5.1-2.9-5.1-5.1-2.9 5.1-2.9z" fill="#2B3A55"/>
+ <path d="M236.0 56.5l2.0 3.5 3.5 2.0-3.5 2.0-2.0 3.5-2.0-3.5-3.5-2.0 3.5-2.0z" fill="#2B3A55"/>
+ <circle fill="none" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="232" cy="176" r="4"/>
+</svg>

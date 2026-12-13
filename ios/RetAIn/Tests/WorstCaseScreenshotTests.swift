@@ -120,6 +120,30 @@ final class WorstCaseScreenshotTests: XCTestCase {
     }
 
     /// Renders the view in a phone-sized window, top-aligned on the app's paper, and saves a PNG.
+    /// D100 on the other screens: the pieces the checkpoint, end screen, exercise headers, answer verdicts, Words and
+    /// Profile are built from, with long numbers and labels, at narrow width. (The end screen itself needs a day's
+    /// practice answered, so it is checked on the phone.)
+    func testLookV2Pieces() throws {
+        let pieces = VStack(alignment: .leading, spacing: 18) {
+            IllustratedMessage(image: "illo-round", title: "Round done", message: "128 more words on your list")
+            StatColumns(columns: [.init(value: "15", label: "exercises"), .init(value: "1,240", label: "XP today"),
+                                  .init(value: "12,345", label: "best day", note: "Dec 12")])
+                .padding(.vertical, 16).paperCard(radius: 18)
+            ExerciseLabel(kind: .fill); ExerciseLabel(kind: .hangman); ExerciseLabel(kind: .write)
+            VerdictTitle(title: "Correct", tone: .right)
+            VerdictTitle(title: "Could be better", tone: .nearly)
+            VerdictTitle(title: "Got it · 3 wrong guesses", tone: .right)
+            IllustratedRow(image: "illo-explore", title: "Explore words", subtitle: "New words to retain, one card at a time")
+                .padding(14).paperCard()
+            HStack { Button("Mark as retained") {}.buttonStyle(TextButtonStyle())
+                     Button("Delete") {}.buttonStyle(TextButtonStyle(destructive: true)) }
+        }
+        .padding()
+        for (name, size) in Self.sizes {
+            try shoot("look-v2-pieces-\(name)", pieces, width: Self.narrow, size: size)
+        }
+    }
+
     private func shoot<V: View>(_ name: String, _ view: V, width: CGFloat, size: DynamicTypeSize) throws {
         let root = view.environment(\.dynamicTypeSize, size)
             .frame(width: width, height: Self.screen, alignment: .top)

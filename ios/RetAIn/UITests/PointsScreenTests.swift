@@ -24,7 +24,7 @@ final class PointsScreenTests: XCTestCase {
 
         chip.tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10), "the counter didn't open Profile")
-        for row in ["Today", "Best day", "This week", "All time", "Current", "Days practised"] {
+        for row in ["Today", "Best day", "This week", "All time", "Current streak", "Longest", "Days practised"] {
             XCTAssertTrue(app.staticTexts[row].waitForExistence(timeout: 10), "Profile is missing \(row)")
         }
         sleep(1); shot("2-profile")

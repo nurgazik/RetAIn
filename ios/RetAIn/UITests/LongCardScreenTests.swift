@@ -29,7 +29,8 @@ final class LongCardScreenTests: XCTestCase {
         if !delete.isHittable { app.swipeUp() }
         XCTAssertTrue(watch.isHittable && delete.isHittable, "the buttons aren't within one swipe")
         XCTAssertLessThan(showAll.frame.maxY, watch.frame.minY, "Show all isn't above the buttons")
-        let last = app.staticTexts["Having the parts in relief cut under."]   // meaning 17
+        let last = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",   // meaning 17; its label
+                                                         "Having the parts in relief cut under.")).firstMatch   // follows (D93)
         XCTAssertFalse(last.exists, "meaning 17 shown before Show all")
         try? app.screenshot().pngRepresentation.write(to: dir.appending(path: "2-buttons.png"))
 

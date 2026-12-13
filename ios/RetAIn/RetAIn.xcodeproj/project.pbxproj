@@ -72,6 +72,7 @@
 		63389E0FCE56CB25BF608402 /* XReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 551A718B4EDB1B76BAF6859F /* XReader.swift */; };
 		668E33BDB454F77B82914647 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A02E790A4BD1C59BBAD7EC9 /* FlowLayout.swift */; };
 		679D7B7721B7F5E6AAF12BA4 /* RarityIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45C92DC789E174F8AD56045E /* RarityIcon.swift */; };
+		68FB9EAEEA365CE7DACAF5CF /* Illustrations.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 07DBB2DE712E16C90129E61B /* Illustrations.xcassets */; };
 		6B63945322A0948C73F7756C /* WordsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA2840B78F0910547681061B /* WordsStoreTests.swift */; };
 		6C5E31167B79D4B135C9DA40 /* Synonyms.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0509C7D30FBA57BB4FC55F2 /* Synonyms.swift */; };
 		6CCDF7F3D591A0486901D1AC /* PlayPhraseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBEF7F74E971DD8F519D6DB8 /* PlayPhraseTests.swift */; };
@@ -133,6 +134,7 @@
 		AEA8B60DD6F84B7A630758B9 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08606ADADCC454623CF9B809 /* Models.swift */; };
 		B3DB93C9354FF188F902F765 /* ReadsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31DA02FC3DE821DB8C935EB /* ReadsStore.swift */; };
 		B64BE8C3FA03C3C3D293126A /* RetAInClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 075C0D559D6C67C564CE18E8 /* RetAInClient.swift */; };
+		B73504E1EFA95DA226BB116F /* Illustrations.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 07DBB2DE712E16C90129E61B /* Illustrations.xcassets */; };
 		B78BDBC28CD03EC949983982 /* WordStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43C9DD76E65D95ED4DA9818 /* WordStatsView.swift */; };
 		B7DE57AFCCCD9BF46D4DB0B9 /* TodaysWordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C7FF1286324FD35EA49335 /* TodaysWordsView.swift */; };
 		BA089F9A6A6945251C6FDFDA /* DeleteWordScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E48237D0A6D41A66811D72 /* DeleteWordScreenTests.swift */; };
@@ -344,7 +346,7 @@
 		F5A04F84CBDF61829F0288DC /* RetAInUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RetAInUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FD249C58E4F455185FAFB480 /* PieceHTML.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceHTML.swift; sourceTree = "<group>"; };
 		FEDEB1CC464E6132202198C4 /* EventQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventQueueTests.swift; sourceTree = "<group>"; };
-		"TEMP_7620501F-8586-46DD-BCAD-C35F0D809CCD" /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		"TEMP_AD261956-9283-41F6-9E8B-79E94FCC7F27" /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -579,10 +581,10 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		"TEMP_58F5F05A-3A74-402D-B5DF-7896385B8D5C" /* RetAIn */ = {
+		"TEMP_786915E2-0462-488E-956E-5DE366E7E8C4" /* RetAIn */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_7620501F-8586-46DD-BCAD-C35F0D809CCD" /* Base.xcconfig */,
+				"TEMP_AD261956-9283-41F6-9E8B-79E94FCC7F27" /* Base.xcconfig */,
 			);
 			path = RetAIn;
 			sourceTree = "<group>";
@@ -767,6 +769,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C91158A69DE5A4D5E35E0AA4 /* Caveat-Variable.ttf in Resources */,
+				68FB9EAEEA365CE7DACAF5CF /* Illustrations.xcassets in Resources */,
 				985E4C3C297999FF15A517C3 /* RetAInPage.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -776,6 +779,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				44A8840C2EB948C59071D724 /* Caveat-Variable.ttf in Resources */,
+				B73504E1EFA95DA226BB116F /* Illustrations.xcassets in Resources */,
 				EBFC0BC84EB14AFE4C87A932 /* RetAInPage.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1050,7 +1054,7 @@
 		};
 		09C1681F46E958641D991B45 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_7620501F-8586-46DD-BCAD-C35F0D809CCD" /* Base.xcconfig */;
+			baseConfigurationReference = "TEMP_AD261956-9283-41F6-9E8B-79E94FCC7F27" /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1228,7 +1232,7 @@
 		};
 		98D7666F39E44B5DBE7D630F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_7620501F-8586-46DD-BCAD-C35F0D809CCD" /* Base.xcconfig */;
+			baseConfigurationReference = "TEMP_AD261956-9283-41F6-9E8B-79E94FCC7F27" /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

@@ -14,8 +14,13 @@ struct SignInView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Text("RetAIn").font(.system(size: 52, weight: .bold, design: .serif)).foregroundStyle(Color.ink)
-            Text("Your words, in whatever you're reading.").foregroundStyle(Color.inkSoft)
+            Image("illo-welcome").resizable().scaledToFit().frame(maxHeight: 220).padding(.horizontal, 24)
+                .accessibilityHidden(true)   // D100: your words highlighted in a page, one card lifting off it
+            VStack(spacing: 8) {
+                Text("RetAIn").font(.system(size: 52, weight: .bold, design: .serif)).foregroundStyle(Color.ink)
+                Text("Your words, in whatever you're reading.").font(.body).foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.center)
+            }
             Spacer()
             SignInWithAppleButton(.signIn) { request in
                 request.requestedScopes = [.email]

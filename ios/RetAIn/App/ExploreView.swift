@@ -90,10 +90,9 @@ struct ExploreView: View {
     }
 
     private var empty: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Color.brandText)
-            Text("That's every word for now.").font(.headline).foregroundStyle(Color.ink)
-            Text("New ones come as you save more words.").font(.subheadline).foregroundStyle(Color.inkSoft)
+        VStack(spacing: 10) {   // D100: a drawing, a title, a line
+            IllustratedMessage(image: "illo-done", title: "That's every word for now.",
+                               message: "New ones come as you save more words.", maxHeight: 170)
             Button("Back to Words") { dismiss() }.buttonStyle(FlatButtonStyle(kind: .secondary, height: 44))
                 .frame(maxWidth: 220).padding(.top, 8)
         }

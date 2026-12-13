@@ -17,25 +17,31 @@ struct SheetView: View {
     @State private var elapsed = 0
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     @AppStorage(Appearance.key, store: SessionStore.defaults) private var appearance = Appearance.system
+    @State private var breathe = false   // the working drawing's slow fade in and out (none under Reduce Motion)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
             Group {
                 switch phase {
                 case .sending, .working:
-                    VStack(spacing: 14) {
-                        Image(systemName: "sparkles").font(.system(size: 40)).foregroundStyle(Color.highlighter).symbolEffect(.pulse)
-                        Text("Working the magic — rewriting this just for you…").font(.callout).multilineTextAlignment(.center)
-                        Text(phaseLabel).font(.caption).foregroundStyle(.secondary)
-                        Text("\(elapsed)s").font(.caption2).foregroundStyle(.tertiary)
-                    }.padding()
+                    VStack(spacing: 14) {   // D100: the page you shared becoming your read
+                        Image("illo-working").resizable().scaledToFit().frame(maxHeight: 150).accessibilityHidden(true)
+                            .opacity(breathe ? 1 : 0.7)
+                            .animation(reduceMotion ? nil : .easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: breathe)
+                            .onAppear { breathe = true }
+                        Text("Working the magic").font(.system(.title2, design: .serif).bold()).foregroundStyle(Color.ink)
+                        Text("Rewriting this just for you…").font(.callout).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+                        Text(phaseLabel).font(.caption).foregroundStyle(Color.inkFaint)
+                        Text("\(elapsed)s").font(.caption2).foregroundStyle(Color.inkFaint)
+                    }.padding(24)
                 case .done(let p):
                     ReaderView(piece: p)
                 case .failed(let msg):
                     VStack(spacing: 12) {
-                        Text("Couldn't transform this.").font(.headline)
-                        Text(msg).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    }.padding()
+                        Text("Couldn't transform this.").font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
+                        Text(msg).font(.callout).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+                    }.padding(24)
                 }
             }
             .safeAreaInset(edge: .top) {

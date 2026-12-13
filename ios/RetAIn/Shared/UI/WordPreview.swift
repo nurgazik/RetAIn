@@ -45,7 +45,9 @@ struct WordPreview: View {
         .task(id: word) { await load() }
     }
 
-    private var title: Font { style == .popover ? .title3.weight(.bold) : .system(.largeTitle).weight(.semibold) }
+    private var title: Font {   // D100: words in New York
+        style == .popover ? .system(.title3, design: .serif).bold() : .system(.largeTitle, design: .serif).bold()
+    }
 
     @ViewBuilder private func content(_ l: Lookup) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -70,12 +72,14 @@ struct WordPreview: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let pos = s.pos, i == 0 || shown[i - 1].pos != pos {   // the word type once, as on the card
                     Text(WordCardView.posName(pos)).font(.system(.subheadline, design: .serif)).fontDesign(.serif).italic()
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(Color.inkSoft)
                 }
                 Text(s.gloss).font(.body).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
-                if let e = s.examples.first {
-                    Text(WordCardView.marked(e, l.card.headword)).font(.subheadline.italic()).foregroundStyle(Color.inkSoft)
+                if let e = s.examples.first {   // as on the word card (D100): New York beside a highlighter bar
+                    Text(WordCardView.marked(e, l.card.headword)).font(.system(.subheadline, design: .serif)).foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 12)
+                        .overlay(alignment: .leading) { Capsule().fill(Color.highlighter).frame(width: 3).accessibilityHidden(true) }
                         .transition(.opacity)
                 }
             }

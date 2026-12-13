@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84" width="120" height="84"><circle cx="56" cy="48" r="35" fill="#DDE7F3"/>
+ <g transform="rotate(-14 56 72)"><rect fill="#FFFFFF" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="34" y="18" width="40" height="54" rx="6"/></g>
+ <g transform="rotate(-5 56 72)"><rect fill="#FFFFFF" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="36" y="17" width="40" height="54" rx="6"/></g>
+ <g transform="rotate(9 56 72)"><rect fill="#FFFFFF" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" x="40" y="15" width="40" height="55" rx="6"/>
+  <rect fill="#F5CF4A" x="46" y="25" width="24" height="9" rx="2"/>
+  <path stroke="#2B3A55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M47 29.5h20M47 43h26M47 51h20M47 59h14"/></g>
+ <path fill="none" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M88 22q12 5 13 19"/><path fill="none" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M96 37l5 5 4-6"/>
+ <path d="M22.0 20.5l2.0 3.5 3.5 2.0-3.5 2.0-2.0 3.5-2.0-3.5-3.5-2.0 3.5-2.0z" fill="#2B3A55"/>
+ <circle fill="none" stroke="#2B3A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" cx="100" cy="66" r="3"/>
+</svg>

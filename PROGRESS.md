@@ -6,7 +6,7 @@ first. Decisions live in PRD.md's log (D1–D96); this file is the narrative tim
 
 ---
 
-## NOW (as of 2026-12-12)
+## NOW (as of 2026-12-13)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-13 (D100, slice 2): the v2 look on every other screen.** Words, word card, My Reads, Profile, sign-in, the share sheet's wait, Explore's last card, and Practice's inner screens (exercise headers, verdicts, Round done, the end screen as sketched) now use New York, flat cards, plain-text secondary actions and drawings; 8 new drawings in the same grammar (stand-ins, like slice 1's). Visual only. Still open in D100: tab bar in practice, feedback as a sheet, rarity card, dark mode (drawings have no dark versions), where final drawings come from. Branch `feat/look-v2`.
 **2026-12-12 (D100): look and feel v2, calm and illustration-led (reference: Balance).** Research and direction in docs/visual-design-research.md; a four-screen sketch (Practice, a right answer, Done for today, word card) approved: "Direction holds". New York + SF Pro, flat white cards, one ink-blue button, concept illustrations in one grammar (ink line, highlighter fill, pastel circle; no people). **Figma:** section "v2 direction · calm & illustrated" (below Claude's drafts) has the foundations (22 colours, 20 text styles, 3 shadows) and 8 illustration components; **the UI components and 4 screens are not built**: the Starter plan's 20 Figma MCP calls a month ran out mid-build (founder to choose: wait for the reset, upgrade, or run the build as a local Figma plugin). The failed components script was likely rolled back (an earlier failure was), not verified. Sketch: tailnet page /design-sketch-20261212/. Nothing in the app yet.
 **2026-12-12 (D98 layout): the Practice tab is one goal with two ways to reach it.** TODAY heading (goal + bar), then **Mixed practice** (the session), then **Or pick one** (three rows, each with its count today). On the phone; founder: "good for now". Pushed.
 **2026-12-12 (D98): practise one exercise again, under Today's practice.** Practice shows Today's practice first, then three cards (Fill in the word · Hangman · Use it or explain it) that start one exercise alone, in rounds of 5 with a checkpoint; every answer counts toward the same 15 (D85). Layout A from the Figma drafts. Simulator: a hangman game from its card moved Today's practice from Start to 1 of 15. **Next:** try it on the phone (fresh install from Xcode). Caveat logged in D98: per minute, fill-in earns about as much XP as use it. **D99 (same day):** the session now serves the exercise least done today (ties fill-in → hangman → use it), so after single exercises it catches up the skipped types; alone it cycles as before.
@@ -300,6 +301,36 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-13 — Look v2 (D100) on the other screens, slice 2
+
+- Founder: apply the Balance-inspired look and drawings to the rest of the app, drawing more where needed.
+- **8 new drawings** in the slice-1 grammar (`App/Illustrations.xcassets`, assistant's stand-ins like the first 7):
+  `illo-explore` (fanned word cards), `illo-reads` (a page + share button), `illo-streak` (a calendar with a
+  highlighter run), `illo-xp` (a jar of letter tiles), `illo-welcome` (a page with your words, a card lifting off),
+  `illo-working` (the shared page becoming your read), `illo-round` (five ticked cards, a pennant),
+  `illo-notebook` (empty states). Letters in drawings now use `Georgia`: iOS's SVG renderer ignored the CSS font list,
+  so Hangman's tiles had been sans-serif.
+- **Screens:** Words (serif words, Explore as an illustrated card, empty state); word card + preview (as the approved
+  sketch: New York headword, examples as serif sentences beside a highlighter bar, serif pills, Mark as retained /
+  Delete as plain text); My Reads (illustrated how-to card on top, serif titles); Profile (XP and streak as
+  illustrated stat cards, Settings a card); sign-in (welcome drawing); share sheet wait (drawing, slow fade); Explore's
+  last card; Practice's exercise headers (small drawing + name), verdicts (filled disc + serif title), Round done,
+  "+3 more done", the end screen (as the sketch: stats strip, Back tomorrow pills; which button is primary unchanged,
+  D100 open), Nothing to practise. Reader page paper #F7F0DC → #FAF7F0. Shared pieces in `Brand.swift`:
+  `TextButtonStyle`, `IllustratedMessage`, `IllustratedRow`, `StatColumns` (stacks as rows at accessibility sizes).
+- Assistant's picks (founder may object): My Reads' how-to card shows always, not only when empty; Delete in red
+  (the sketch had it grey); Profile shows XP before streak, as before. Visual only: no behaviour, server or data change.
+- Not touched (D100 still open): tab bar during practice, answer feedback as a sheet, rarity card, dark mode (the
+  drawings have no dark variants yet), Settings (native form). Seen on the end screen: with many "back tomorrow"
+  words, Finish sits under the floating tab bar until you scroll (hiding the tab bar in practice would fix it).
+- Verified: simulator screenshots of Words, word card, My Reads, Profile, sign-in; the session test's shots of the end
+  screen, "+3 more done" and the exercise headers (dev account `dev@local`, not the founder's). New screenshot test
+  `testLookV2Pieces` (default, XXXL, AX3) caught three large-text breaks, fixed: the stats strip stacks as rows, the
+  verdict disc scales, titles wrap. Unit tests pass except the known `ReaderPopupTests` date failure. UI tests:
+  Points, AppTour, DailySession, SingleExercise, Practice, Explore (2), DeleteWord, LongCard pass. Fixed on the way:
+  Profile's Settings card read as two buttons; `LongCardScreenTests` had looked for meaning 17's bare text since
+  D93 put its label after it (test only).
 
 ### 2026-12-12 (later still) — Practice tab: one goal, two ways to reach it (D98 layout, UX-36)
 

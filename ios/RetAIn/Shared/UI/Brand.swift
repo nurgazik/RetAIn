@@ -157,6 +157,106 @@ struct FlatButtonStyle: ButtonStyle {
     }
 }
 
+/// A secondary action as plain text (D100: one flat ink-blue button per screen, other actions as plain text): ink
+/// blue, or red for a destructive one; a press dims it.
+struct TextButtonStyle: ButtonStyle {
+    var destructive = false
+    var height: CGFloat = 44
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(destructive ? Color.red : Color.brandText)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .contentShape(Rectangle())
+            .opacity(enabled ? (configuration.isPressed ? 0.5 : 1) : 0.45)
+            .animation(Motion.quick, value: configuration.isPressed)
+    }
+}
+
+/// One idea on a screen (D100): a drawing, a New York title, a line under it. Empty states and checkpoints.
+struct IllustratedMessage: View {
+    let image: String
+    let title: String
+    var message: String? = nil
+    var maxHeight: CGFloat = 150
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(image).resizable().scaledToFit().frame(maxHeight: maxHeight).accessibilityHidden(true)
+            Text(title).font(.system(.title2, design: .serif).bold()).foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
+            if let message {
+                Text(message).font(.callout).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Numbers side by side with thin rules between them (D100; the end screen's sketch): each a New York number, its
+/// label, and an optional third line. At accessibility text sizes they stack as rows, so labels don't break mid-word.
+struct StatColumns: View {
+    struct Column { let value: String; let label: String; var note: String? = nil }
+    let columns: [Column]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(columns.enumerated()), id: \.offset) { i, c in
+                    if i > 0 { Rectangle().fill(Color.hairline).frame(height: 1) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(c.value).font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
+                        Text(c.label + (c.note.map { " · \($0)" } ?? "")).font(.caption).foregroundStyle(Color.inkSoft)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(columns.enumerated()), id: \.offset) { i, c in
+                    if i > 0 { Rectangle().fill(Color.hairline).frame(width: 1).padding(.vertical, 2) }
+                    VStack(spacing: 2) {
+                        Text(c.value).font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(c.label).font(.caption).foregroundStyle(Color.inkSoft).multilineTextAlignment(.center)
+                        if let n = c.note { Text(n).font(.caption2).foregroundStyle(Color.inkFaint) }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// A row card with a drawing on the left (D100), as Practice's "Or pick one" cards: title, a line under it, a chevron.
+struct IllustratedRow: View {
+    let image: String
+    let title: String
+    let subtitle: String
+    var chevron = true
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(image).resizable().scaledToFit().frame(width: 76, height: 54).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline).foregroundStyle(Color.ink)
+                Text(subtitle).font(.subheadline).foregroundStyle(Color.inkSoft)
+                    .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if chevron {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkFaint)
+            }
+        }
+    }
+}
+
 /// A whole card as a button (D100): it shrinks slightly while pressed.
 struct CardPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

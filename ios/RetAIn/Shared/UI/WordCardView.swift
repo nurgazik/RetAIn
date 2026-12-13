@@ -101,7 +101,7 @@ struct WordCardView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle).weight(.semibold))
+                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .serif).bold()).foregroundStyle(Color.ink)   // D100
                 if word.typed == nil, let h = shownCard?.headword, h != word.word {
                     Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary)
                 }
@@ -177,7 +177,7 @@ struct WordCardView: View {
         VStack(alignment: .leading, spacing: 16) {
             if let pos = g.pos {
                 Text(Self.posName(pos)).font(.system(.body, design: .serif)).fontDesign(.serif).italic()
-                    .foregroundStyle(.tint).accessibilityAddTraits(.isHeader)
+                    .foregroundStyle(Color.inkSoft).accessibilityAddTraits(.isHeader)
             }
             ForEach(Array(g.senses.enumerated()), id: \.offset) { n, s in
                 sense(g.senses.count > 1 ? n + 1 : nil, s, key: g.first + n)
@@ -192,15 +192,20 @@ struct WordCardView: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             if let n { Text("\(n).").font(.body.monospacedDigit()).foregroundStyle(.secondary) }
             VStack(alignment: .leading, spacing: 6) {
-                Text(gloss(s)).font(.body)
+                Text(gloss(s)).font(.body).foregroundStyle(Color.ink)
                 if let synonyms = s.synonyms, !synonyms.isEmpty {   // D92: tap one for its meaning; add it from there
                     SynonymRow(words: synonyms, from: shownCard?.headword ?? word.word, saved: savedWords) { savedWords.insert($0) }
                 }
                 let open = moreExamples.contains(key)
                 VStack(alignment: .leading, spacing: 12) {   // room between examples: each is its own sentence
                     ForEach(open ? s.examples : Array(s.examples.prefix(1)), id: \.self) { e in
-                        Text(Self.marked(e, shownCard?.headword ?? word.word)).font(.subheadline.italic()).foregroundStyle(Color.inkSoft)
+                        Text(Self.marked(e, shownCard?.headword ?? word.word)).font(.system(.body, design: .serif))
+                            .foregroundStyle(Color.ink).lineSpacing(3)
                     }
+                }
+                .padding(.leading, 14)   // D100: a sentence in New York beside a highlighter bar, as in the sketch
+                .overlay(alignment: .leading) {
+                    Capsule().fill(Color.highlighter).frame(width: 3).accessibilityHidden(true)
                 }
                 .padding(.top, 6)
                 if !open, s.examples.count > 1 {
@@ -244,15 +249,15 @@ struct WordCardView: View {
                 .fullScreenCover(isPresented: $watching) {
                     SafariView(url: PlayPhrase.searchURL(shownCard?.headword ?? word.word)) { watching = false }.ignoresSafeArea()
                 }
-            HStack {   // the status buttons split the width
+            HStack {   // the status actions split the width, as plain text (D100: one bordered or filled button here)
                 if !word.isUnverified, word.status == "learning" {
-                    Button("Mark as retained") { onStatus("retained") }.buttonStyle(FlatButtonStyle(height: 48))
+                    Button("Mark as retained") { onStatus("retained") }.buttonStyle(TextButtonStyle())
                 }
                 if word.status == "retained" {  // D71: back into practice, starting over like a new word
-                    Button("Retain again") { onStatus("learning") }.buttonStyle(FlatButtonStyle(height: 48))
+                    Button("Retain again") { onStatus("learning") }.buttonStyle(TextButtonStyle())
                         .accessibilityIdentifier("learn-again")
                 }
-                Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(FlatButtonStyle(kind: .destructive, height: 48))
+                Button("Delete", role: .destructive) { onStatus("deleted") }.buttonStyle(TextButtonStyle(destructive: true))
                     .accessibilityIdentifier("delete-word")
             }
         }
