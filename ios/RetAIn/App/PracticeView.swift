@@ -3,9 +3,9 @@ import SwiftUI
 /// Daily practice (D53, D56, D60; diagrams/flow-daily-session.md, flow-fill-in-the-word.md, flow-hangman.md,
 /// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 15 exercises, each turn the
 /// exercise least done today (D99; ties fill-in → hangman → use it, so alone it cycles), an end screen, then Keep going
-/// in turns of 3. Below it, one card per exercise starts
-/// that exercise alone (D98, amends D86), in rounds of 5 with a checkpoint between them; its answers count toward the
-/// same 15. No list of today's words (D86).
+/// in turns of 3. The tab shows today's goal on top, then the two ways to reach it: Mixed practice (the session,
+/// recommended) and "Or pick one", a row per exercise that starts it alone (D98, amends D86), in rounds of 5 with a
+/// checkpoint between them; its answers count toward the same 15. No list of today's words (D86).
 /// One list, no limit (D66): every learning word, due ones first. Each exercise claims its own rounds of 5 (D79), so the
 /// three usually see different words; the session takes one word at a time from each.
 enum PracticeExercise: String, Hashable {
@@ -168,7 +168,7 @@ struct PracticeView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.paper.ignoresSafeArea())
-                .navigationTitle(r == .session ? "Today's practice" : "Practice")
+                .navigationTitle(r == .session ? "Mixed practice" : "Practice")
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             }
             .onChange(of: route) { _, now in if now == nil { reset() } }   // back by button, swipe or code
@@ -195,11 +195,20 @@ struct PracticeView: View {
             ContentUnavailableView("Nothing to practise", systemImage: "checkmark.seal",
                                    description: Text("Add words in the Words tab."))
         } else {
-            ScrollView {   // today's practice first, then one card per exercise (D98)
+            // Today's goal owns the screen; below it the two ways to reach it, which both count (D98).
+            let s = DailySession(practice: set)
+            ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    sessionCard(DailySession(practice: set))
-                    Text("PRACTISE ONE EXERCISE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 16)
-                    ForEach(DailySession.cycle, id: \.self) { exerciseCard($0, set) }
+                    goalHeader(s).padding(.bottom, 8)
+                    sessionCard(s)
+                    Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 16)
+                    VStack(spacing: 0) {
+                        ForEach(Array(DailySession.cycle.enumerated()), id: \.element) { i, kind in
+                            if i > 0 { Divider().overlay(Color.ink.opacity(0.25)).padding(.leading, 62) }
+                            exerciseRow(kind, set, today: s.done(kind))
+                        }
+                    }
+                    .paperCard()
                     if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
                 }
                 .padding()
@@ -502,8 +511,9 @@ struct PracticeView: View {
 
     // MARK: the tab: today's practice (D85) and one exercise (D98)
 
-    /// One exercise alone (D98): the whole card is the button, so today's practice keeps the only primary button.
-    private func exerciseCard(_ kind: PracticeExercise, _ set: PracticeSet) -> some View {
+    /// One exercise alone (D98): a row of the "Or pick one" card; the whole row is the button, so Mixed practice keeps
+    /// the only primary button. `today` (its answers today) ties it to the goal above.
+    private func exerciseRow(_ kind: PracticeExercise, _ set: PracticeSet, today: Int) -> some View {
         let open = kind.available(set)
         return Button { Task { await start(kind) } } label: {
             HStack(spacing: 12) {
@@ -511,7 +521,11 @@ struct PracticeView: View {
                     .font(.body.weight(.semibold)).foregroundStyle(Color.brandText)
                     .frame(width: 30).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(kind.title).font(.headline)
+                    HStack(alignment: .firstTextBaseline) {   // the count on the title line leaves the subtitle its width
+                        Text(kind.title).font(.headline)
+                        Spacer(minLength: 8)
+                        if open && today > 0 { Text("\(today) today").font(.footnote).foregroundStyle(.secondary) }
+                    }
                     Text(subtitle(kind, set, open: open)).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -519,9 +533,9 @@ struct PracticeView: View {
                 else if open { Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(Color.brandText) }
                 else { Image(systemName: "checkmark").foregroundStyle(.green) }
             }
-            .padding(.vertical, 16).padding(.leading, 20).padding(.trailing, 14)
+            .padding(.vertical, 14).padding(.leading, 20).padding(.trailing, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .paperCard()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(!open || preparing)
         .accessibilityIdentifier("exercise-\(kind.rawValue)")
@@ -551,22 +565,39 @@ struct PracticeView: View {
         .padding().frame(maxHeight: .infinity)
     }
 
-    /// Today's practice (D85): its goal and progress, or done with Keep going.
-    private func sessionCard(_ s: DailySession) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("TODAY'S PRACTICE").font(.caption.bold()).foregroundStyle(.secondary)
+    /// Today's goal (D85), above both ways to reach it: every answer counts, mixed or one exercise alone (D98).
+    /// Not a card, so it reads as the screen's heading rather than one more option.
+    private func goalHeader(_ s: DailySession) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("TODAY").font(.caption.bold()).foregroundStyle(.secondary)
             if s.reached {
                 Label(s.open == 0 ? "That's everything for today" : "Done for today", systemImage: "checkmark.seal.fill")
                     .font(.title2.bold()).foregroundStyle(.green)
                 Text("\(s.done) exercise\(s.done == 1 ? "" : "s") today").font(.callout).foregroundStyle(.secondary)
+            } else {
+                Text(s.done == 0 ? "\(s.goal) exercises · about \(s.minutes) min" : "\(s.done) of \(s.goal) exercises")
+                    .font(.title2.bold())
+                InkProgress(value: Double(s.done), total: Double(s.goal)).accessibilityIdentifier("session-progress")
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Mixed practice (D85, D99): the recommended way to the goal; it picks the exercise least done today.
+    private func sessionCard(_ s: DailySession) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Mixed practice").font(.title3.bold())
+                Text(s.open == 0 ? "Nothing left to practise today" : "We pick the next exercise for you")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            if s.reached {
                 if s.open > 0 {
                     Button { startSession() } label: { Text("Keep going").frame(maxWidth: .infinity) }
                         .buttonStyle(ChunkyButtonStyle(kind: .secondary)).accessibilityIdentifier("session-start")
                 }
             } else {
-                Text("\(s.goal) exercises · about \(s.minutes) min").font(.title2.bold())
-                Text("Fill in, guess, then use it: one word each, in turn").font(.callout).foregroundStyle(.secondary)
-                InkProgress(value: Double(s.done), total: Double(s.goal)).accessibilityIdentifier("session-progress")
                 Button { startSession() } label: {
                     Text(s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)").frame(maxWidth: .infinity)
                 }

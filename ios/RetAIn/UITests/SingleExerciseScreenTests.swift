@@ -24,7 +24,7 @@ final class SingleExerciseScreenTests: XCTestCase {
 
         hangman.tap()
         XCTAssertTrue(app.staticTexts["HANGMAN"].waitForExistence(timeout: 45), "hangman didn't open from its card")
-        XCTAssertFalse(app.navigationBars["Today's practice"].exists, "opened today's practice, not the one exercise")
+        XCTAssertFalse(app.navigationBars["Mixed practice"].exists, "opened mixed practice, not the one exercise")
         shot("02-hangman")
         app.answerPracticeCard("hangman")
         // Still hangman: its next word, the checkpoint between rounds, or back on the tab when it has nothing left.
