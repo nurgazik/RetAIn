@@ -23,7 +23,9 @@ final class SingleExerciseScreenTests: XCTestCase {
         guard hangman.isEnabled else { throw XCTSkip("hangman has nothing left today on this account") }
 
         hangman.tap()
-        XCTAssertTrue(app.staticTexts["exercise-header-hangman"].waitForExistence(timeout: 45), "hangman didn't open from its card")
+        XCTAssertTrue(app.buttons["hangman-key-e"].waitForExistence(timeout: 45), "hangman didn't open from its card")
+        XCTAssertTrue(app.navigationBars["Hangman"].exists, "the screen isn't titled with the exercise")
+        XCTAssertFalse(app.staticTexts["exercise-header-hangman"].exists, "the small name shows under the title too")
         XCTAssertFalse(app.navigationBars["Today’s shuffle"].exists, "opened today's shuffle, not the one exercise")
         // The score by the progress stroke, not the old chip (founder's Figma pick, 2026-12-14).
         XCTAssertTrue(app.buttons["exercise-score"].exists, "no score beside the progress stroke")
@@ -32,7 +34,7 @@ final class SingleExerciseScreenTests: XCTestCase {
         shot("02-hangman")
         app.answerPracticeCard("hangman")
         // Still hangman: its next word, the checkpoint between rounds, or back on the tab when it has nothing left.
-        let landed = app.staticTexts["exercise-header-hangman"].waitForExistence(timeout: 20) || app.buttons["next-round"].exists
+        let landed = app.buttons["hangman-key-e"].waitForExistence(timeout: 20) || app.buttons["next-round"].exists
             || start.exists
         XCTAssertTrue(landed, "nowhere to go after the game")
         shot("03-after-one-game")

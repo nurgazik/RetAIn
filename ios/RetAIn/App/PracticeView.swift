@@ -176,7 +176,8 @@ struct PracticeView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.paper.ignoresSafeArea())
-                .navigationTitle(r == .session ? "Today’s shuffle" : "Practice")   // no chip: the score sits by the bar
+                // One exercise alone: its name, small (long names don't fit a large title); the session: its own.
+                .navigationTitle(Self.title(r)).navigationBarTitleDisplayMode(r == .session ? .large : .inline)
             }
             .onChange(of: route) { _, now in if now == nil { reset() } }   // back by button, swipe or code
             .task { await load() }
@@ -217,14 +218,14 @@ struct PracticeView: View {
         }
     }
 
-    /// One exercise alone (D98): its words one by one, the checkpoint between rounds. The bar is today's 15, which
-    /// its answers count toward as the session's do.
+    /// One exercise alone (D98): its words one by one, the checkpoint between rounds. The bar is this exercise's share
+    /// of today's goal (its 5, D101), the same as its stroke on the tile; past it, it stays full (free practice).
     @ViewBuilder private func exerciseScreen(_ exercise: PracticeExercise) -> some View {
         if let set, shown == nil, exercise.next(set.items, day: set.day) == nil, exercise.more(set) > 0 {
             checkpoint(set, exercise)
         } else if let set, let i = shown ?? exercise.next(set.items, day: set.day) {
             let s = DailySession(practice: set)
-            exerciseBody(exercise, set, i, progress: (min(s.done, s.goal), max(s.goal, 1)))
+            exerciseBody(exercise, set, i, progress: (s.counted(exercise), max(s.target(exercise), 1)))
         } else {
             Color.clear.task { leave() }   // nothing left in this exercise: back to the tab
         }
@@ -246,6 +247,11 @@ struct PracticeView: View {
         } else {
             ProgressView("Getting your next words…")
         }
+    }
+
+    /// A pushed screen's title: the session's name, or the one exercise's.
+    private static func title(_ r: Route) -> String {
+        switch r { case .session: "Today’s shuffle"; case .one(let kind): kind.title }
     }
 
     /// The bar: towards the 15, then towards the end of the Keep-going cycle of 3.
@@ -276,6 +282,9 @@ struct PracticeView: View {
                             case .hangman: hangmanCard(set.items[i])
                             }
                         }
+                        // The small name over the card only in the session, where it says which one came up; alone,
+                        // the title says it.
+                        .environment(\.exerciseLabelShown, route == .session)
                         .id("\(exercise.rawValue)-\(set.items[i].wordId)")   // a new card is a new page (D88)
                         .transition(reduceMotion ? .opacity : .asymmetric(
                             insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -1073,11 +1082,17 @@ struct YourNote: View {
     }
 }
 
-/// An exercise's name over its card (D100; the fill-in sketch): its drawing small, then the name.
+/// An exercise's name over its card (D100; the fill-in sketch): its drawing small, then the name. Shown in the
+/// session only; one exercise alone has its name as the screen's title (2026-12-14).
 struct ExerciseLabel: View {
     let kind: PracticeExercise
+    @Environment(\.exerciseLabelShown) private var shown
 
     var body: some View {
+        if shown { label }
+    }
+
+    private var label: some View {
         HStack(spacing: 8) {
             Image(kind.illustration).resizable().scaledToFit().frame(width: 46, height: 32).accessibilityHidden(true)
             Text(kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(Color.inkSoft)
@@ -1107,5 +1122,14 @@ struct VerdictTitle: View {
             Text(title).font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)   // wraps, never "…"
         }
+    }
+}
+
+private struct ExerciseLabelShownKey: EnvironmentKey { static let defaultValue = true }
+extension EnvironmentValues {
+    /// Whether an exercise shows its small name over its card (the session) or not (one exercise alone).
+    var exerciseLabelShown: Bool {
+        get { self[ExerciseLabelShownKey.self] }
+        set { self[ExerciseLabelShownKey.self] = newValue }
     }
 }
