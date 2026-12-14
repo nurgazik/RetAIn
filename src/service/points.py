@@ -1,10 +1,10 @@
-"""Points (D76): XP, a score that only goes up and is never spent (a currency comes later, as its own ledger).
-Worked out from the facts when asked (answers, hangman games, reads), like every stat (D74): nothing is stored,
-so changing a number below rescores all history. See docs/points-research.md."""
+"""Points (D76, D101): XP, a score that only goes up and is never spent (a currency comes later, as its own ledger).
+XP is earned only inside the daily goal, 5 of each exercise (D101): each exercise's first 5 words a day; past them is
+free practice. Reads and the day's first activity earn nothing (they still count for the streak, D74). Worked out from
+the answers and hangman games when asked, like every stat (D74): nothing is stored, so changing a number below
+rescores all history. See docs/points-research.md."""
 from collections import defaultdict
 from datetime import date, timedelta
-
-from . import stats
 
 XP = {   # placeholder numbers (D76): change here, history follows
     # "Use it or explain it" (D78): pay for what the answer proves. A sentence with no hint proves recall + use;
@@ -14,10 +14,10 @@ XP = {   # placeholder numbers (D76): change here, history follows
     "write-hinted": {"natural": 10, "could-be-better": 6, "wrong": 2},
     "fill": {"clean": 12, "hint": 7, "wrong": 5, "both": 3},      # judged on the first try; one miss = three
     "hangman": {"won": 6, "per_wrong": 1, "hint": 2},             # never below 0; a lost game is 0
-    "read": 5,                                                    # once per piece, wherever it was read
-    "day": 10,                                                    # the day's first read or answer (D74's rule)
 }
-FULL_WORDS = 5   # per exercise per day; from the 6th word that exercise's XP is halved (rounded up)
+FULL_WORDS = 5   # per exercise per day: the daily goal's share (D101); from the 6th word, free practice (0 XP)
+# A perfect day (D101): every one of the goal's answers at its exercise's top score.
+PERFECT_DAY = FULL_WORDS * (XP["fill"]["clean"] + XP["hangman"]["won"] + XP["write"]["natural"])
 
 
 def fill_xp(tries: list) -> int | None:
@@ -42,9 +42,9 @@ def hangman_xp(game: dict) -> int:
     return max(0, h["won"] - h["per_wrong"] * game["wrong"] - h["hint"] * bool(game["hint"]))
 
 
-def halved(xps: list) -> list:
-    """An exercise's words on one day, in the order they were first tried → XP after the 6th-word halving."""
-    return [x if n < FULL_WORDS else (x + 1) // 2 for n, x in enumerate(xps)]
+def capped(xps: list) -> list:
+    """An exercise's words on one day, in the order they were first tried → XP: the first FULL_WORDS pay, the rest 0."""
+    return [x if n < FULL_WORDS else 0 for n, x in enumerate(xps)]
 
 
 def by_day(con, user_id: str) -> dict:
@@ -71,21 +71,19 @@ def by_day(con, user_id: str) -> dict:
 
     out = defaultdict(int)
     for (day, _), rows in done.items():
-        out[day] += sum(halved([x for _, x in sorted(rows)]))
-    for (day,) in con.execute("SELECT MIN(day) FROM events WHERE user_id=? AND kind='open' AND piece_id IS NOT NULL "
-                              "GROUP BY piece_id", (user_id,)):
-        out[day] += XP["read"]
-    for day in stats.active_days(con, user_id):
-        out[day] += XP["day"]
-    return dict(out)
+        out[day] += sum(capped([x for _, x in sorted(rows)]))
+    return {d: x for d, x in out.items() if x > 0}
 
 
 def summary(con, user: dict) -> dict:
-    """Today against the best day (Practice's counter), this week (from Monday) and all-time (Profile)."""
+    """Today against the best day (Practice's card), whether today is perfect, this week (from Monday), all-time and
+    the count of perfect days (Profile, D101)."""
     days, today = by_day(con, user["id"]), user["day"]
     monday = (date.fromisoformat(today) - timedelta(days=date.fromisoformat(today).weekday())).isoformat()
     best = max(sorted(days.items()), key=lambda kv: kv[1], default=None)   # the earliest of equal days
     return {"day": today, "today": days.get(today, 0),
             "best": {"day": best[0], "xp": best[1]} if best else None,
             "week": sum(x for d, x in days.items() if monday <= d <= today),
-            "total": sum(days.values())}
+            "total": sum(days.values()),
+            "perfect": days.get(today, 0) >= PERFECT_DAY,
+            "perfect_days": sum(x >= PERFECT_DAY for x in days.values())}

@@ -1,5 +1,5 @@
-"""Points (D76): the XP table per exercise, the 6th-word halving, the daily bonus, reads once per piece, and the
-summary (today, best day, week, all-time) worked out from the logs."""
+"""Points (D76, D101): the XP table per exercise, XP only for each exercise's first 5 words a day (no reads, no daily
+bonus), perfect days, and the summary (today, best day, week, all-time) worked out from the logs."""
 from datetime import datetime, timedelta, timezone
 
 from test_practice import stubs, today  # noqa: F401  (pytest fixture + helper)
@@ -47,24 +47,25 @@ def test_use_it_or_explain_it_earns_once_per_word_per_day(client, stubs):
     a = today(client)["items"][0]
     client.post("/v1/practice/write", json={"word_id": a["word_id"], "answer": "to make stronger"})
     r = client.post("/v1/practice/write", json={"word_id": a["word_id"], "answer": f"They {a['word']} it."}).json()
-    assert r["points"]["today"] == 10 + 10      # the day's first answer + the explanation; the sentence after it: 0
+    assert r["points"]["today"] == 10           # the explanation; the sentence after it: 0
 
 
-def test_from_the_sixth_word_an_exercise_pays_half():
-    from service.points import halved
-    assert halved([12] * 7) == [12] * 5 + [6, 6]
-    assert halved([7] * 6)[-1] == 4                                  # rounded up
+def test_past_the_fifth_word_an_exercise_pays_nothing():
+    """D101: an exercise's first 5 words a day are the goal's share; from the 6th, free practice."""
+    from service.points import PERFECT_DAY, capped
+    assert capped([12] * 7) == [12] * 5 + [0, 0]
+    assert PERFECT_DAY == 5 * (12 + 6 + 15) == 165
 
 
 # ---------------------------------------------------------------- through the service
 
-def test_answers_carry_the_days_points_and_the_daily_bonus_comes_once(client, stubs):
+def test_answers_carry_the_days_points_with_no_daily_bonus(client, stubs):
     assert pts(client)["today"] == 0
     a, b = today(client)["items"][:2]
     r = client.post("/v1/practice/fill", json={"word_id": a["word_id"], "answer": a["word"]}).json()
-    assert r["points"]["today"] == 10 + 12                           # the day's first answer + a clean fill-in
+    assert r["points"]["today"] == 12                                # a clean fill-in, nothing for the day's first
     r = client.post("/v1/practice/write", json={"word_id": b["word_id"], "answer": f"They {b['word']} it."}).json()
-    assert r["points"]["today"] == 10 + 12 + 15                      # no second bonus
+    assert r["points"]["today"] == 12 + 15
     assert pts(client) == r["points"]
 
 
@@ -73,36 +74,56 @@ def test_a_resent_answer_adds_nothing(client, stubs):
     for _ in range(2):  # a lost reply, sent again
         client.post("/v1/practice/fill", json={"word_id": a["word_id"], "answer": a["word"]})
         client.post("/v1/practice/write", json={"word_id": b["word_id"], "answer": f"They {b['word']} it."})
-    assert pts(client)["today"] == 10 + 12 + 15
+    assert pts(client)["today"] == 12 + 15
 
 
 def test_a_wrong_fill_in_scores_only_once_solved(client, stubs):
     a = today(client)["items"][0]
     r = client.post("/v1/practice/fill", json={"word_id": a["word_id"], "answer": "nope"}).json()
-    assert r["points"]["today"] == 10                                # answered (bonus), not yet solved
+    assert r["points"]["today"] == 0                                 # answered, not yet solved
     r = client.post("/v1/practice/fill", json={"word_id": a["word_id"], "answer": a["word"]}).json()
-    assert r["points"]["today"] == 10 + 5
+    assert r["points"]["today"] == 5
 
 
-def test_the_sixth_word_of_an_exercise_pays_half(client, stubs):
+def test_the_sixth_word_of_an_exercise_is_free_practice(client, stubs):
     items = today(client)["items"] + client.post("/v1/practice/round", json={}).json()["items"][5:]
     for i in items[:6]:
         client.post("/v1/practice/fill", json={"word_id": i["word_id"], "answer": i["word"]})
-    assert pts(client)["today"] == 10 + 5 * 12 + 6
+    assert pts(client)["today"] == 5 * 12                            # the 6th: 0
     client.post("/v1/practice/write", json={"word_id": items[0]["word_id"], "answer": f"They {items[0]['word']} it."})
-    assert pts(client)["today"] == 10 + 5 * 12 + 6 + 15              # each exercise has its own five
+    assert pts(client)["today"] == 5 * 12 + 15                       # each exercise has its own five
 
 
-def test_a_read_pays_once_per_piece(client):
+def test_a_read_earns_nothing(client):
     pid = piece(client)
-    yesterday = datetime.now(timezone.utc) - timedelta(days=1)
-    client.post("/v1/events", json={"events": [ev("open", at=yesterday, surface="reader", piece_id=pid),
-                                               ev("open", surface="reader", piece_id=pid)]})  # read again today
+    client.post("/v1/events", json={"events": [ev("open", surface="reader", piece_id=pid)]})
+    assert pts(client)["today"] == 0 and pts(client)["best"] is None  # it still counts for the streak (test_stats)
+
+
+def test_a_perfect_day_is_every_answer_at_the_top(client, stubs):
+    items = today(client)["items"][:5]
+    for i in items:
+        client.post("/v1/practice/fill", json={"word_id": i["word_id"], "answer": i["word"]})
+        client.post("/v1/practice/write", json={"word_id": i["word_id"], "answer": f"They {i['word']} it."})
+    assert pts(client)["perfect"] is False                           # hangman still to do
+    for i in items[:4]:
+        client.post("/v1/practice/hangman", json={"word_id": i["word_id"], "guesses": list(dict.fromkeys(i["word"]))})
+    last = items[4]
+    client.post("/v1/practice/hangman", json={"word_id": last["word_id"], "guesses": ["q"] + list(dict.fromkeys(last["word"]))})
     p = pts(client)
-    assert p["today"] == 10                                          # today's bonus only: the piece paid yesterday
-    assert p["total"] == (10 + 5) + 10
-    assert p["best"]["xp"] == 15 and p["best"]["day"] < p["day"]
+    assert p["today"] == 164 and p["perfect"] is False and p["perfect_days"] == 0   # one wrong letter: not perfect
+
+
+def test_five_of_each_at_the_top_is_a_perfect_day(client, stubs):
+    for i in today(client)["items"][:5]:
+        client.post("/v1/practice/fill", json={"word_id": i["word_id"], "answer": i["word"]})
+        client.post("/v1/practice/write", json={"word_id": i["word_id"], "answer": f"They {i['word']} it."})
+        client.post("/v1/practice/hangman", json={"word_id": i["word_id"], "guesses": list(dict.fromkeys(i["word"]))})
+    p = pts(client)
+    assert (p["today"], p["perfect"], p["perfect_days"]) == (165, True, 1)
+    assert p["best"]["xp"] == 165
 
 
 def test_no_activity_no_points(client):
-    assert pts(client) == {"day": pts(client)["day"], "today": 0, "best": None, "week": 0, "total": 0}
+    assert pts(client) == {"day": pts(client)["day"], "today": 0, "best": None, "week": 0, "total": 0,
+                           "perfect": False, "perfect_days": 0}
