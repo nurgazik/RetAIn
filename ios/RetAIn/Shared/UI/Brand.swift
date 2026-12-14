@@ -21,6 +21,8 @@ extension Color {
     static let brandText = pair(0x2B4C7E, 0x9DBCF0)    // ink blue as text or line work on paper
     static let highlighter = pair(0xF5CF4A, 0xD9B43A)  // the accent: progress, highlights
     static let highlighterSoft = pair(0xFBEDB3, 0x5A4C1E) // a pale wash of it
+    static let highlighterDeep = pair(0xE2B52A, 0xB8952B) // the highlighter stroke's second pass (HighlighterProgress)
+    static let pencil = pair(0xD3CAB6, 0x4A453A)        // the pencil line under the highlighter stroke
     static let onHighlighter = pair(0x1E2A3B, 0x1B1915) // text on highlighter: dark in both modes
     static let washDone = pair(0xFFF8E1, 0x332D1C)      // Today's shuffle at the goal (founder's frame, 2026-12-14)
     static let washBest = pair(0xF7EED1, 0x3D3520)      // … and on a new best day: a shade deeper
@@ -302,23 +304,58 @@ extension View {
     }
 }
 
-/// A thin progress bar: a pale track filled with highlighter; it glides with the move spring (D88).
-struct InkProgress: View {
+/// The exercises' progress (founder's pick, Figma retain-024 concept 1, 2026-12-14): a highlighter swipe along a pencil
+/// line, with a chisel tip and a lighter second pass inside, instead of a plain bar. It grows with the move spring (D88).
+struct HighlighterProgress: View {
     let value: Double
     let total: Double
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
-        GeometryReader { geo in
-            let share = total > 0 ? min(max(value / total, 0), 1) : 0
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.track)
-                Capsule().fill(Color.highlighter).frame(width: max(geo.size.width * share, share > 0 ? 8 : 0))
+        let share = total > 0 ? min(max(value / total, 0), 1) : 0
+        ZStack {
+            PencilLine().stroke(Color.pencil, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+            HighlighterSwipe(share: share, inner: false).fill(Color.highlighter)
+            HighlighterSwipe(share: share, inner: true).fill(Color.highlighterDeep.opacity(0.3))
+        }
+        .frame(height: 20)
+        .animation(Motion.move(reduce), value: share)
+        .accessibilityElement()
+        .accessibilityLabel("Today's progress")
+        .accessibilityValue("\(Int(value)) of \(Int(total))")
+    }
+
+    /// The faint line the stroke runs along, a little uneven, as drawn by hand.
+    private struct PencilLine: Shape {
+        func path(in r: CGRect) -> Path {
+            Path { p in
+                p.move(to: .init(x: 2, y: 14))
+                p.addCurve(to: .init(x: r.width - 2, y: 13.8), control1: .init(x: r.width * 0.3, y: 13.2),
+                           control2: .init(x: r.width * 0.6, y: 14.8))
             }
         }
-        .frame(height: 8)
-        .animation(Motion.move(reduce), value: value)
-        .accessibilityElement()
-        .accessibilityValue("\(Int(value)) of \(Int(total))")
+    }
+
+    /// The swipe, as wide as the share: square start, slanted chisel end. inner: the lighter pass inside it.
+    private struct HighlighterSwipe: Shape {
+        var share: Double
+        let inner: Bool
+        var animatableData: Double { get { share } set { share = newValue } }
+
+        func path(in r: CGRect) -> Path {
+            guard share > 0 else { return Path() }
+            let w = min(r.width - 2, max(14, r.width * share)), t: CGFloat = 3, b: CGFloat = 17
+            return Path { p in
+                if inner {
+                    p.move(to: .init(x: 4, y: t + 3)); p.addLine(to: .init(x: w * 0.7, y: t + 2.2))
+                    p.addLine(to: .init(x: w * 0.72, y: b - 3.5)); p.addLine(to: .init(x: 3.5, y: b - 3))
+                } else {
+                    p.move(to: .init(x: 1.5, y: t + 1.5)); p.addLine(to: .init(x: w - 2, y: t))
+                    p.addLine(to: .init(x: w, y: b - 1)); p.addLine(to: .init(x: 0.5, y: b))
+                    p.addCurve(to: .init(x: 1.5, y: t + 1.5), control1: .init(x: -0.3, y: b - 5), control2: .init(x: 0.3, y: t + 5))
+                }
+                p.closeSubpath()
+            }
+        }
     }
 }

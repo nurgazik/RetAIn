@@ -171,8 +171,7 @@ struct PracticeView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.paper.ignoresSafeArea())
-                .navigationTitle(r == .session ? "Today’s shuffle" : "Practice")
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
+                .navigationTitle(r == .session ? "Today’s shuffle" : "Practice")   // no chip: the score sits by the bar
             }
             .onChange(of: route) { _, now in if now == nil { reset() } }   // back by button, swipe or code
             .task { await load() }
@@ -250,12 +249,19 @@ struct PracticeView: View {
         return (min(s.done, s.goal), max(s.goal, 1))
     }
 
-    /// One exercise card under its progress bar; the same in a single exercise and in today's practice.
+    /// One exercise card under its progress row; the same in a single exercise and in today's practice. The row: the
+    /// highlighter stroke, then today's XP and the best day as on the shuffle card (founder's Figma pick, 2026-12-14;
+    /// replaces the top-right chip). A tap on the score opens Profile, as the chip's did.
     private func exerciseBody(_ exercise: PracticeExercise, _ set: PracticeSet, _ i: Int,
                               progress p: (done: Int, total: Int)) -> some View {
             VStack(spacing: 0) {
-                InkProgress(value: Double(p.done), total: Double(p.total))
-                    .padding(.horizontal).padding(.top, 4)
+                HStack(spacing: 14) {
+                    HighlighterProgress(value: Double(p.done), total: Double(p.total))
+                    Button(action: openProfile) { ExerciseScore(points: points, gained: gained) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("exercise-score")
+                }
+                .padding(.horizontal).padding(.top, 4)
                 ScrollViewReader { proxy in
                     ScrollView {
                         Group {
@@ -569,7 +575,7 @@ struct PracticeView: View {
         let action = s.reached ? "Keep going" : s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)"
         let xp = points?.today ?? 0
         let best = points?.best
-        let newBest = best != nil && best?.day == points?.day && xp > 0
+        let newBest = Points.isNewBest(points)
         let wash: Color = !s.reached ? .card : newBest ? .washBest : .washDone
         let art = !s.reached ? "illo-mixed" : newBest ? "illo-shuffle-best" : "illo-shuffle-done"
         return Button { startSession() } label: {
@@ -737,10 +743,6 @@ struct PracticeView: View {
             update(item.wordId) { $0.attempts.hangman = .init(correct: r.won ? 1 : 0, verdict: nil, reason: nil, fix: nil,
                                                              answer: String(game.guesses)) }
         } catch { inputError = error.localizedDescription }
-    }
-
-    private var chip: some View {
-        PointsChip(points: points, gained: gained, action: openProfile)
     }
 
     /// An answer's reply carries the day's XP (D76): show what it added, then settle.
@@ -954,11 +956,43 @@ private struct TodayXP: View {
     }
 }
 
+extension Points {
+    /// Today is the best day (the server picks the earliest of equal days, so a tie is not one) and has XP.
+    static func isNewBest(_ p: Points?) -> Bool { p.map { $0.best?.day == $0.day && $0.today > 0 } ?? false }
+}
+
+/// The exercises' score (founder's Figma pick, 2026-12-14): today's XP and the best-day medal, as on the shuffle card,
+/// smaller. After an answer, what it added ("+12") rises in beside it and fades (D88, as the chip's did). A new best
+/// day: the medal carries today's number, tagged, and the XP number drops, as on the card.
+private struct ExerciseScore: View {
+    let points: Points?
+    let gained: Int?
+
+    var body: some View {
+        let xp = points?.today ?? 0
+        let newBest = Points.isNewBest(points)
+        HStack(spacing: 10) {
+            if let gained {
+                Text("+\(gained)").font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandText)
+                    .transition(.asymmetric(insertion: .offset(y: 8).combined(with: .opacity),
+                                            removal: .offset(y: -6).combined(with: .opacity)))
+            }
+            if !newBest { TodayXP(xp: xp) }
+            if let best = points?.best { RecordMedal(xp: newBest ? xp : best.xp, isNew: newBest, scale: 0.82) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(points.map { p in newBest ? "\(p.today) XP today, a new best day"
+                                         : "\(p.today) XP today" + (p.best.map { ", best day \($0.xp)" } ?? "") } ?? "XP")
+        .accessibilityHint("Opens Profile")
+    }
+}
+
 /// The best day's XP as a medal (D76): a white disc on two highlighter ribbons. On a new best day it carries today's
 /// number, with a sparkle and a "new best" tag beside it.
 private struct RecordMedal: View {
     let xp: Int
     let isNew: Bool
+    var scale: CGFloat = 1   // the exercises' score row draws it smaller
 
     var body: some View {
         HStack(spacing: 12) {
@@ -971,6 +1005,7 @@ private struct RecordMedal: View {
                     .minimumScaleFactor(0.7).lineLimit(1).frame(width: 26).padding(.top, 9)
             }
             .frame(width: 34, height: 44)
+            .scaleEffect(scale).frame(width: 34 * scale, height: 44 * scale)
             if isNew {
                 Text("new best").font(.caption.weight(.semibold)).foregroundStyle(Color.onHighlighter)
                     .padding(.horizontal, 6).padding(.vertical, 1)
@@ -978,7 +1013,7 @@ private struct RecordMedal: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            if isNew { Sparkle().fill(Color.ink).frame(width: 12, height: 12).offset(x: 36) }
+            if isNew { Sparkle().fill(Color.ink).frame(width: 12, height: 12).offset(x: 34 * scale + 2) }
         }
     }
 

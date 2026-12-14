@@ -98,32 +98,3 @@ struct ProfileView: View {
     private static let utc: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = .gmt; return c }()
 }
 
-/// Practice's counter (D76): today's XP against the best day; a "+12" flashes beside it when an answer adds XP.
-/// Tapping it opens Profile.
-struct PointsChip: View {
-    let points: Points?
-    let gained: Int?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if let gained {   // D88: "+N" rises in and fades; no haptic (the answer already had one)
-                    Text("+\(gained)").fontWeight(.semibold).foregroundStyle(Color.brandText)
-                        .transition(.asymmetric(insertion: .offset(y: 8).combined(with: .opacity),
-                                                removal: .offset(y: -6).combined(with: .opacity)))
-                }
-                Text(label).foregroundStyle(.primary)
-                    .contentTransition(.numericText(value: Double(points?.today ?? 0)))   // the total rolls
-            }
-            .font(.subheadline.monospacedDigit())
-        }
-        .accessibilityIdentifier("points-chip")
-        .accessibilityLabel(points.map { "\($0.today) XP today, best day \($0.best?.xp ?? 0)" } ?? "XP")
-    }
-
-    private var label: String {
-        guard let p = points else { return "– XP" }
-        return "\(p.today) XP · best \(max(p.best?.xp ?? 0, p.today))"
-    }
-}

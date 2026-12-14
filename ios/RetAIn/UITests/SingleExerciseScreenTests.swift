@@ -25,6 +25,10 @@ final class SingleExerciseScreenTests: XCTestCase {
         hangman.tap()
         XCTAssertTrue(app.staticTexts["exercise-header-hangman"].waitForExistence(timeout: 45), "hangman didn't open from its card")
         XCTAssertFalse(app.navigationBars["Today’s shuffle"].exists, "opened today's shuffle, not the one exercise")
+        // The score by the progress stroke, not the old chip (founder's Figma pick, 2026-12-14).
+        XCTAssertTrue(app.buttons["exercise-score"].exists, "no score beside the progress stroke")
+        XCTAssertTrue(app.buttons["exercise-score"].label.contains("XP today"), "the score doesn't say today's XP")
+        XCTAssertFalse(app.buttons["points-chip"].exists, "the XP chip is back inside the exercise")
         shot("02-hangman")
         app.answerPracticeCard("hangman")
         // Still hangman: its next word, the checkpoint between rounds, or back on the tab when it has nothing left.

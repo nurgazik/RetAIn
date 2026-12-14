@@ -1,7 +1,8 @@
 import XCTest
 
-/// XP (D76): Today's shuffle card shows today's XP against the best day (the founder's frame, 2026-12-14; the top-right
-/// chip lives on inside exercises), Profile has the numbers, and Settings opens from Profile. Read-only.
+/// XP (D76): Today's shuffle card shows today's XP against the best day (the founder's frame, 2026-12-14; inside
+/// exercises the score sits by the highlighter stroke, no chip anywhere), Profile has the numbers, and Settings opens
+/// from Profile. Read-only.
 /// Screenshots in /tmp/retain-points/.
 final class PointsScreenTests: XCTestCase {
     private let out = URL(fileURLWithPath: "/tmp/retain-points")
