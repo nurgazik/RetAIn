@@ -347,6 +347,9 @@ itself). Reading happens in a RetAIn sheet over the host app; a copy lands in My
   judge ~$0.0005 + occasional repair ≈ **$0.003 per transform**. A heavy reader at 10
   transforms/day ≈ $0.90/month; a light one at 2/day ≈ $0.18/month. Generation remains
   >90% of marginal cost.
+  *Amended 2026-12-14:* no longer true. Over the last 30 days practice is ~61% of model cost
+  and reading ~35%; a piece averages $0.0021 (n = 163) and an active user-day $0.006 (n = 1 real
+  user). Every model call, what's kept and what's thrown away: docs/unit-economics.md.
 
 **Success metric for the MVP test (P3, proposed — founder to set thresholds)**
 - TestFlight with the founder + ~5 advanced-ESL readers for two weeks (M9). Measure

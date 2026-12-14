@@ -47,6 +47,9 @@ in `spikes/`.
 - `docs/model-bakeoff.md` — rewrite-model evaluation record (6 models, 7 configs, the
   deliberation/word-discipline dose-response finding). Extend it when testing new models;
   harness is `src/bakeoff.py` (`python3 src/bakeoff.py <model-filter>`).
+- `docs/unit-economics.md` — every model call by trigger, what's kept on the shared word vs
+  thrown away, and cost per piece / per user-day from the `calls` ledger. Input to P2; extend
+  it when a model step is added or changed.
 - `diagrams/` — Mermaid diagrams of major architecture and product/UX moments, one file
   each, indexed in `diagrams/README.md`. Add one when a decision changes a flow; keep them current.
 - `src/evals/` — **standing model evals** (cheap × fast × quality) on the frozen golden set in
