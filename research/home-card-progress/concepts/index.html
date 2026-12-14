@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetAIn · home card progress concepts</title>
+<style>
+/* Look v2 tokens (ios/RetAIn/Shared/UI/Brand.swift, light) */
+:root{--paper:#FAF7F0;--card:#FFFFFF;--ink:#2B3A55;--inkSoft:#5F6878;--inkFaint:#9AA0AB;--hair:#E4DDCC;--track:#EAE4D6;
+--brand:#2B4C7E;--hl:#F5CF4A;--hlSoft:#FBEDB3;--doneWash:#FBF6E6;--blob:#DDE7F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:ui-serif,"New York",Georgia,serif}
+header{max-width:760px;margin:0 auto;padding:28px 20px 4px}
+header h1{font:700 28px/1.15 ui-serif,Georgia,serif;margin:0 0 8px}
+header p{margin:0 0 10px;color:var(--inkSoft)}
+section.concept{max-width:760px;margin:0 auto;padding:22px 20px 26px;border-top:1px solid var(--hair)}
+section h2{font:700 22px/1.2 ui-serif,Georgia,serif;margin:0 0 4px}
+section .why{color:var(--inkSoft);margin:0 0 6px}
+section .meta{font-size:13px;color:var(--inkFaint);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.state-label{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--inkFaint);margin:0 0 6px}
+/* the card */
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 2px rgba(43,58,85,.06),0 6px 18px rgba(43,58,85,.06);padding:14px 18px 18px;position:relative;min-height:262px}
+.card.done{background:var(--doneWash)}
+.illo{display:block;width:220px;height:110px;margin:0 auto 6px}
+.title{font:600 21px/1.2 ui-serif,Georgia,serif;margin:0 64px 6px 0}
+.line{font-size:14px;color:var(--inkSoft);margin:0 64px 0 0}
+.line b{color:var(--ink);font-weight:600}
+.disc{position:absolute;right:16px;bottom:18px;width:48px;height:48px;border-radius:50%;background:var(--brand);display:grid;place-items:center}
+.disc svg{width:22px;height:22px}
+.disc.check{background:var(--hl)}
+/* progress pieces */
+.segs{display:flex;gap:3px;margin:10px 64px 2px 0}
+.segs i{flex:1;height:7px;border-radius:4px;background:var(--track)}
+.segs i.on{background:var(--hl)}
+.ghost{position:relative;height:8px;border-radius:4px;background:var(--track);margin:14px 64px 4px 0}
+.ghost .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--hl)}
+.ghost .mark{position:absolute;top:-6px;width:2px;height:20px;background:var(--ink);border-radius:1px}
+.ghost .mark span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--inkSoft);white-space:nowrap}
+.ghost .mark.passed{background:var(--inkFaint)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 64px 0 0}
+.chip{font:500 13px/1 ui-serif,Georgia,serif;padding:5px 8px;border-radius:8px;background:var(--paper);color:var(--inkSoft)}
+.chip.hl{background:var(--hlSoft);color:var(--ink)}
+.chip.more{font-family:-apple-system,sans-serif;color:var(--inkFaint);background:none;padding-left:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:var(--hl);color:#1E2A3B;margin-left:6px;vertical-align:1px}
+.sentence{font:400 17px/1.35 ui-serif,Georgia,serif;margin:2px 64px 0 0;color:var(--ink)}
+.sentence em{font-style:normal;background:linear-gradient(transparent 58%,var(--hlSoft) 58%)}
+.path{display:block;margin:8px 0 0;width:calc(100% - 64px);height:36px}
+.ring{position:absolute;right:10px;bottom:12px;width:60px;height:60px}
+.note{font-size:13px;color:var(--inkSoft);background:#fff;border-radius:12px;padding:10px 12px;margin-top:14px;border:1px solid var(--hair)}
+.note b{color:var(--ink)}
+.baseline .card{opacity:.95}
+</style></head>
+<body>
+<header>
+  <h1>The home card: seven ways to show progress</h1>
+  <p>Concept sketches, not app code. The same day runs through every concept: <b>best day 178 XP</b>. Not started (0 XP) → 5 of 15 (45 XP) → goal reached (120 XP, 2nd-best day) → new best (190 XP).</p>
+  <p>The skeleton is the same in every concept (drawing, New York title, one ink-blue disc), so only the progress element changes. Research and recommendation: <code>../README.md</code>. <b>G</b>, at the bottom, is the recommendation.</p>
+</header>
+<main id="root"></main>
+
+<script>
+const ILLO={start:'assets/illo-mixed.svg',done:'assets/illo-done.svg'};
+const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#2B3A55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const STATES=[
+  {key:'start',label:'Not started',done:0,xp:0},
+  {key:'mid',label:'In progress · 5 of 15',done:5,xp:45},
+  {key:'goal',label:'Goal reached',done:15,xp:120},
+  {key:'best',label:'New best',done:15,xp:190},
+];
+const BEST=178;
+const fin=s=>s.done>=15;
+const segs=n=>'<div class="segs">'+Array.from({length:15},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')+'</div>';
+
+function card(s,{title,body,disc}){
+  const done=fin(s);
+  return `<div><p class="state-label">${s.label}</p>
+  <div class="card ${done?'done':''}">
+    <img class="illo" src="${done?ILLO.done:ILLO.start}" alt="">
+    <p class="title">${title}</p>${body}
+    ${disc??`<div class="disc ${done?'check':''}">${done?CHECK:ARROW}</div>`}
+  </div></div>`;
+}
+
+const CONCEPTS=[
+ {id:'0',name:'0 · Today’s mock (baseline)',why:'For comparison: today XP beside a best-day rosette, and a ring around the disc.',
+  meta:'Shows: XP today, best XP, exercises (ring). Three readings of one day.',
+  render:s=>card(s,{title:fin(s)?'Done and dusted!':'Mixed practice',
+   body:`<p class="line" style="margin-top:8px"><b style="font:600 22px ui-serif,Georgia,serif">${s.xp}</b> XP &nbsp;<span style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);font-size:12px;font-weight:600;vertical-align:middle;${s.xp>BEST?'background:var(--hl)':''}">${Math.max(s.xp,BEST)}</span></p>`})},
+
+ {id:'A',name:'A · The goal, nothing else',why:'Fifteen segments fill with highlighter. XP leaves the home card and lives on the end screen and Profile. The card answers one question: how far through today am I?',
+  meta:'Pattern: closing a meter (Apple rings, Apple Books reading goal). Keeps D85/D99 (the goal is exercises). New best is a quiet tag, no number.',
+  render:s=>card(s,{title:fin(s)?'Done for today':'Mixed practice',
+   body:segs(s.done)+`<p class="line">${s.done===0?'15 exercises · about 7 min':fin(s)?'<b>15 of 15</b> · keep going if you like':`<b>${s.done} of 15</b> · about 4 min left`}${s.key==='best'?'<span class="tag">Best day yet</span>':''}</p>`})},
+
+ {id:'B',name:'B · Race your best day',why:'One number only: today’s XP, as a fill racing toward a marker where your best day sits. The best is a place on the track, not a second number. New best = the fill passes the marker.',
+  meta:'Pattern: ghost / personal best (Mario Kart ghosts, Strava PRs). Keeps XP (D76) and best day. Trade-off: the 15-exercise goal drops to the small line. Research: a best day ~4× a typical day is a ghost you rarely catch (Bath ghost-racing study: beatable rivals motivate).',
+  render:s=>{const max=Math.max(BEST,s.xp)*1.08,f=s.xp/max*100,m=BEST/max*100,passed=s.xp>BEST;
+   return card(s,{title:fin(s)?(passed?'A new best day':'Done for today'):'Mixed practice',
+   body:`<p class="line" style="margin-top:4px"><b style="font:600 22px ui-serif,Georgia,serif">${s.xp}</b> XP today</p>
+   <div class="ghost"><div class="fill" style="width:${f}%"></div><div class="mark ${passed?'passed':''}" style="left:${m}%"><span>${passed?'old best':'your best'}</span></div></div>
+   <p class="line" style="font-size:13px">${s.done===0?'15 exercises · about 7 min':fin(s)?(passed?'12 XP past your old best':'Your 2nd-best day · 58 XP off the record'):'5 of 15 exercises'}</p>`})}},
+
+ {id:'C',name:'C · Where today ranks',why:'No points on the card. Today is placed among your days, Strava-style (“2nd best”). The ranking moves as you practise, which gives the middle of a session a reason to look.',
+  meta:'Pattern: relative standing (Strava “2nd fastest”, Apple Fitness “longest”). Keeps XP underneath (the ranking uses it) without showing a raw number. Ranks can drop late in a streak of good days; we only show it from top 10. Research: only Strava ranks “2nd best”, and it is competitive by design; no calm app does it. Weakest fit.',
+  render:s=>card(s,{title:fin(s)?(s.key==='best'?'Your best day yet':'Your 2nd-best day'):'Mixed practice',
+   body:segs(s.done)+`<p class="line">${s.done===0?'15 exercises · about 7 min':s.key==='mid'?'<b>5 of 15</b> · already a top-10 day':s.key==='goal'?'<b>15 of 15</b> · behind only Tue 9 Dec':'<b>15 of 15</b> · past Tue 9 Dec'}</p>`})},
+
+ {id:'D',name:'D · Words, not points',why:'The card shows what the app is for: your words. Chips light up as each word is answered well. The count of words practised replaces XP.',
+  meta:'Pattern: a collection growing (Clozemaster/Memrise “words mastered”, Anki). Needs a definition of “got stronger” (e.g. right first try); data exists per answer. Touches D76: XP stays, just off the card.',
+  render:s=>{const words=['tenuous','ubiquitous','wry','to hedge','sanguine','candour','to belabour','oblique','terse'];
+   const lit=s.key==='mid'?3:s.key==='start'?0:words.length;
+   const shown=s.key==='mid'?5:s.key==='start'?3:6;
+   const chips=words.slice(0,shown).map((w,i)=>`<span class="chip ${i<lit?'hl':''}">${w}</span>`).join('')+(s.key==='start'?'<span class="chip more">and more from the top of your list</span>':s.key==='mid'?'':`<span class="chip more">+${(s.key==='best'?11:9)-shown} more</span>`);
+   return card(s,{title:fin(s)?(s.key==='best'?'11 words stronger today':'9 words stronger today'):s.key==='mid'?'3 words stronger so far':'Mixed practice',
+   body:`<div class="chips">${chips}</div><p class="line" style="margin-top:8px;font-size:13px">${s.done===0?'15 exercises · about 7 min':fin(s)?'15 of 15 exercises':'5 of 15 exercises'}${s.key==='best'?'<span class="tag">Best day yet</span>':''}</p>`})}},
+
+ {id:'E',name:'E · The day as one sentence',why:'Balance’s storytelling: one sentence that changes with the state and carries the numbers inside it, so nothing competes. Highlighter marks the one figure that matters right now.',
+  meta:'Pattern: the day told as a story (Balance, Oura). Works with any data; the work is in the copy. Keeps XP only where it means something (at the end, beside the best).',
+  render:s=>card(s,{title:fin(s)?'Done and dusted!':'Mixed practice',
+   body:`<p class="sentence">${s.key==='start'?'Fifteen exercises, about seven minutes. <em>Fill in the word</em> first.':s.key==='mid'?'<em>Five down</em>, ten to go. Hangman is next.':s.key==='goal'?'<em>120 XP</em>, your second-best day. Keep going if you like.':'<em>190 XP.</em> That’s your best day yet, by twelve.'}</p>`})},
+
+ {id:'F',name:'F · A path of fifteen steps',why:'Fifteen stepping stones on a gentle line; each exercise fills one. The last stone is a flag; a new best adds a star above it. Spatial, calm, no numbers to parse.',
+  meta:'Pattern: path / journey (Duolingo path, Finch journey), kept flat and quiet. Keeps D85. Highest build cost (custom drawing), but it is one shape reused daily.',
+  render:s=>{const pts=Array.from({length:15},(_,i)=>{const x=8+i*(100-16)/14;const y=18+Math.sin(i/14*Math.PI*2)*8;return [x,y]});
+   const dots=pts.map(([x,y],i)=>`<circle cx="${x}%" cy="${y}" r="${i===14?0:5}" fill="${i<s.done?'#F5CF4A':'#fff'}" stroke="${i<s.done?'#F5CF4A':'#C9C1AE'}" stroke-width="1.6"/>`).join('');
+   const cur=s.done<15?pts[s.done]:null;const [fx,fy]=pts[14];
+   const real=`<svg class="path" style="overflow:visible">${dots}${cur?`<circle cx="${cur[0]}%" cy="${cur[1]}" r="8" fill="none" stroke="#2B3A55" stroke-width="2"/>`:''}
+     <svg x="${fx}%" y="${fy}" overflow="visible"><path d="M0 6V-18" stroke="#2B3A55" stroke-width="2" stroke-linecap="round"/>
+       <path d="M0 -18l14 5-14 5z" fill="${fin(s)?'#F5CF4A':'#fff'}" stroke="#2B3A55" stroke-width="1.8" stroke-linejoin="round"/>
+       ${s.key==='best'?'<path d="M22 -24l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#2B3A55"/>':''}</svg></svg>`;
+   return card(s,{title:fin(s)?(s.key==='best'?'Done · a new best day':'Done for today'):'Mixed practice',
+   body:real+`<p class="line" style="margin-top:6px">${s.done===0?'15 exercises · about 7 min':fin(s)?'<b>15 of 15</b>':'<b>5 of 15</b> · Hangman next'}</p>`})}},
+
+ {id:'G',name:'G · The goal, and the record only when it’s in reach  (recommended)',why:'A’s fifteen segments carry the day. The best day is never on the card as a standing number: it appears only when today gets close (within ~25%), and once as an event the day you beat it. Past the goal, Keep going adds small overflow marks, like Apple’s ring drawing a second lap.',
+  meta:'Patterns: meter toward the goal (Apple Books, Fitness) + record as an event (Apple “New Move Record”, NYT/Chess.com stats on the finish screen) + words carry the state (Oura “Almost there”). Keeps D76, D85/D99, D87. Needs one rule: what counts as “in reach”.',
+  states:[STATES[0],STATES[1],STATES[2],{key:'near',label:'Keep going · close to best',done:15,extra:6,xp:160},STATES[3]],
+  render:s=>{const extra=s.key==='near'?6:s.key==='best'?9:0;
+   const over=extra?'<div class="segs" style="margin-top:4px;width:'+(extra*6.6)+'%">'+Array.from({length:extra},()=>'<i class="on" style="opacity:.55"></i>').join('')+'</div>':'';
+   return card(s,{title:s.key==='best'?'A new best day':fin(s)?'Done for today':'Mixed practice',
+   body:segs(s.done)+over+`<p class="line">${s.done===0?'15 exercises · about 7 min':s.key==='mid'?'<b>5 of 15</b> · about 4 min left':s.key==='goal'?'<b>15 of 15</b> · keep going if you like':s.key==='near'?'6 more done · <b>18 XP</b> from your best day':'<b>190 XP</b>, past your old best of 178'}${s.key==='best'?'':''}</p>`,
+   disc:s.key==='near'?`<div class="disc">${ARROW}</div>`:undefined})}},
+];
+
+document.getElementById('root').innerHTML=CONCEPTS.map(c=>`<section class="concept ${c.id==='0'?'baseline':''}" id="c${c.id}">
+  <h2>${c.name}</h2><p class="why">${c.why}</p><p class="meta">${c.meta}</p>
+  <div class="grid">${(c.states||STATES).map(c.render).join('')}</div></section>`).join('');
+</script>
+</body></html>
