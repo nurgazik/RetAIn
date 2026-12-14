@@ -3,8 +3,8 @@ import SwiftUI
 /// Daily practice (D53, D56, D60; diagrams/flow-daily-session.md, flow-fill-in-the-word.md, flow-hangman.md,
 /// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 15 exercises, each turn the
 /// exercise least done today (D99; ties fill-in → hangman → use it, so alone it cycles), an end screen, then Keep going
-/// in turns of 3. The tab shows today's goal on top, then the two ways to reach it: Mixed practice (the session,
-/// recommended) and "Or pick one", a row per exercise that starts it alone (D98, amends D86), in rounds of 5 with a
+/// in turns of 3. The tab shows the two ways to reach today's goal: Today's shuffle (the session, recommended; its card
+/// carries the day's progress) and "Or pick one", a row per exercise that starts it alone (D98, amends D86), in rounds of 5 with a
 /// checkpoint between them; its answers count toward the same 15. No list of today's words (D86).
 /// One list, no limit (D66): every learning word, due ones first. Each exercise claims its own rounds of 5 (D79), so the
 /// three usually see different words; the session takes one word at a time from each.
@@ -159,8 +159,7 @@ struct PracticeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.paper.ignoresSafeArea())   // D70: cream paper behind every screen
-            .navigationTitle("Practice")
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
+            .navigationTitle("Practice")   // no XP chip here: the card shows today's XP and the best day (2026-12-14)
             // The session and a single exercise are real pushed screens: the system back button and edge swipe come
             // with them. (Until 2026-11-16 exercises swapped in place behind a hand-made "<", which had no swipe.)
             .navigationDestination(item: $route) { r in
@@ -172,7 +171,7 @@ struct PracticeView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.paper.ignoresSafeArea())
-                .navigationTitle(r == .session ? "Mixed practice" : "Practice")
+                .navigationTitle(r == .session ? "Today’s shuffle" : "Practice")
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { chip } }
             }
             .onChange(of: route) { _, now in if now == nil { reset() } }   // back by button, swipe or code
@@ -203,7 +202,6 @@ struct PracticeView: View {
             let s = DailySession(practice: set)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    goalHeader(s).padding(.bottom, 8)
                     sessionCard(s)
                     Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 20)
                     ForEach(DailySession.cycle, id: \.self) { kind in exerciseRow(kind, set, today: s.done(kind)) }
@@ -561,55 +559,49 @@ struct PracticeView: View {
         .padding().frame(maxHeight: .infinity)
     }
 
-    /// Today's goal (D85), above both ways to reach it: every answer counts, mixed or one exercise alone (D98).
-    /// Not a card, so it reads as the screen's heading rather than one more option.
-    private func goalHeader(_ s: DailySession) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("TODAY").font(.caption.bold()).foregroundStyle(.secondary)
-            if s.reached {
-                Label {
-                    Text(s.open == 0 ? "That's everything for today" : "Done for today").foregroundStyle(Color.ink)
-                } icon: { Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.done) }
-                    .font(.system(.title2, design: .serif).bold())
-                Text("\(s.done) exercise\(s.done == 1 ? "" : "s") today").font(.callout).foregroundStyle(.secondary)
-            } else {
-                Text(s.done == 0 ? "\(s.goal) exercises · about \(s.minutes) min" : "\(s.done) of \(s.goal) exercises")
-                    .font(.system(.title2, design: .serif).bold())
-                InkProgress(value: Double(s.done), total: Double(s.goal)).accessibilityIdentifier("session-progress")
-            }
-        }
-        .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Mixed practice (D85, D99): the recommended way to the goal; it picks the exercise least done today. The whole card
-    /// is the button (D100); a small ink-blue disc is the cue, and the line under the subtitle says what a tap does.
+    /// Today's shuffle (D85, D99; the founder's frame "New Card", 2026-12-14): the recommended way to the goal, picking
+    /// the exercise least done today. The whole card is the button (D100). The ring around the disc is today's 15; under
+    /// the title, today's XP and the best day as a medal. At the goal the card turns cream, says "Done and dusted!" and the
+    /// disc becomes a seal; it still taps through to Keep going. A day that is itself the best day (the server picks the
+    /// earliest of equal days, so a tie is not one) drops today's XP and shows its number in the medal, tagged "new best".
     private func sessionCard(_ s: DailySession) -> some View {
         let open = s.open > 0
         let action = s.reached ? "Keep going" : s.done == 0 ? "Start" : "Continue · \(s.done) of \(s.goal)"
+        let xp = points?.today ?? 0
+        let best = points?.best
+        let newBest = best != nil && best?.day == points?.day && xp > 0
+        let wash: Color = !s.reached ? .card : newBest ? .washBest : .washDone
+        let art = !s.reached ? "illo-mixed" : newBest ? "illo-shuffle-best" : "illo-shuffle-done"
         return Button { startSession() } label: {
             VStack(spacing: 10) {
-                Image("illo-mixed").resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
+                Image(art).resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
                 HStack(alignment: .bottom, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Mixed practice").font(.system(.title2, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
-                        Text(open ? "We pick the next exercise for you" : "Nothing left to practise today")
-                            .font(.callout).foregroundStyle(Color.inkSoft)
-                        if open { Text(action).font(.callout.weight(.semibold)).foregroundStyle(Color.brandText).padding(.top, 4) }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(s.reached ? "Done and dusted!" : "Today’s shuffle")
+                            .font(.system(.title2, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
+                        HStack(spacing: 12) {
+                            if !newBest { TodayXP(xp: xp) }
+                            if let best { RecordMedal(xp: newBest ? xp : best.xp, isNew: newBest) }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(newBest ? "\(xp) XP today, a new best day"
+                                            : "\(xp) XP today" + (best.map { ", best day \($0.xp)" } ?? ""))
+                        .accessibilityIdentifier("session-xp")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if open { GoDisc(busy: preparing) }
+                    if s.reached { DoneSeal() }
+                    else { RingDisc(progress: s.goal > 0 ? Double(s.done) / Double(s.goal) : 0, busy: preparing) }
                 }
             }
             .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 20)
             .frame(maxWidth: .infinity)
-            .paperCard()
+            .paperCard(fill: wash)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(CardPressStyle())
         .disabled(!open || preparing)
-        .accessibilityLabel(open ? action : "Mixed practice: nothing left to practise today")   // what a tap does
-        .accessibilityHint(open ? "Mixed practice: we pick the next exercise for you" : "")
+        .accessibilityLabel(open ? action : "Today’s shuffle: nothing left to practise today")   // what a tap does
+        .accessibilityHint(open ? "Today’s shuffle: we pick the next exercise for you" : "")
         .accessibilityIdentifier("session-start")
     }
 
@@ -900,20 +892,27 @@ struct PracticeView: View {
     }
 }
 
-/// The Mixed practice card's cue (D100): an ink-blue disc with an arrow that nudges right twice when the card
-/// appears, to invite the tap; still under Reduce Motion. A spinner while the session is being prepared.
-private struct GoDisc: View {
+/// Today's shuffle's cue (D100; the founder's frame, 2026-12-14): an ink-blue disc with an arrow, inside a ring that
+/// fills with highlighter as today's 15 get done. The arrow nudges right twice when the card appears, to invite the tap;
+/// still under Reduce Motion. A spinner while the session is being prepared.
+private struct RingDisc: View {
+    let progress: Double
     let busy: Bool
     @State private var nudge = false
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         ZStack {
-            Circle().fill(Color.brand)
+            Circle().stroke(Color.track, lineWidth: 4).padding(3)
+            Circle().trim(from: 0, to: min(max(progress, 0), 1))
+                .stroke(Color.highlighter, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .rotationEffect(.degrees(-90)).padding(3)
+                .animation(Motion.move(reduce), value: progress)
+            Circle().fill(Color.brand).padding(10)
             if busy { ProgressView().tint(.white) }
             else { Image(systemName: "arrow.right").font(.body.weight(.bold)).foregroundStyle(.white).offset(x: nudge ? 5 : 0) }
         }
-        .frame(width: 48, height: 48)
+        .frame(width: 64, height: 64)
         .accessibilityHidden(true)
         .task {
             guard !reduce else { return }
@@ -924,6 +923,89 @@ private struct GoDisc: View {
                 withAnimation(.spring(duration: 0.3, bounce: 0.4)) { nudge = false }
                 try? await Task.sleep(for: .seconds(0.3))
             }
+        }
+    }
+}
+
+/// The disc once today's goal is reached: the ring closed, a highlighter seal with a check.
+private struct DoneSeal: View {
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.highlighter, lineWidth: 4).padding(3)
+            Circle().fill(Color.highlighter).padding(10)
+            Image(systemName: "checkmark").font(.title3.weight(.bold)).foregroundStyle(Color.onHighlighter)
+        }
+        .frame(width: 64, height: 64)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Today's XP on the shuffle card: the number in New York, "XP" small beside it.
+private struct TodayXP: View {
+    let xp: Int
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text("\(xp)").font(.system(.title3, design: .serif).bold()).foregroundStyle(Color.ink)
+                .contentTransition(.numericText(value: Double(xp)))   // the total rolls (D88)
+                .animation(Motion.move(reduce), value: xp)
+            Text("XP").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)
+        }
+    }
+}
+
+/// The best day's XP as a medal (D76): a white disc on two highlighter ribbons. On a new best day it carries today's
+/// number, with a sparkle and a "new best" tag beside it.
+private struct RecordMedal: View {
+    let xp: Int
+    let isNew: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack(alignment: .top) {
+                Ribbons().fill(Color.highlighter)
+                Ribbons().stroke(Color.ink, style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
+                Circle().fill(Color.card).overlay(Circle().stroke(Color.ink, lineWidth: 2))
+                    .frame(width: 31, height: 31).padding(.top, 1.5)
+                Text("\(xp)").font(.caption.bold()).monospacedDigit().foregroundStyle(Color.ink)
+                    .minimumScaleFactor(0.7).lineLimit(1).frame(width: 26).padding(.top, 9)
+            }
+            .frame(width: 34, height: 44)
+            if isNew {
+                Text("new best").font(.caption.weight(.semibold)).foregroundStyle(Color.onHighlighter)
+                    .padding(.horizontal, 6).padding(.vertical, 1)
+                    .background(Color.highlighter, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if isNew { Sparkle().fill(Color.ink).frame(width: 12, height: 12).offset(x: 36) }
+        }
+    }
+
+    /// The medal's two ribbon tails, in the 34 × 44 box.
+    private struct Ribbons: Shape {
+        func path(in r: CGRect) -> Path {
+            Path { p in
+                for side in [false, true] {
+                    let pts: [CGPoint] = [.init(x: 10, y: 26), .init(x: 6, y: 42), .init(x: 11.5, y: 38.5), .init(x: 15.5, y: 43), .init(x: 18, y: 30)]
+                    let m = pts.map { side ? CGPoint(x: 34 - $0.x, y: $0.y) : $0 }
+                    p.move(to: m[0]); m.dropFirst().forEach { p.addLine(to: $0) }; p.closeSubpath()
+                }
+            }
+        }
+    }
+}
+
+/// A four-point sparkle, as in the illustrations.
+private struct Sparkle: Shape {
+    func path(in r: CGRect) -> Path {
+        let c = CGPoint(x: r.midX, y: r.midY), w = r.width / 2, k = r.width / 8
+        return Path { p in
+            p.move(to: .init(x: c.x, y: c.y - w))
+            p.addLine(to: .init(x: c.x + k, y: c.y - k)); p.addLine(to: .init(x: c.x + w, y: c.y))
+            p.addLine(to: .init(x: c.x + k, y: c.y + k)); p.addLine(to: .init(x: c.x, y: c.y + w))
+            p.addLine(to: .init(x: c.x - k, y: c.y + k)); p.addLine(to: .init(x: c.x - w, y: c.y))
+            p.addLine(to: .init(x: c.x - k, y: c.y - k)); p.closeSubpath()
         }
     }
 }

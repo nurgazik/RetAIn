@@ -22,6 +22,8 @@ extension Color {
     static let highlighter = pair(0xF5CF4A, 0xD9B43A)  // the accent: progress, highlights
     static let highlighterSoft = pair(0xFBEDB3, 0x5A4C1E) // a pale wash of it
     static let onHighlighter = pair(0x1E2A3B, 0x1B1915) // text on highlighter: dark in both modes
+    static let washDone = pair(0xFFF8E1, 0x332D1C)      // Today's shuffle at the goal (founder's frame, 2026-12-14)
+    static let washBest = pair(0xF7EED1, 0x3D3520)      // … and on a new best day: a shade deeper
     static let done = pair(0x2A7F45, 0x2F8A4C)         // a button that just did its job (white text on it)
     // The pastel circles behind illustrations (D100), one per kind of exercise.
     static let blobBlue = pair(0xDDE7F3, 0x26323F)
@@ -282,8 +284,8 @@ extension View {
     }
 
     /// A card (D100): white, rounded, lifted off the paper by a soft shadow; no outline.
-    func paperCard(radius: CGFloat = 22) -> some View {
-        background(Color.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    func paperCard(radius: CGFloat = 22, fill: Color = .card) -> some View {
+        background(fill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .shadow(color: Color(red: 43 / 255, green: 58 / 255, blue: 85 / 255).opacity(0.05), radius: 1, y: 1)
             .shadow(color: Color(red: 43 / 255, green: 58 / 255, blue: 85 / 255).opacity(0.07), radius: 14, y: 10)
     }

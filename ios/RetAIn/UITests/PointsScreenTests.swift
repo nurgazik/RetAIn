@@ -1,11 +1,12 @@
 import XCTest
 
-/// XP (D76): Practice's counter at the top (today against the best day), tapping it opens Profile with the
-/// numbers, and Settings opens from Profile. Read-only. Screenshots in /tmp/retain-points/.
+/// XP (D76): Today's shuffle card shows today's XP against the best day (the founder's frame, 2026-12-14; the top-right
+/// chip lives on inside exercises), Profile has the numbers, and Settings opens from Profile. Read-only.
+/// Screenshots in /tmp/retain-points/.
 final class PointsScreenTests: XCTestCase {
     private let out = URL(fileURLWithPath: "/tmp/retain-points")
 
-    func testCounterOpensProfileAndSettings() throws {
+    func testCardShowsXPAndProfileHasNumbers() throws {
         let app = XCUIApplication()
         app.launch()
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
@@ -15,15 +16,16 @@ final class PointsScreenTests: XCTestCase {
         practice.tap()
         if app.alerts.firstMatch.waitForExistence(timeout: 2) { app.alerts.buttons["Not now"].tap() }
 
-        let chip = app.buttons["points-chip"]
-        XCTAssertTrue(chip.waitForExistence(timeout: 30), "no XP counter on Practice")
+        let xp = app.descendants(matching: .any)["session-xp"]
+        XCTAssertTrue(xp.waitForExistence(timeout: 30), "no XP on Today's shuffle")
         let loaded = NSPredicate(format: "label CONTAINS 'XP today'")
-        expectation(for: loaded, evaluatedWith: chip)
-        waitForExpectations(timeout: 30)   // the numbers arrived, not the "–" placeholder
-        shot("1-practice-counter")
+        expectation(for: loaded, evaluatedWith: xp)
+        waitForExpectations(timeout: 30)
+        XCTAssertFalse(app.buttons["points-chip"].exists, "the XP chip is back on the Practice tab")
+        shot("1-practice-card")
 
-        chip.tap()
-        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10), "the counter didn't open Profile")
+        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10), "Profile didn't open")
         for row in ["Today", "Best day", "This week", "All time", "Current streak", "Longest", "Days practised"] {
             XCTAssertTrue(app.staticTexts[row].waitForExistence(timeout: 10), "Profile is missing \(row)")
         }
