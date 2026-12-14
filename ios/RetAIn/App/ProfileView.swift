@@ -15,6 +15,7 @@ struct ProfileView: View {
                               note: points.flatMap(Self.bestDay)),
                         .init(value: points.map { "\($0.week)" } ?? "–", label: "This week"),
                         .init(value: points.map { "\($0.total)" } ?? "–", label: "All time"),
+                        .init(value: points.map { "\($0.perfectDays ?? 0)" } ?? "–", label: "Perfect days"),   // D101
                     ])
                     statCard(image: "illo-streak", value: stats.map { Self.days($0.streak.current) } ?? "–",
                              caption: "Current streak", columns: [

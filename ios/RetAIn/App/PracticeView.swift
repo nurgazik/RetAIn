@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// Daily practice (D53, D56, D60; diagrams/flow-daily-session.md, flow-fill-in-the-word.md, flow-hangman.md,
-/// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 15 exercises, each turn the
-/// exercise least done today (D99; ties fill-in → hangman → use it, so alone it cycles), an end screen, then Keep going
-/// in turns of 3. The tab shows the two ways to reach today's goal: Today's shuffle (the session, recommended; its card
-/// carries the day's progress) and "Or pick one", a row per exercise that starts it alone (D98, amends D86), in rounds of 5 with a
-/// checkpoint between them; its answers count toward the same 15. No list of today's words (D86).
+/// flow-use-it-or-explain-it.md). The tab opens on today's practice (D85; `DailySession`): 5 of each exercise (D101),
+/// each turn the exercise least done today (D99; ties fill-in → hangman → use it, so alone it cycles), an end screen,
+/// then Keep going in turns of 3. The tab shows the two ways to reach today's goal: Today's shuffle (the session,
+/// recommended; its card carries the day's progress) and "Or pick one", a tile per exercise that starts it alone (D98,
+/// amends D86), in rounds of 5 with a checkpoint between them; its stroke is its share of the goal. No list of today's
+/// words (D86).
 /// One list, no limit (D66): every learning word, due ones first. Each exercise claims its own rounds of 5 (D79), so the
 /// three usually see different words; the session takes one word at a time from each.
 enum PracticeExercise: String, Hashable {
@@ -59,13 +60,6 @@ enum PracticeExercise: String, Hashable {
     var illustration: String {
         switch self { case .fill: "illo-fill"; case .hangman: "illo-hangman"; case .write: "illo-write" }
     }
-    var subtitle: String {
-        switch self {
-        case .fill: "Type the word missing from a sentence"
-        case .hangman: "Guess the word, letter by letter"
-        case .write: "Write a sentence, or say what it means"
-        }
-    }
 
     /// The exercises answered in a text field: the field and Check stay above the keyboard.
     var typesText: Bool { self == .write }
@@ -76,29 +70,40 @@ enum PracticeExercise: String, Hashable {
     }
 }
 
-/// Today's practice (D85; diagrams/flow-daily-session.md): 15 exercises a day, or everything available if less,
-/// cycling fill-in → hangman → use it. Worked out from today's answers, never stored (D74), so reopening the app
-/// resumes it; every answer today counts, whichever way it was reached.
+/// Today's practice (D85, D101; diagrams/flow-daily-session.md): 5 of each exercise a day, or fewer for an exercise that
+/// has fewer words (D101's point 8: no other exercise takes its share). Worked out from today's answers, never stored
+/// (D74), so reopening the app resumes it; an answer counts toward its own exercise's 5, whichever way it was reached.
+/// Past an exercise's 5 is free practice: it earns no XP and doesn't move the goal.
 struct DailySession {
-    static let size = 15
+    static let each = 5                                                 // D101: today's goal per exercise
     static let cycle: [PracticeExercise] = [.fill, .hangman, .write]   // fastest first: the bar moves early (D85)
     let practice: PracticeSet
 
     /// One exercise's answers today: one per word.
     func done(_ e: PracticeExercise) -> Int { practice.items.filter(e.done).count }
-    /// Exercises answered today: one per word per exercise.
-    var done: Int { Self.cycle.reduce(0) { $0 + done($1) } }
-    /// Exercises still possible today: each exercise once per word, words not yet in the set included
-    /// (`left`, assumed to get a fill-in sentence).
-    var open: Int { Self.cycle.reduce(0) { n, e in n + practice.items.filter(e.pending).count } + Self.cycle.count * practice.left }
-    var goal: Int { min(Self.size, done + open) }
+    /// What one exercise can still do today: its words in the set, plus words not yet in it (`left`, assumed to get a
+    /// fill-in sentence).
+    func open(_ e: PracticeExercise) -> Int { practice.items.filter(e.pending).count + practice.left }
+    /// One exercise's share of today's goal: 5, or what it has if less.
+    func target(_ e: PracticeExercise) -> Int { min(Self.each, done(e) + open(e)) }
+    /// One exercise's answers toward the goal: past its share they are free practice.
+    func counted(_ e: PracticeExercise) -> Int { min(done(e), target(e)) }
+    /// Answers toward today's goal.
+    var done: Int { Self.cycle.reduce(0) { $0 + counted($1) } }
+    /// Every answer today, free practice included: Keep going counts these.
+    var answered: Int { Self.cycle.reduce(0) { $0 + done($1) } }
+    /// Exercises still possible today: each exercise once per word.
+    var open: Int { Self.cycle.reduce(0) { $0 + open($1) } }
+    var goal: Int { Self.cycle.reduce(0) { $0 + target($1) } }
     var reached: Bool { done >= goal }
     /// About 27 s an exercise: the founder's mean answer times (fill-in 16, hangman 35, use it 30; n = 202).
     var minutes: Int { max(1, Int((Double(goal) * 27 / 60).rounded())) }
     /// The exercise least done today first, ties in the cycle's order (D99, amends D85's fixed cycle): the session alone
     /// still cycles, and after one exercise practised alone it catches up the others.
     var order: [PracticeExercise] {
-        Self.cycle.enumerated().sorted { (done($0.element), $0.offset) < (done($1.element), $1.offset) }.map(\.element)
+        Self.cycle.enumerated().sorted {   // the shortest stroke first (D101); past the goal, the fewest answers
+            (counted($0.element), done($0.element), $0.offset) < (counted($1.element), done($1.element), $1.offset)
+        }.map(\.element)
     }
     /// Words with a miss today (any exercise): they come back tomorrow.
     var missed: [PracticeItem] {
@@ -203,7 +208,7 @@ struct PracticeView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     sessionCard(s)
                     Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 20)
-                    ForEach(DailySession.cycle, id: \.self) { kind in exerciseRow(kind, set, today: s.done(kind)) }
+                    ForEach(DailySession.cycle, id: \.self) { kind in exerciseRow(kind, set, s) }
                     if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
                 }
                 .padding()
@@ -245,7 +250,7 @@ struct PracticeView: View {
 
     /// The bar: towards the 15, then towards the end of the Keep-going cycle of 3.
     private func sessionProgress(_ s: DailySession) -> (done: Int, total: Int) {
-        if let e = extraUntil { return (max(s.done - (e - DailySession.cycle.count), 0), DailySession.cycle.count) }
+        if let e = extraUntil { return (max(s.answered - (e - DailySession.cycle.count), 0), DailySession.cycle.count) }
         return (min(s.done, s.goal), max(s.goal, 1))
     }
 
@@ -513,38 +518,35 @@ struct PracticeView: View {
 
     // MARK: the tab: today's practice (D85) and one exercise (D98)
 
-    /// One exercise alone (D98): a card of its own under "Or pick one" (D100: room for the name and the description);
-    /// the whole card is the button. `today` (its answers today) ties it to the goal above.
-    private func exerciseRow(_ kind: PracticeExercise, _ set: PracticeSet, today: Int) -> some View {
+    /// One exercise alone (D98): a tile of its own under "Or pick one"; the whole tile is the button. Its title and its
+    /// share of today's goal as a highlighter stroke (D101, the founder's frames retain-025 to 027): no description,
+    /// count or chevron. With nothing left today it is dimmed, with an ink-blue tick and why.
+    private func exerciseRow(_ kind: PracticeExercise, _ set: PracticeSet, _ s: DailySession) -> some View {
         let open = kind.available(set)
+        let counted = s.counted(kind), target = s.target(kind)
         return Button { Task { await start(kind) } } label: {
             HStack(spacing: 14) {
                 Image(kind.illustration).resizable().scaledToFit()
                     .frame(width: 76, height: 54).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(kind.title).font(.headline).foregroundStyle(Color.ink)
-                    Text(subtitle(kind, set, open: open)).font(.subheadline).foregroundStyle(Color.inkSoft)
-                        .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    if open && today > 0 { Text("\(today) today").font(.footnote).foregroundStyle(Color.inkFaint).padding(.top, 2) }
+                    HighlighterProgress(value: Double(counted), total: Double(max(target, 1)))
+                        .frame(maxWidth: 180).accessibilityHidden(true)
+                    if !open { Text("Nothing left today").font(.footnote).foregroundStyle(Color.inkFaint) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if preparing { ProgressView() }
-                else if open { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.inkFaint) }
-                else { Image(systemName: "checkmark").foregroundStyle(Color.done) }
+                else if !open { Image(systemName: "checkmark").foregroundStyle(Color.brandText).accessibilityHidden(true) }
             }
-            .padding(.vertical, 18).padding(.leading, 12).padding(.trailing, 18)
+            .padding(.vertical, 16).padding(.leading, 12).padding(.trailing, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .paperCard()
+            .opacity(open ? 1 : 0.7)
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(CardPressStyle()).disabled(!open || preparing)
+        .accessibilityLabel("\(kind.title), \(counted) of \(target) today" + (open ? "" : ", nothing left today"))
         .accessibilityIdentifier("exercise-\(kind.rawValue)")
-    }
-
-    /// What the exercise asks, or why there's nothing left in it today.
-    private func subtitle(_ kind: PracticeExercise, _ set: PracticeSet, open: Bool) -> String {
-        if open { return kind.subtitle }
-        return set.items.contains(where: kind.done) ? "Done for today" : "Nothing for this one today"
     }
 
     /// Between rounds of one exercise (D60, D98): the next five, or back to the tab.
@@ -576,14 +578,15 @@ struct PracticeView: View {
         let xp = points?.today ?? 0
         let best = points?.best
         let newBest = Points.isNewBest(points)
-        let wash: Color = !s.reached ? .card : newBest ? .washBest : .washDone
-        let art = !s.reached ? "illo-mixed" : newBest ? "illo-shuffle-best" : "illo-shuffle-done"
+        let perfect = s.reached && points?.perfect == true   // D101: every answer at its exercise's top score
+        let wash: Color = !s.reached ? .card : newBest || perfect ? .washBest : .washDone
+        let art = !s.reached ? "illo-mixed" : newBest || perfect ? "illo-shuffle-best" : "illo-shuffle-done"
         return Button { startSession() } label: {
             VStack(spacing: 10) {
                 Image(art).resizable().scaledToFit().frame(maxHeight: 140).accessibilityHidden(true)
                 HStack(alignment: .bottom, spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(s.reached ? "Done and dusted!" : "Today’s shuffle")
+                        Text(perfect ? "A perfect day!" : s.reached ? "Done and dusted!" : "Today’s shuffle")
                             .font(.system(.title2, design: .serif).weight(.semibold)).foregroundStyle(Color.ink)
                         HStack(spacing: 12) {
                             if !newBest { TodayXP(xp: xp) }
@@ -620,7 +623,7 @@ struct PracticeView: View {
             VStack(spacing: 16) {
                 if stop == .extra && !finished {
                     IllustratedMessage(image: "illo-round", title: "+\(DailySession.cycle.count) more done",
-                                       message: "\(s.done) exercises today", maxHeight: 120)
+                                       message: "\(s.answered) exercises today", maxHeight: 120)
                         .padding(.vertical, 12)
                 } else {   // D100: the day's story, as the approved sketch
                     Image("illo-done").resizable().scaledToFit().frame(maxHeight: 200).accessibilityHidden(true)
@@ -630,7 +633,7 @@ struct PracticeView: View {
                     (Text("You practised ") + Text("\(s.words) word\(s.words == 1 ? "" : "s")").bold() + Text(" today"))
                         .font(.body).foregroundStyle(Color.inkSoft)
                     StatColumns(columns: [
-                        .init(value: "\(s.done)", label: s.done == 1 ? "exercise" : "exercises"),
+                        .init(value: "\(s.answered)", label: s.answered == 1 ? "exercise" : "exercises"),
                         .init(value: points.map { "\($0.today)" } ?? "–", label: "XP today"),
                         .init(value: points.map { "\(max($0.best?.xp ?? 0, $0.today))" } ?? "–", label: "best day"),
                     ])
@@ -821,14 +824,14 @@ struct PracticeView: View {
         guard let set else { return }
         let s = DailySession(practice: set)
         inputError = nil; stop = nil; sessionKind = nil; dry = []
-        extraUntil = s.reached ? s.done + DailySession.cycle.count : nil
+        extraUntil = s.reached ? s.answered + DailySession.cycle.count : nil
         route = .session
         sessionStep()
     }
 
     private func keepGoing() {
         guard let set else { return }
-        stop = nil; extraUntil = DailySession(practice: set).done + DailySession.cycle.count
+        stop = nil; extraUntil = DailySession(practice: set).answered + DailySession.cycle.count
         sessionStep()
     }
 
@@ -840,7 +843,7 @@ struct PracticeView: View {
         let s = DailySession(practice: set)
         inputError = nil
         if extraUntil == nil, s.reached { stop = .goal; offerReminder(); return }
-        if let e = extraUntil, s.done >= e { stop = .extra; return }
+        if let e = extraUntil, s.answered >= e { stop = .extra; return }
         for k in s.order where !dry.contains(k) {
             if k.next(set.items, day: set.day) != nil { sessionKind = k; return }
             if k.more(set) > 0 { Task { await claim(k) }; return }

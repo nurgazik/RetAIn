@@ -220,6 +220,9 @@ struct WriteResult: Codable, Hashable {
 struct Points: Codable, Hashable {
     struct Best: Codable, Hashable { let day: String; let xp: Int }
     let day: String; let today: Int; let best: Best?; let week: Int; let total: Int
+    /// D101: today is a perfect day (every answer at its exercise's top score), and how many there have been.
+    var perfect: Bool? = nil
+    var perfectDays: Int? = nil
 }
 
 /// The streak and days practised (D74): GET /v1/stats (only the part the Profile shows).

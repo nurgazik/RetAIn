@@ -187,6 +187,27 @@ final class PracticeStepTests: XCTestCase {
         XCTAssertEqual(order().first, .write)           // hangman 2, use it 1: alternates between the two
     }
 
+    /// D101: the goal is 5 of each; past an exercise's 5 is free practice, which Keep going still counts.
+    func testEachExerciseCountsItsFiveTowardTheGoal() {
+        var items = (1...20).map { item($0) }
+        let a = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
+        for i in 0..<10 { items[i].attempts.fill = a }   // ten fill-ins, nothing else
+        let s = DailySession(practice: PracticeSet(day: "2026-12-14", items: items, remaining: ["ahead": 20]))
+        XCTAssertEqual(s.counted(.fill), 5); XCTAssertEqual(s.done, 5); XCTAssertEqual(s.answered, 10)
+        XCTAssertEqual(s.goal, 15); XCTAssertFalse(s.reached)
+        XCTAssertEqual(s.order.first, .hangman)
+    }
+
+    /// D101 point 8: an exercise with fewer words keeps its own smaller share; no other exercise takes it.
+    func testAnExerciseShortOfWordsHasASmallerShare() {
+        var items = (1...8).map { item($0, fill: $0 <= 3) }   // 8 words, only 3 with a fill-in sentence
+        let s = DailySession(practice: PracticeSet(day: "2026-12-14", items: items, remaining: [:]))
+        XCTAssertEqual([s.target(.fill), s.target(.hangman), s.target(.write)], [3, 5, 5]); XCTAssertEqual(s.goal, 13)
+        let a = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
+        for i in 0..<3 { items[i].attempts.fill = a }
+        XCTAssertEqual(DailySession(practice: PracticeSet(day: "2026-12-14", items: items, remaining: [:])).done, 3)
+    }
+
     func testTheGoalIsReachedAndMissesComeBack() {
         var items = (1...5).map { item($0) }
         let right = PracticeItem.Attempt(correct: 1, verdict: "natural", reason: nil, fix: nil, answer: "x")
