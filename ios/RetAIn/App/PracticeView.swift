@@ -536,6 +536,7 @@ struct PracticeView: View {
     private func exerciseRow(_ kind: PracticeExercise, _ set: PracticeSet, _ s: DailySession) -> some View {
         let open = kind.available(set)
         let counted = s.counted(kind), target = s.target(kind)
+        let complete = target > 0 && counted >= target   // its share of today's goal is in: the tick (founder, 2026-12-15)
         return Button { Task { await start(kind) } } label: {
             HStack(spacing: 14) {
                 Image(kind.illustration).resizable().scaledToFit()
@@ -548,7 +549,9 @@ struct PracticeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if preparing { ProgressView() }
-                else if !open { Image(systemName: "checkmark").foregroundStyle(Color.brandText).accessibilityHidden(true) }
+                else if !open || complete {
+                    Image(systemName: "checkmark").foregroundStyle(Color.brandText).accessibilityHidden(true)
+                }
             }
             .padding(.vertical, 16).padding(.leading, 12).padding(.trailing, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -557,7 +560,7 @@ struct PracticeView: View {
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(CardPressStyle()).disabled(!open || preparing)
-        .accessibilityLabel("\(kind.title), \(counted) of \(target) today" + (open ? "" : ", nothing left today"))
+        .accessibilityLabel("\(kind.title), \(counted) of \(target) today" + (open ? (complete ? ", done for today" : "") : ", nothing left today"))
         .accessibilityIdentifier("exercise-\(kind.rawValue)")
     }
 
