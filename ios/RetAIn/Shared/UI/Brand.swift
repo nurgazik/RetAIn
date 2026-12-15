@@ -200,6 +200,40 @@ struct IllustratedMessage: View {
     }
 }
 
+/// A failed request shown as an error, not as loose red text (founder, Figma retain-029, 2026-12-15): a warning sign
+/// and the message on a soft red card, and Try again when the step can simply be redone.
+struct ErrorNote: View {
+    let message: String
+    var retry: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(message).font(.callout).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+                if let retry {
+                    Button("Try again", action: retry).font(.callout.weight(.semibold)).foregroundStyle(Color.brandText)
+                        .accessibilityIdentifier("error-retry")
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.red.opacity(0.25)))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("error-note")
+    }
+
+    /// Plain words for a failed call: no connection says so; anything else keeps its own message.
+    static func say(_ error: Error) -> String {
+        let offline: [URLError.Code] = [.notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost,
+                                        .cannotFindHost, .dataNotAllowed, .secureConnectionFailed]
+        if let e = error as? URLError, offline.contains(e.code) { return "Can’t reach RetAIn. Check your connection." }
+        return error.localizedDescription
+    }
+}
+
 /// Numbers side by side with thin rules between them (D100; the end screen's sketch): each a New York number, its
 /// label, and an optional third line. At accessibility text sizes they stack as rows, so labels don't break mid-word.
 struct StatColumns: View {

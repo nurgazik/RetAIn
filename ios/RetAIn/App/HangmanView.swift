@@ -20,6 +20,8 @@ struct HangmanGame: Equatable {
     func shown(_ i: Int) -> Bool { !isKey(i) || guesses.contains(chars[i]) }
     /// Letters revealed so far (for the right-letter haptic, D88).
     var shownCount: Int { letters.intersection(guesses).count }
+    /// Cells for the word's letters (spaces and hyphens excluded): the hint's blanks.
+    var letterCount: Int { chars.filter(Self.keys.contains).count }
 
     /// → whether the letter is in the word; repeats and guesses after the end are ignored.
     @discardableResult mutating func guess(_ c: Character) -> Bool {
@@ -31,7 +33,8 @@ struct HangmanGame: Equatable {
 
 struct HangmanCard: View {
     let item: PracticeItem
-    let onFinish: (HangmanGame, Bool, Double) async -> Void  // the game, hint used, seconds
+    var error: String? = nil   // shown in the result; with Try again when the game didn't save
+    let onFinish: (HangmanGame, Bool, Double) async -> Bool  // the game, hint used, seconds → saved
     let onOpenCard: () -> Void
     let onNext: () -> Void
 
@@ -39,11 +42,13 @@ struct HangmanCard: View {
     @State private var hinted = false
     @State private var started = Date()
     @State private var finishing = false
+    @State private var seconds = 0.0      // the finished game's time, kept for Try again
+    @State private var unsaved = false    // the server didn't take the finished game
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(item: PracticeItem, onFinish: @escaping (HangmanGame, Bool, Double) async -> Void,
+    init(item: PracticeItem, error: String? = nil, onFinish: @escaping (HangmanGame, Bool, Double) async -> Bool,
          onOpenCard: @escaping () -> Void, onNext: @escaping () -> Void) {
-        self.item = item; self.onFinish = onFinish; self.onOpenCard = onOpenCard; self.onNext = onNext
+        self.item = item; self.error = error; self.onFinish = onFinish; self.onOpenCard = onOpenCard; self.onNext = onNext
         _game = State(initialValue: HangmanGame(word: item.word))
     }
 
@@ -55,14 +60,17 @@ struct HangmanCard: View {
                 lives
             }
             tiles.frame(maxWidth: .infinity)
-            Text("Meaning: \(item.definition)").font(.callout).foregroundStyle(.secondary)
+            Text("Meaning: \(item.definition)").font(.callout).foregroundStyle(Color.inkSoft)   // founder: darker, 2026-12-15
             if game.over {
                 result
             } else if hinted, let text = item.fill?.text {
                 if let note = item.note, !note.isEmpty {
-                    YourNote(note: YourNote.hidingWord(note, word: item.word))
+                    YourNote(note: YourNote.hidingWord(note, word: item.word), letters: game.letterCount)
                 }
-                Text(text).font(.system(.body, design: .serif)).fontDesign(.serif).padding(12)
+                // The blank as the word's dusty cells, like the tiles above (founder, 2026-12-15).
+                FillSentence(text: text, letters: item.fill?.letters ?? game.letterCount, gap: .blank,
+                             font: .system(.body, design: .serif))
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .paperCard(radius: 18)
             } else if item.fill != nil {
@@ -163,10 +171,9 @@ struct HangmanCard: View {
 
     private var result: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let wrong = game.wrong
-            VerdictTitle(title: game.won ? "Got it" + (wrong > 0 ? " · \(wrong) wrong guess\(wrong == 1 ? "" : "es")" : "") : "Out of lives",
-                         tone: game.won ? .right : .wrong)
-            Text("Tap the word to see its card.").font(.caption).foregroundStyle(.secondary)
+            // Founder, 2026-12-15: no wrong-guess count (the lives say it) and no "tap the word" caption.
+            VerdictTitle(title: game.won ? "You got it!" : "Out of lives", tone: game.won ? .right : .wrong)
+            if let error { ErrorNote(message: error, retry: unsaved && !finishing ? { finish() } : nil) }
             Button { onNext() } label: { Text("Next").frame(maxWidth: .infinity) }
                 .buttonStyle(FlatButtonStyle()).disabled(finishing)
         }
@@ -192,8 +199,14 @@ struct HangmanCard: View {
     private func tap(_ c: Character) {
         game.guess(c)
         guard game.over else { return }
+        seconds = Date().timeIntervalSince(started)
+        finish()
+    }
+
+    /// Sends the finished game; again from Try again if it didn't save.
+    private func finish() {
         finishing = true
-        Task { await onFinish(game, hinted, Date().timeIntervalSince(started)); finishing = false }
+        Task { unsaved = !(await onFinish(game, hinted, seconds)); finishing = false }
     }
 }
 

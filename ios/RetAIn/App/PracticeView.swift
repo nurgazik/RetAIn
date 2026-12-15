@@ -52,6 +52,12 @@ enum PracticeExercise: String, Hashable {
     var title: String {
         switch self { case .fill: "Fill in the word"; case .hangman: "Hangman"; case .write: "Use it or explain it" }
     }
+    /// The checkpoint once its share of today's goal is in (founder, 2026-12-15), and the button that goes on for fun.
+    var doneForToday: String {
+        switch self { case .fill: "Fill-ins done for today"; case .hangman: "Hangman done for today"
+                      case .write: "Sentences done for today" }
+    }
+    var moreForFun: String { self == .hangman ? "Keep playing for fun" : "Keep going for fun" }
     /// The SF Symbol on its card under today's practice.
     var icon: String {
         switch self { case .fill: "character.cursor.ibeam"; case .hangman: "textformat.abc"; case .write: "text.bubble" }
@@ -210,7 +216,7 @@ struct PracticeView: View {
                     sessionCard(s)
                     Text("OR PICK ONE").font(.caption.bold()).foregroundStyle(.secondary).padding(.top, 20)
                     ForEach(DailySession.cycle, id: \.self) { kind in exerciseRow(kind, set, s) }
-                    if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
+                    if let error = inputError { ErrorNote(message: error) }
                 }
                 .padding()
             }
@@ -238,12 +244,8 @@ struct PracticeView: View {
         } else if let set, let k = sessionKind, let i = shown ?? k.next(set.items, day: set.day) {
             exerciseBody(k, set, i, progress: sessionProgress(DailySession(practice: set)))
         } else if let error = inputError {
-            VStack(spacing: 16) {
-                Text(error).font(.callout).foregroundStyle(.red)
-                Button { sessionStep() } label: { Text("Try again").frame(maxWidth: .infinity) }
-                    .buttonStyle(FlatButtonStyle())
-            }
-            .padding().frame(maxHeight: .infinity)
+            ErrorNote(message: error) { sessionStep() }
+                .padding().frame(maxHeight: .infinity)
         } else {
             ProgressView("Getting your next words…")
         }
@@ -372,7 +374,7 @@ struct PracticeView: View {
                 if let options = item.fill?.hint { hintPills(item, options) }
                 else { hintButton { await askHint(item) } }
             }
-            if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
+            if let error = inputError { ErrorNote(message: error) }
         }
         .padding()
     }
@@ -412,10 +414,11 @@ struct PracticeView: View {
 
     private func hangmanCard(_ item: PracticeItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HangmanCard(item: item, onFinish: { game, hint, seconds in await submitHangman(item, game, hint, seconds) },
+            // The error shows in the card's result, by the game it is about (2026-12-15), with Try again if it didn't save.
+            HangmanCard(item: item, error: inputError,
+                        onFinish: { game, hint, seconds in await submitHangman(item, game, hint, seconds) },
                         onOpenCard: { Task { await openCard(item) } }, onNext: advance)
                 .id(item.wordId)
-            if let error = inputError { Text(error).font(.callout).foregroundStyle(.red).padding(.horizontal) }
         }
     }
 
@@ -455,7 +458,7 @@ struct PracticeView: View {
                                                   : "Use it in a sentence, or explain what it means")
                     .accessibilityIdentifier("write-prompt")
                 if hints >= 1 {
-                    Text(item.definition).font(.callout).foregroundStyle(.secondary).accessibilityIdentifier("hint-meaning")
+                    Text(item.definition).font(.callout).foregroundStyle(Color.inkSoft).accessibilityIdentifier("hint-meaning")
                 }
                 if hints >= 2 { yourNote(item) }
                 VStack(spacing: 16) {
@@ -478,7 +481,7 @@ struct PracticeView: View {
                                 : "Hint used: a sentence now earns less XP. Dictation works too.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
+            if let error = inputError { ErrorNote(message: error) }
         }
         .padding()
         .sensoryFeedback(trigger: writeResult) { _, r in   // D88: one haptic per verdict, on the frame it shows
@@ -560,18 +563,23 @@ struct PracticeView: View {
 
     /// Between rounds of one exercise (D60, D98): the next five, or back to the tab.
     private func checkpoint(_ set: PracticeSet, _ exercise: PracticeExercise) -> some View {
-        let left = exercise.more(set)
+        // Founder, 2026-12-15: once the exercise's share of today's goal is in, say it's done for today and let the
+        // button hint, without saying "no XP", that more is just for fun. Before that, plainly the next round.
+        let s = DailySession(practice: set)
+        let done = s.counted(exercise) >= s.target(exercise)
         return VStack(spacing: 16) {   // D100: a drawing, a title, one ink-blue button, the other action as text
-            IllustratedMessage(image: "illo-round", title: "Round done",
-                               message: "\(left) more word\(left == 1 ? "" : "s") on your list")
+            IllustratedMessage(image: "illo-round", title: done ? exercise.doneForToday : "Round done")
                 .padding(.bottom, 12)
             Button { Task { await nextRound(exercise) } } label: {
-                HStack { if preparing { ProgressView().padding(.trailing, 4) }; Text("Next round") }.frame(maxWidth: .infinity)
+                HStack {
+                    if preparing { ProgressView().padding(.trailing, 4) }
+                    Text(done ? exercise.moreForFun : "Next round")
+                }.frame(maxWidth: .infinity)
             }
             .buttonStyle(FlatButtonStyle()).disabled(preparing).accessibilityIdentifier("next-round")
-            Button { leave() } label: { Text("Back to Practice") }
+            Button { leave() } label: { Label("Back to Practice", systemImage: "chevron.left") }
                 .buttonStyle(TextButtonStyle()).accessibilityIdentifier("back-to-practice")
-            if let error = inputError { Text(error).font(.callout).foregroundStyle(.red) }
+            if let error = inputError { ErrorNote(message: error) }
         }
         .padding().frame(maxHeight: .infinity)
     }
@@ -743,10 +751,11 @@ struct PracticeView: View {
                 answer = ""; misses += 1
                 if item.fill?.hint == nil { typing = true }  // straight back to typing
             }
-        } catch { inputError = error.localizedDescription }
+        } catch { inputError = ErrorNote.say(error) }
     }
 
-    private func submitHangman(_ item: PracticeItem, _ game: HangmanGame, _ hint: Bool, _ seconds: Double) async {
+    /// → whether the game was saved; if not, the card offers Try again with the same game.
+    private func submitHangman(_ item: PracticeItem, _ game: HangmanGame, _ hint: Bool, _ seconds: Double) async -> Bool {
         shown = index(item)  // the finished game stays on screen until Next
         do {
             let r = try await RetAInClient.shared.practiceHangman(wordId: item.wordId, guesses: game.guesses, hint: hint,
@@ -754,7 +763,15 @@ struct PracticeView: View {
             inputError = nil; took(r.points)
             update(item.wordId) { $0.attempts.hangman = .init(correct: r.won ? 1 : 0, verdict: nil, reason: nil, fix: nil,
                                                              answer: String(game.guesses)) }
-        } catch { inputError = error.localizedDescription }
+            return true
+        } catch APIError.http(409, _) {
+            // Already stored: an earlier send reached the server but its reply was lost (Try again after a timeout).
+            inputError = nil
+            if let p = try? await RetAInClient.shared.points() { took(p) }
+            update(item.wordId) { $0.attempts.hangman = .init(correct: game.won ? 1 : 0, verdict: nil, reason: nil, fix: nil,
+                                                             answer: String(game.guesses)) }
+            return true
+        } catch { inputError = "Couldn’t save this game. " + ErrorNote.say(error); return false }
     }
 
     /// An answer's reply carries the day's XP (D76): show what it added, then settle.
@@ -779,7 +796,7 @@ struct PracticeView: View {
             withAnimation(Motion.quick(reduceMotion)) { update(item.wordId) { $0.fill?.hint = r.options } }   // pills unfold (D88)
             let shown = (try? JSONEncoder().encode(r.options)).flatMap { String(data: $0, encoding: .utf8) }
             EventQueue.shared.hinted(exercise: "fill", wordId: item.wordId, detail: shown, at: asked)
-        } catch { inputError = error.localizedDescription }
+        } catch { inputError = ErrorNote.say(error) }
     }
 
     private func submitWrite(_ item: PracticeItem) async {
@@ -792,7 +809,7 @@ struct PracticeView: View {
             let a = PracticeItem.Attempt(correct: nil, verdict: r.verdict, reason: r.reason, fix: r.fix, answer: answer)
             update(item.wordId) { if r.kind == "meaning" { $0.attempts.meaning = a } else { $0.attempts.write = a } }
         } catch APIError.http(422, let message) { inputError = message }   // empty, not English, or explained after a hint
-        catch { inputError = error.localizedDescription }
+        catch { inputError = ErrorNote.say(error) }
     }
 
     /// The next hint (D78): the meaning, then the note. Logged like the other exercises' hints (D74).
@@ -869,7 +886,7 @@ struct PracticeView: View {
     @discardableResult private func nextRound(_ kind: PracticeExercise) async -> Bool {
         preparing = true; defer { preparing = false }
         do { set = try await RetAInClient.shared.practiceRound(exercise: kind.rawValue); inputError = nil; return true }
-        catch { inputError = error.localizedDescription; return false }
+        catch { inputError = ErrorNote.say(error); return false }
     }
 
     private func leave() { route = nil }   // pops the session or the exercise; reset() follows
@@ -884,7 +901,7 @@ struct PracticeView: View {
     /// The word's full card, from the user's word list (cards aren't part of the practice set).
     private func openCard(_ item: PracticeItem) async {
         do { card = try await RetAInClient.shared.words().first { $0.id == item.wordId }; inputError = nil }
-        catch { inputError = error.localizedDescription }
+        catch { inputError = ErrorNote.say(error) }
     }
 
     /// Mark as retained or Delete from the card: as on the Words tab; a deleted word leaves today's set (D62).
@@ -1060,10 +1077,20 @@ private struct Sparkle: Shape {
 /// The user's own note on a word (D59) in practice: a note card, the one place with ruled lines (D70).
 struct YourNote: View {
     let note: String
+    /// Given: the note's blanks ("_____", from `hidingWord`) drawn as the dusty letter cells, this many (2026-12-15).
+    var letters: Int? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("your note").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)
-            Text(note).font(.system(.title3, design: .serif).italic()).foregroundStyle(Color.brandText)
+            let font = Font.system(.title3, design: .serif).italic()
+            Group {
+                if let letters, note.contains("_____") {
+                    FillSentence(text: note, letters: letters, gap: .blank, font: font)
+                } else {
+                    Text(note).font(font)
+                }
+            }
+            .foregroundStyle(Color.brandText)
         }
         .noteCard()
         .accessibilityElement(children: .combine)

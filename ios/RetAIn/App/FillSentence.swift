@@ -6,7 +6,8 @@ import SwiftUI
 /// swept in behind it (tap: its card). D88 replaced D65's shake: errors are quiet and corrective. Words and gap wrap
 /// together (FlowLayout), so the gap is a real view with a real width and can't hang off a line end.
 struct FillSentence: View {
-    enum Gap: Equatable { case typing(String), wrong(String), solved(String) }
+    /// blank: dust only, nothing to type here (hangman's hint sentence and note, 2026-12-15).
+    enum Gap: Equatable { case typing(String), wrong(String), solved(String), blank }
     let text: String            // the sentence with "_____" where the word goes
     let letters: Int
     let gap: Gap
@@ -14,6 +15,7 @@ struct FillSentence: View {
     var active = false          // the keyboard is up: a caret blinks in the next cell
     var onTapWrong: () -> Void = {}
     var onTapSolved: () -> Void = {}
+    var font: Font = .system(.title3, design: .serif)
 
     @ScaledMetric(relativeTo: .title3) private var space: CGFloat = 5
 
@@ -32,7 +34,7 @@ struct FillSentence: View {
                 }
             }
         }
-        .font(.system(.title3, design: .serif)).fontDesign(.serif)
+        .font(font).fontDesign(.serif)
     }
 }
 
@@ -72,27 +74,33 @@ private struct LetterGap: View {
                 .id(misses)   // each wrong try draws its line again
                 .onTapGesture(perform: onTapWrong)
                 .accessibilityAddTraits(.isButton)
+        case .blank:
+            cells(typed: "", next: nil).accessibilityElement().accessibilityLabel("blank")
         case .typing(let typed):
-            let chars = Array(typed)
-            HStack(alignment: .firstTextBaseline, spacing: gutter) {
-                ForEach(0..<max(letters, chars.count), id: \.self) { i in
-                    ZStack {
-                        Text("Mg").fixedSize().hidden()  // a line's height and baseline, so cells sit on the text
-                        if i < chars.count {
-                            Text(String(chars[i])).fixedSize()
-                                .transition(.asymmetric(insertion: .scale(scale: 0.2).combined(with: .opacity),
-                                                        removal: .opacity))
-                        }
-                    }
-                    .frame(width: cell)
-                }
-            }
-            .background {
-                Stardust(empty: (0..<letters).map { $0 >= chars.count }, next: chars.count < letters ? chars.count : nil,
-                         cell: cell, gutter: gutter, caret: active, still: reduceMotion)
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.55), value: typed)
+            cells(typed: typed, next: typed.count < letters ? typed.count : nil)
         }
+    }
+
+    @ViewBuilder private func cells(typed: String, next: Int?) -> some View {
+        let chars = Array(typed)
+        HStack(alignment: .firstTextBaseline, spacing: gutter) {
+            ForEach(0..<max(letters, chars.count), id: \.self) { i in
+                ZStack {
+                    Text("Mg").fixedSize().hidden()  // a line's height and baseline, so cells sit on the text
+                    if i < chars.count {
+                        Text(String(chars[i])).fixedSize()
+                            .transition(.asymmetric(insertion: .scale(scale: 0.2).combined(with: .opacity),
+                                                    removal: .opacity))
+                    }
+                }
+                .frame(width: cell)
+            }
+        }
+        .background {
+            Stardust(empty: (0..<letters).map { $0 >= chars.count }, next: next,
+                     cell: cell, gutter: gutter, caret: active, still: reduceMotion)
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.55), value: typed)
     }
 }
 

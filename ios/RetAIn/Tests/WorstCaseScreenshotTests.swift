@@ -91,7 +91,7 @@ final class WorstCaseScreenshotTests: XCTestCase {
             let item = Self.item(w, sentence: "Nothing in the report was _____ to the board.")
             for width in [Self.narrow, Self.wide] {
                 try shoot("hangman-\(w.count)-letters-\(Int(width))",
-                          HangmanCard(item: item, onFinish: { _, _, _ in }, onOpenCard: {}, onNext: {}),
+                          HangmanCard(item: item, onFinish: { _, _, _ in true }, onOpenCard: {}, onNext: {}),
                           width: width, size: .large)
             }
         }
