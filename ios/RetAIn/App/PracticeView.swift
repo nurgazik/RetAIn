@@ -550,7 +550,8 @@ struct PracticeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if preparing { ProgressView() }
                 else if !open || complete {
-                    Image(systemName: "checkmark").foregroundStyle(Color.brandText).accessibilityHidden(true)
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy))   // Figma tick: 11×9 path, 2.6 stroke
+                        .foregroundStyle(Color.brandText).frame(width: 16, height: 16).accessibilityHidden(true)
                 }
             }
             .padding(.vertical, 16).padding(.leading, 12).padding(.trailing, 18)
