@@ -318,7 +318,7 @@ struct PracticeView: View {
             ExerciseLabel(kind: .fill)
             let lastWrong = item.fill?.wrong?.last
             // D65: the gap is the input; a hidden field behind it takes the typing. D70: sentence + meaning on a paper card
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
             FillSentence(text: item.fill?.text ?? "", letters: item.fill?.letters ?? 8, gap: gap(lastWrong),
                          misses: misses, active: typing, onTapWrong: { meaningShown = lastWrong },
                          onTapSolved: { Task { await openCard(item) } })
@@ -351,17 +351,21 @@ struct PracticeView: View {
                     .padding().frame(maxWidth: 320, alignment: .leading)
                     .presentationCompactAdaptation(.popover)
                 }
-            Text("Meaning: \(item.definition)").font(.callout).foregroundStyle(Color.inkSoft)
+            // The clues under a hairline, each under a small label (founder's pick "B", retain-031, 2026-12-17): the
+            // sentence leads, the meaning and the note read as labelled rows, not prose run on after it.
+            Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
+            CardRow(label: "Meaning") {
+                Text(item.definition).font(.callout).foregroundStyle(Color.inkSoft)
+            }
             if let note = item.note, !note.isEmpty {   // in the card, so the keyboard doesn't cover it
                 let shown = fillResult == nil ? YourNote.hidingWord(note, word: item.word) : note  // blanked until solved
-                (Text("your note: ").font(.caption.weight(.semibold)).foregroundStyle(Color.inkSoft)   // handwritten,
-                    + Text(shown).font(.system(.body, design: .serif).italic()).foregroundStyle(Color.brandText))          // as on the note card (D70)
-                .fontDesign(nil)
-                .accessibilityElement(children: .combine)
+                CardRow(label: "Your note") {   // handwritten, as on the note card (D70)
+                    Text(shown).font(.system(.body, design: .serif).italic()).foregroundStyle(Color.brandText)
+                }
                 .accessibilityIdentifier("practice-note")
             }
             }
-            .padding(16)
+            .padding(.horizontal, 16).padding(.vertical, 20)
             .paperCard()
             if let r = fillResult {
                 resultBanner(ok: true, title: "Correct", detail: r.note)
@@ -1110,6 +1114,22 @@ struct YourNote: View {
                 return text.replacingOccurrences(of: "\\b\(stem)\\w*", with: "_____",
                                                  options: [.regularExpression, .caseInsensitive])
             }
+    }
+}
+
+/// A labelled row inside an exercise card (the fill-in's meaning and note, retain-031 "B", 2026-12-17): a small
+/// uppercase label, as "Or pick one" on the Practice tab, over its content.
+struct CardRow<Content: View>: View {
+    let label: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label.uppercased()).font(.caption.bold()).kerning(0.4).foregroundStyle(.secondary)
+            content.fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
