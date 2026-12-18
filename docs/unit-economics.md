@@ -20,6 +20,7 @@ These are paid once per word, ever. The cost per reader falls as readers grow.
 | Save a word; open a card or preview a synonym whose examples are missing; Explore pre-writes the top 2 deck cards | `card` (example sentences, first 5 meanings) | Gemma 4 26B | $0.0001 | `senses.examples` on the shared `lexicon` card |
 | Save a word that isn't in Wiktionary | `card` (a model-written card) | Gemma | $0.0001 | `lexicon` with `source='model'` (none so far) |
 | Practice needs a fill-in for a word you've seen every bank sentence of | `fill-sentence` + a Jev naturalness check | Gemma + Jev | $0.00008 a try, ~2 tries per kept sentence | `practice_sentences` bank (D60); `sentence_views` tracks who saw what |
+| Save a word (after the reply), once per headword; a one-off backfill | `anatomy` (how the word is built, D103) | deepseek-v4.1-flash | $0.0001 (no call when Etymikon has no parts: 86 of 271 cards) | `lexicon.anatomy` on the shared card |
 | First Hint ever on a word | `lookalikes` | deepseek-v4.1-flash | $0.0002 | `lookalikes` table |
 | Discover's taste order: your words that aren't in the pool | `discover-embed` | BGE via OpenRouter | tiny | `word_vectors`, keyed (model, text) |
 | Discover pool build (offline, once) | labels, origins, embeddings | various | not in the ledger, not verified | `data/discover/` |

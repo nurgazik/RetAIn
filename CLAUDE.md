@@ -33,7 +33,7 @@ in `spikes/`.
   queue, and the dated narrative log. Update its NOW block and append an entry at the
   end of every working session — the founder relies on it to catch up after days away.
 
-- `PRD.md` — product source of truth: hypothesis, decisions log (D1–D102), risks, and the
+- `PRD.md` — product source of truth: hypothesis, decisions log (D1–D103), risks, and the
   horizons (PoC 1 closed / PoC 2 / MVP / Future state). Update the decisions log when a new product
   decision is made; park good-but-deferred ideas in Horizon 3, never drop them.
 - `docs/content-sources.md` — verified licensing research on rewritable content sources
@@ -56,6 +56,8 @@ in `spikes/`.
   `data/evals/golden/` (private reads gitignored); registry `data/evals/models.json`; results
   `data/evals.db`. `.venv/bin/python src/evals report`. Use this, not new one-off scripts.
   `src/evals recommend` is the discover deck's order test (hidden words; D97).
+- `data/etymikon/` — word-anatomy facts (D103; Etymikon, CC BY-SA 4.0): JSON gitignored, provenance and how to re-fetch
+  in its README. `src/service/anatomy.py` reads it.
 - `data/discover/` — the Explore words deck's pool (D97): `labels-*.json` (words labelled once, with the meaning to
   show), `origins-*.json`, `rubric.md`; vectors in `emb/` (gitignored). Rebuild steps: `docs/architecture.md`.
 

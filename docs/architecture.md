@@ -456,6 +456,28 @@ A similar word tapped on a card shows its own card in a popover, with "Add to my
   `POST /v1/words` and `GET /v1/words` rows carry it; the card shows "you typed “…”".
 - Cost/time: ~$0.00005 and ~0.4–0.9 s per word that reaches the judges; Wiktionary words unchanged (~0.2 s).
 
+### Word anatomy (D103, 2026-12-18)
+
+How a word is built, on the card's headword (UX-38). Code: `src/service/anatomy.py`, prompt `prompts/anatomy.md`, app
+`ios/RetAIn/Shared/UI/AnatomyHeadword.swift`. Diagram: `diagrams/flow-save-a-word.md`; eval `diagrams/eval-word-anatomy.md`.
+- **Facts:** `data/etymikon/words.json` + `roots.json` (Etymikon, CC BY-SA 4.0, commit b6663ea; gitignored, provenance in
+  `data/etymikon/README.md`). Read once per process (~23 MB), kept as headword → parts for the words that have them
+  (English morphs, or the Latin/Greek word's parts). No parts (an origin only, nothing, or not in Etymikon): no anatomy.
+- **`lexicon.anatomy TEXT`** (additive): JSON `{"parts": [{"text", "kind": prefix|root|suffix, "gloss"|null}], "literal"}`
+  or `{"none": reason}`; NULL = not written yet. Reasons: `no_facts` (no model call), the model's `misleads` |
+  `ending_only` | `obscure` | `unalignable`, and code's `invalid` (pieces don't join back to the word, bad JSON) and
+  `no_glosses` (a split that glosses nothing). Once per headword, shared by every user.
+- **Written after the save replies** (`app._write_anatomy`, a `BackgroundTasks` job next to the examples), purpose
+  `anatomy`, DeepSeek v4.1 Flash with reasoning off (`anatomy.MODEL`; G.FALLBACK if it fails), ~$0.0001 and ~0.7 s.
+  Input: the word, its first meaning, the facts' parts (glosses cut to 90 characters). Code keeps each gloss's first
+  sense ("toward, to" → "toward"). A failed call leaves NULL for the backfill.
+- **API:** every card (`dictionary.cards`) carries `anatomy`: the parts and literal line, or null (nothing to show or not
+  written yet). The app draws it only when the parts spell the headword.
+- **Backfill:** `cd src && python -m service.anatomy backfill` (idempotent; cards of saved, non-deleted words). Run
+  2026-12-18: 271 cards, $0.014; 144 show anatomy, 86 no_facts, 10 unalignable, 9 misleads, 8 ending_only,
+  7 no_glosses, 4 obscure, 3 invalid.
+- **Eval:** `.venv/bin/python src/evals anatomy judge|answers|export|import|report` on `data/evals/golden/anatomy.json`.
+
 ### Dictionary search (D94, 2026-12-06)
 
 - `GET /v1/dictionary?q=` → `{results: [{headword, pos, gloss, rarity, saved}]}`, up to 6: the typed word (or its lemma) first,

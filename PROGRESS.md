@@ -2,7 +2,7 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D102); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D103); this file is the narrative timeline.
 
 ---
 
@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-18 (D103): word anatomy on the word card.** The big word shows how it's built: a coloured bar under each part, a short gloss under it, *literally "…"* below (equ·anim·ity, "even mind"). Facts from Etymikon (CC BY-SA); DeepSeek v4.1 Flash lines them up and glosses them, once per word after a save, or says none; chosen on a 65-word eval of 5 models (46 good, 2 misleading; Gemma 20 and 5). 144 of 271 cards show it; the rest stay plain (86 have no parts in Etymikon, e.g. foist). On the phone, founder: "works well"; merged, not pushed. **Open:** ~3 in 65 still mislead (supplant); a Wiktionary fallback for the 86; the Etymikon credit (AD-9).
 **2026-12-17 → 18 (D102): clue cards and a wrong try you can learn from.** Fill in the word: MEANING and YOUR NOTE as labelled rows under a hairline in the sentence card. Hangman: the same clue card under the tiles, **your note from the start** (it was part of the hint); the hint adds only the sentence (still −2 XP). A wrong fill-in try: the word on a light red highlighter, a **Not quite** card with the wrong word's meaning, **Try again** instead of Next; Check kept above the keyboard. All three picked as "B" from Figma sketches (retain-031, -032, -033). On the phone, merged and pushed. **Open:** the founder hasn't yet seen Check above the keyboard or Hangman's note row (the simulator's words have no notes and it wouldn't show its keyboard).
 **2026-12-14 → 15 (D101): the day is 5 of each; XP only inside it; perfect days.** Practice home: Today's shuffle card (XP, best-day medal), tiles with a highlighter stroke out of their 5 and a tick once it's in (D101 amended 12-15); inside an exercise the XP chip became today's XP and the medal at the end of the stroke (D98 amended); a single exercise is titled with its name. Hangman polish from the founder's Figma notes (You got it!, dusty blanks in the hint, errors as a box with Try again, done-for-today checkpoint). **How design works now:** the founder's local Figma bridge (`~/Developer/figma-bridge`, scripts `retain-0NN-*.js`, no Figma MCP cap); he pulls a script, picks a variant, the assistant builds it.
 **2026-12-13 (D100, slice 2): the v2 look on every other screen.** Words, word card, My Reads, Profile, sign-in, the share sheet's wait, Explore's last card, and Practice's inner screens (exercise headers, verdicts, Round done, the end screen as sketched) now use New York, flat cards, plain-text secondary actions and drawings; 8 new drawings in the same grammar (stand-ins, like slice 1's). Visual only. Still open in D100: tab bar in practice, feedback as a sheet, rarity card, dark mode (drawings have no dark versions), where final drawings come from. Branch `feat/look-v2`.
@@ -303,6 +304,29 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-18 — Word anatomy on the word card (D103, UX-38)
+
+- **Idea (founder):** use the card's big headword to show how the word is built. Figma retain-034: option A, "seams"
+  (joined word, a coloured bar and a gloss under each part, then *literally …*). Hyphens, not ROOT/SUFFIX labels
+  (founder delegated the call).
+- **Data:** a research sweep found the facts are a solved problem: Etymikon (CC BY-SA 4.0) has parts for 185 of the 271
+  saved words' cards. MorphoLex-EN ruled out (non-commercial licence). Lining Latin parts up with English spelling and
+  glossing them needs a model, as its own step (the save mustn't wait).
+- **Eval first (D55), as the founder asked:** golden set of 65 of his words (`data/evals/golden/anatomy.json`), drafted
+  and reviewed by Claude at his request; 5 models; answers blind-graded by a fresh Claude Code agent. DeepSeek v4.1
+  Flash 46 good / 2 misleading / $0.10 per 1,000 words; Gemini Flash-Lite 32 / 2 / $0.25; Gemma 20 / 5; GPT-5.4 nano
+  17 failed; Qwen 3.8 Flash gone from OpenRouter. The first rule (never correct the facts from memory) was dropped: the
+  misleading answers came from trusting a wrong gloss (supplant), and true corrections were good (affable). D103 logged.
+- **Built:** `src/service/anatomy.py` (facts, message, parse, code checks, write, backfill), `lexicon.anatomy`, a
+  background job after each save, `anatomy` on every card; app `AnatomyHeadword.swift` (a custom layout keeps the word
+  joined and nudges glosses apart; long words step down a type size). Glosses keep their first sense only (22 stored
+  ones trimmed). Backfill: 144 of 271 cards show anatomy, $0.014.
+- **Tests:** pytest 181 pass (5 new in `tests/test_anatomy.py`); UI `WordAnatomyScreenTests` (acquiesce shows parts,
+  clout stays plain) and `LongCardScreenTests` pass. Delivered direct; founder: "works well". Merged to `main`, not pushed.
+- **Open:** ~3 in 65 mislead (supplant every run); a newly saved word's anatomy shows after the word list refreshes, not
+  on an already open card (not checked on the phone); Wiktionary fallback for the 86 cards without parts; Etymikon
+  credit (AD-9); the evals sheet row (outside the repo).
 
 ### 2026-12-14 → 18 — Practice: 5 of each (D101), the score at the end of the stroke, clue cards and the wrong try (D102)
 
