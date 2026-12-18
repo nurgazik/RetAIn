@@ -74,6 +74,24 @@ private struct BigFlame: View {
     }
 }
 
+/// A small flame that reads as one on a yellow day (retain-036 B): coral body, ink outline, a yellow lick of light,
+/// and a rim in the card's colour to lift it off the day.
+private struct FlameBadge: View {
+    let width: CGFloat
+    var body: some View {
+        let w = width * 120 / 140, h = w * 1.25
+        ZStack {
+            FlameShape().stroke(Color.card, style: StrokeStyle(lineWidth: width * 0.16, lineJoin: .round))
+            FlameShape().fill(Color.seams[2])   // the coral
+            FlameShape().stroke(Color.ink, style: StrokeStyle(lineWidth: max(0.8, width * 0.064), lineJoin: .round))
+            FlameShape(inner: true).fill(Color.highlighter)
+        }
+        .frame(width: w, height: h)
+        .frame(width: width, height: width * 1.25)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The flame drawing (retain-035), in a 120 × 150 box; `inner` is the pale lick of light inside it.
 struct FlameShape: Shape {
     var inner = false
@@ -180,14 +198,13 @@ private struct StreakCalendar: View {
             }
             .frame(height: 36)
             dot(k)
-            VStack(spacing: 1) {
-                Text("\(number)")
-                    .font(k == .streak || k == .today ? .subheadline.weight(.semibold) : .callout)
-                    .foregroundStyle(k == .streak || k == .practised ? Color.onHighlighter : k == .today ? Color.ink : Color.inkSoft)
-                    .opacity(k == .before ? 0.5 : 1)
-                if k == .streak { FlameShape().fill(Color.onHighlighter).frame(width: 8, height: 10) }
-            }
-            .offset(y: k == .streak ? 2 : 0)
+                .overlay(alignment: .topTrailing) {   // the date stays centred; a flame on the day's corner (retain-036 B)
+                    if k == .streak { FlameBadge(width: 14).offset(x: 6, y: -8) }
+                }
+            Text("\(number)")
+                .font(k == .streak || k == .today ? .subheadline.weight(.semibold) : .callout)
+                .foregroundStyle(k == .streak || k == .practised ? Color.onHighlighter : k == .today ? Color.ink : Color.inkSoft)
+                .opacity(k == .before ? 0.5 : 1)
         }
         .frame(height: 36)
         .accessibilityElement(children: .ignore)
@@ -210,7 +227,7 @@ private struct StreakCalendar: View {
     private func legend(_ k: Kind, _ label: String) -> some View {
         HStack(spacing: 5) {
             dot(k, size: 10)
-            if k == .streak { FlameShape().fill(Color.ink).frame(width: 8, height: 10) }
+            if k == .streak { FlameBadge(width: 11) }
             Text(label).font(.caption).foregroundStyle(Color.inkSoft)
         }
     }
