@@ -68,7 +68,9 @@ enum PracticeExercise: String, Hashable {
     }
 
     /// The exercises answered in a text field: the field and Check stay above the keyboard.
-    var typesText: Bool { self == .write }
+    var typesText: Bool { self != .hangman }
+    /// What stays in view above the keyboard while typing (2026-12-18: the fill-in's Check was hidden under it).
+    var keyboardTarget: String { self == .write ? "write-input" : "fill-check" }
 
     /// A fixed pseudo-random number for (day, exercise, word): FNV-1a, stable across launches.
     private func rank(_ item: PracticeItem, _ day: String) -> UInt64 {
@@ -151,13 +153,14 @@ struct PracticeView: View {
     @State private var busy = false
     @State private var hinting = false
     @State private var misses = 0                    // wrong fill-in tries on this word: each shakes the gap (D65)
-    @State private var meaningShown: PracticeItem.Wrong?
+    @State private var wrongOpen = false             // a wrong try's verdict is up, until Try again (retain-033 "B")
     @State private var card: Word?                   // the solved word's card, opened from the gap (D65)
     @State private var inputError: String?
     @State private var appearedAt = Date()          // when the exercise on screen appeared: answers carry the time (D74)
     @State private var askReminder = false
     @FocusState private var typing: Bool
-    private static let writeInput = "write-input"   // the sentence field + Check, kept above the keyboard
+    private static let writeInput = PracticeExercise.write.keyboardTarget   // the sentence field + Check
+    private static let fillCheck = PracticeExercise.fill.keyboardTarget     // the fill-in's Check
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -299,10 +302,10 @@ struct PracticeView: View {
                         guard on, exercise.typesText else { return }
                         Task {
                             try? await Task.sleep(for: .milliseconds(350))   // after the keyboard has come up
-                            withAnimation { proxy.scrollTo(Self.writeInput, anchor: .bottom) }
+                            withAnimation { proxy.scrollTo(exercise.keyboardTarget, anchor: .bottom) }
                         }
                     }
-                    .onChange(of: answer) { if typing, exercise.typesText { proxy.scrollTo(Self.writeInput, anchor: .bottom) } }
+                    .onChange(of: answer) { if typing, exercise.typesText { proxy.scrollTo(exercise.keyboardTarget, anchor: .bottom) } }
                 }
                 .task(id: "\(exercise.rawValue)-\(set.items[i].wordId)") {  // D74: this exercise appeared = shown
                     appearedAt = Date()
@@ -320,12 +323,12 @@ struct PracticeView: View {
             // D65: the gap is the input; a hidden field behind it takes the typing. D70: sentence + meaning on a paper card
             VStack(alignment: .leading, spacing: 16) {
             FillSentence(text: item.fill?.text ?? "", letters: item.fill?.letters ?? 8, gap: gap(lastWrong),
-                         misses: misses, active: typing, onTapWrong: { meaningShown = lastWrong },
+                         misses: misses, active: typing, onTapWrong: { retry() },
                          onTapSolved: { Task { await openCard(item) } })
                 .id(item.wordId)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                .onTapGesture { if fillResult == nil { typing = true } }
+                .onTapGesture { if fillResult == nil { retry() } }
                 .background {
                     TextField("Type the word", text: $answer)
                         .focused($typing)
@@ -342,14 +345,6 @@ struct PracticeView: View {
                         try? await Task.sleep(for: .milliseconds(150))
                         if typing { return }
                     }
-                }
-                .popover(item: $meaningShown) { w in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(w.answer).font(.system(.title3, design: .serif)).fontDesign(.serif).bold()
-                        Text(w.meaning ?? "No dictionary meaning for this word.").font(.callout)
-                    }
-                    .padding().frame(maxWidth: 320, alignment: .leading)
-                    .presentationCompactAdaptation(.popover)
                 }
             // The clues under a hairline, each under a small label (founder's pick "B", retain-031, 2026-12-17): the
             // sentence leads, the meaning and the note read as labelled rows, not prose run on after it.
@@ -368,13 +363,24 @@ struct PracticeView: View {
             .padding(.horizontal, 16).padding(.vertical, 20)
             .paperCard()
             if let r = fillResult {
-                resultBanner(ok: true, title: "Correct", detail: r.note)
+                resultBanner(ok: true, title: "Correct", detail: r.note.map(Text.init))
                 nextButton()
             } else {
-                if lastWrong != nil {
-                    Text("Not quite: try again. Tap the red word to see what it means.").font(.callout).foregroundStyle(.red)
+                // A wrong try (founder's pick "B", retain-033, 2026-12-18): a verdict like the right answer's, the
+                // wrong word's meaning in it, and Try again in place of Next. With the options open, they are the retry.
+                if wrongOpen, let w = lastWrong {
+                    resultBanner(ok: false, title: "Not quite", detail: w.meaning.map {   // the near-miss, in italic serif
+                        Text("\(Text(w.answer).font(.system(.body, design: .serif).italic())): \($0)")
+                    } ?? Text("No dictionary meaning for this word.").foregroundStyle(Color.inkSoft))
+                        .accessibilityIdentifier("fill-wrong")
+                    if item.fill?.hint == nil {
+                        Button { retry() } label: { Text("Try again").frame(maxWidth: .infinity) }
+                            .buttonStyle(FlatButtonStyle())
+                    }
+                } else {
+                    checkButton(disabled: answer.trimmingCharacters(in: .whitespaces).isEmpty) { await submitFill(item) }
+                        .id(Self.fillCheck)
                 }
-                checkButton(disabled: answer.trimmingCharacters(in: .whitespaces).isEmpty) { await submitFill(item) }
                 if let options = item.fill?.hint { hintPills(item, options) }
                 else { hintButton { await askHint(item) } }
             }
@@ -712,21 +718,27 @@ struct PracticeView: View {
             .buttonStyle(FlatButtonStyle())
     }
 
-    private func resultBanner(ok: Bool, title: String, detail: String?) -> some View {
+    private func resultBanner(ok: Bool, title: String, detail: Text?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             VerdictTitle(title: title, tone: ok ? .right : .wrong)
-            if let detail { Text(detail).font(.callout).foregroundStyle(Color.ink) }
+            if let detail { detail.font(.callout).foregroundStyle(Color.ink) }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .paperCard(radius: 16)
     }
 
-    /// What the gap shows: the word once solved (bold); the last wrong try in red until the user types
-    /// again (tap: its meaning, D58); otherwise what's typed so far, over the dust.
+    /// What the gap shows: the word once solved (bold); the last wrong try while its verdict is up (tap: try
+    /// again); otherwise what's typed so far, over the dust.
     private func gap(_ lastWrong: PracticeItem.Wrong?) -> FillSentence.Gap {
         if let r = fillResult { return .solved(r.expected ?? answer) }
-        if answer.isEmpty, let w = lastWrong { return .wrong(w.answer) }
+        if wrongOpen, let w = lastWrong { return .wrong(w.answer) }
         return .typing(answer)
+    }
+
+    /// Try again: the verdict goes, the gap empties, the keyboard comes back.
+    private func retry() {
+        withAnimation(Motion.quick(reduceMotion)) { wrongOpen = false }
+        answer = ""; typing = true
     }
 
     // MARK: actions
@@ -737,7 +749,7 @@ struct PracticeView: View {
         do {
             let s = try await RetAInClient.shared.practiceToday()
             if let p = try? await RetAInClient.shared.points() { points = p }
-            if s.day != set?.day { route = nil; shown = nil; fillResult = nil; writeResult = nil; hints = 0; answer = "" }
+            if s.day != set?.day { route = nil; shown = nil; fillResult = nil; writeResult = nil; hints = 0; answer = ""; wrongOpen = false }
             set = s; error = nil
         } catch { if set == nil { self.error = error.localizedDescription } }
     }
@@ -756,8 +768,8 @@ struct PracticeView: View {
                 let w = PracticeItem.Wrong(answer: r.answer ?? answer.lowercased(), meaning: r.meaning)
                 let tried = (item.fill?.wrong ?? []).filter { $0.answer != w.answer } + [w]
                 update(item.wordId) { $0.fill?.wrong = tried }
-                answer = ""; misses += 1
-                if item.fill?.hint == nil { typing = true }  // straight back to typing
+                answer = ""; misses += 1; typing = false
+                withAnimation(Motion.quick(reduceMotion)) { wrongOpen = true }   // the verdict; Try again brings the keyboard
             }
         } catch { inputError = ErrorNote.say(error) }
     }
@@ -831,7 +843,7 @@ struct PracticeView: View {
     /// with more to come, the checkpoint; when it has nothing left, back to the tab (the reminder offered the first time).
     private func advance() {
         withAnimation(Motion.move(reduceMotion)) {   // the next card slides in like a page (D88)
-            fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0
+            fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; shown = nil; misses = 0; wrongOpen = false
             if route == .session { sessionKind = nil; sessionStep(); return }
             guard let exercise, let set, exercise.next(set.items, day: set.day) == nil else { return }
             if exercise.more(set) > 0 { return }   // the checkpoint shows
@@ -901,7 +913,7 @@ struct PracticeView: View {
 
     /// What an exercise leaves behind, cleared however the user goes back (button, edge swipe, end of the list).
     private func reset() {
-        typing = false; fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil
+        typing = false; fillResult = nil; writeResult = nil; hints = 0; answer = ""; inputError = nil; wrongOpen = false
         shown = nil; misses = 0
         sessionKind = nil; stop = nil; extraUntil = nil; dry = []
     }

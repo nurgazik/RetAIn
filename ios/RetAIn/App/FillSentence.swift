@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The fill-in sentence with a live gap (D65): one misty, stardusted tile per letter of the answer; typed
-/// letters condense out of the dust, with no judgment while typing. A wrong try shows the wrong word in red with a
-/// red-pencil line drawn through it (tap: its meaning, D58); a right one shows the word bold with a highlighter stroke
+/// letters condense out of the dust, with no judgment while typing. A wrong try shows the wrong word bold over a light
+/// red highlighter (tap: try again; its meaning is in the verdict under the card, 2026-12-18); a right one shows the word bold with a highlighter stroke
 /// swept in behind it (tap: its card). D88 replaced D65's shake: errors are quiet and corrective. Words and gap wrap
 /// together (FlowLayout), so the gap is a real view with a real width and can't hang off a line end.
 struct FillSentence: View {
@@ -68,10 +68,10 @@ private struct LetterGap: View {
                 .accessibilityIdentifier("solved-word")
                 .accessibilityAddTraits(.isButton)
                 .transition(.opacity)
-        case .wrong(let word):
-            Text(word).foregroundStyle(.red)
-                .pencilStrike()
-                .id(misses)   // each wrong try draws its line again
+        case .wrong(let word):   // founder's pick "B" (retain-033): bold over a light red highlighter, no strike
+            Text(word).bold().foregroundStyle(Color.ink)
+                .highlighterSweep(colour: Color.red.opacity(0.3))
+                .id(misses)   // each wrong try sweeps again
                 .onTapGesture(perform: onTapWrong)
                 .accessibilityAddTraits(.isButton)
         case .blank:

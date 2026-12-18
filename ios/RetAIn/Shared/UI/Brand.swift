@@ -83,13 +83,15 @@ extension SensoryFeedback {
 
 extension View {
     /// A right answer (D88): a highlighter stroke sweeps in behind the content, left to right (Reduce Motion: fades in).
-    func highlighterSweep(_ on: Bool = true) -> some View { modifier(HighlighterSweep(on: on)) }
-    /// A wrong try (D88): a red-pencil line draws across the content, left to right (Reduce Motion: fades in).
-    func pencilStrike() -> some View { modifier(PencilStrike()) }
+    /// A wrong try (2026-12-18) passes a light red.
+    func highlighterSweep(_ on: Bool = true, colour: Color = Color.highlighter.opacity(0.85)) -> some View {
+        modifier(HighlighterSweep(on: on, colour: colour))
+    }
 }
 
 private struct HighlighterSweep: ViewModifier {
     let on: Bool
+    let colour: Color
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduce
 
@@ -98,7 +100,7 @@ private struct HighlighterSweep: ViewModifier {
             .background(alignment: .leading) {
                 GeometryReader { g in
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Color.highlighter.opacity(0.85))
+                        .fill(colour)
                         .frame(width: (drawn || reduce) ? g.size.width + 8 : 0, height: g.size.height * 0.62)
                         .opacity(reduce && !drawn ? 0 : 1)
                         .offset(x: -4, y: g.size.height * 0.3)
@@ -111,26 +113,6 @@ private struct HighlighterSweep: ViewModifier {
 
     private func draw() {
         withAnimation(reduce ? Motion.fade : .easeOut(duration: 0.18)) { drawn = true }
-    }
-}
-
-private struct PencilStrike: ViewModifier {
-    @State private var drawn = false
-    @Environment(\.accessibilityReduceMotion) private var reduce
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(alignment: .leading) {
-                GeometryReader { g in
-                    Capsule().fill(Color.red.opacity(0.85))
-                        .frame(width: (drawn || reduce) ? g.size.width + 4 : 0, height: 2)
-                        .opacity(reduce && !drawn ? 0 : 1)
-                        .rotationEffect(.degrees(-3))
-                        .offset(x: -2, y: g.size.height * 0.52)
-                }
-                .accessibilityHidden(true)
-            }
-            .onAppear { withAnimation(reduce ? Motion.fade : .easeOut(duration: 0.15)) { drawn = true } }
     }
 }
 
