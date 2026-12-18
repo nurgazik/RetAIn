@@ -60,24 +60,13 @@ struct HangmanCard: View {
                 lives
             }
             tiles.frame(maxWidth: .infinity)
-            Text("Meaning: \(item.definition)").font(.callout).foregroundStyle(Color.inkSoft)   // founder: darker, 2026-12-15
+            clueCard
             if game.over {
                 result
-            } else if hinted, let text = item.fill?.text {
-                if let note = item.note, !note.isEmpty {
-                    YourNote(note: YourNote.hidingWord(note, word: item.word), letters: game.letterCount)
-                }
-                // The blank as the word's dusty cells, like the tiles above (founder, 2026-12-15).
-                FillSentence(text: text, letters: item.fill?.letters ?? game.letterCount, gap: .blank,
-                             font: .system(.body, design: .serif))
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .paperCard(radius: 18)
-            } else if item.fill != nil {
+            } else if !hinted, item.fill != nil {
                 Button {
                     withAnimation(Motion.quick(reduceMotion)) { hinted = true }   // the hint unfolds (D88)
-                    EventQueue.shared.hinted(exercise: "hangman", wordId: item.wordId,
-                                             detail: item.note?.isEmpty == false ? "sentence+note" : "sentence")
+                    EventQueue.shared.hinted(exercise: "hangman", wordId: item.wordId, detail: "sentence")
                 } label: { Label("Hint", systemImage: "lightbulb").frame(maxWidth: .infinity) }
                     .buttonStyle(FlatButtonStyle(kind: .secondary)).accessibilityIdentifier("hangman-hint")
             }
@@ -87,6 +76,45 @@ struct HangmanCard: View {
     }
 
     // MARK: pieces
+
+    /// The clue in one card, as labelled rows like Fill in the word's (founder's pick "B", retain-032, 2026-12-18):
+    /// the meaning and your note from the start; the hint adds the sentence under a hairline. Blanks are the word's
+    /// dusty cells; once the game is over the note shows the word.
+    private var clueCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            CardRow(label: "Meaning") {
+                Text(item.definition).font(.callout).foregroundStyle(Color.inkSoft)
+            }
+            if let note = item.note, !note.isEmpty {
+                let hidden = YourNote.hidingWord(note, word: item.word)
+                CardRow(label: "Your note") {   // handwritten, as on the note card (D70)
+                    Group {
+                        if !game.over && hidden.contains("_____") {
+                            FillSentence(text: hidden, letters: game.letterCount, gap: .blank, font: Self.noteFont)
+                        } else {
+                            Text(game.over ? note : hidden).font(Self.noteFont)
+                        }
+                    }
+                    .foregroundStyle(Color.brandText)
+                }
+                .accessibilityIdentifier("practice-note")
+            }
+            if hinted, !game.over, let text = item.fill?.text {
+                Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
+                CardRow(label: "In a sentence") {
+                    FillSentence(text: text, letters: item.fill?.letters ?? game.letterCount, gap: .blank,
+                                 font: .system(.body, design: .serif))
+                }
+                .accessibilityIdentifier("hangman-sentence")
+                .transition(.opacity)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .paperCard(radius: 18)
+    }
+
+    private static let noteFont = Font.system(.body, design: .serif).italic()
 
     private var lives: some View {
         HStack(spacing: 4) {
