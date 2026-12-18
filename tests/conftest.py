@@ -64,6 +64,8 @@ def client(tmp_path, monkeypatch):
         del sys.modules[m]
     import service.engine as engine
     import service.app as app_mod
+    import service.anatomy as anatomy_mod
+    anatomy_mod._facts = {}   # D103: no Etymikon file in tests (tests/test_anatomy.py sets its own facts)
 
     def fake_generate_piece(con, item, wrapper, chosen, env, **kw):
         kw.get("progress", lambda p: None)("checking")

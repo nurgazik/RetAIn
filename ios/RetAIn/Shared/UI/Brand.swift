@@ -27,6 +27,8 @@ extension Color {
     static let washDone = pair(0xFFF8E1, 0x332D1C)      // Today's shuffle at the goal (founder's frame, 2026-12-14)
     static let washBest = pair(0xF7EED1, 0x3D3520)      // … and on a new best day: a shade deeper
     static let done = pair(0x2A7F45, 0x2F8A4C)         // a button that just did its job (white text on it)
+    /// Word anatomy's bars under each part (D103, Figma retain-034 A): blue, highlighter yellow, coral, repeating.
+    static let seams = [pair(0x5B8DEF, 0x4A74C4), pair(0xF5CF4A, 0xD9B43A), pair(0xF08A6C, 0xC9705A)]
     // The pastel circles behind illustrations (D100), one per kind of exercise.
     static let blobBlue = pair(0xDDE7F3, 0x26323F)
     static let blobPeach = pair(0xFBE4D3, 0x3D2E25)

@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS lexicon (
     source_url  TEXT,                -- the wiktionary.org entry (CC BY-SA attribution)
     dump        TEXT,                -- which Wiktionary download it came from
     created_at  TEXT NOT NULL,
-    zipf        REAL                 -- how common the word family is (D61): log10 per billion words, wordfreq
+    zipf        REAL,                -- how common the word family is (D61): log10 per billion words, wordfreq
+    anatomy     TEXT                 -- how the word is built (D103): JSON {"parts", "literal"} or {"none": why}; NULL = not written yet
 );
 CREATE TABLE IF NOT EXISTS senses (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -366,6 +367,7 @@ def init() -> None:
                  "ALTER TABLE words ADD COLUMN note TEXT",                       # the user's note (D59)
                  "ALTER TABLE lexicon ADD COLUMN zipf REAL",                     # rarity (D61)
                  "ALTER TABLE senses ADD COLUMN synonyms TEXT",                  # synonyms (D89)
+                 "ALTER TABLE lexicon ADD COLUMN anatomy TEXT",                  # word anatomy (D103)
                  "ALTER TABLE words ADD COLUMN via TEXT",                        # saved from this word's synonyms (D92)
                  "ALTER TABLE words ADD COLUMN typed TEXT",                      # what was typed, when corrected (D96)
                  "ALTER TABLE practice_sentences ADD COLUMN topic TEXT",         # fill-in setting (D73)

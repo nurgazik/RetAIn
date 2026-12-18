@@ -8,7 +8,7 @@ from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
-from . import auth, db, dictionary, discover, engine, points, practice, rarity, stats
+from . import anatomy, auth, db, dictionary, discover, engine, points, practice, rarity, stats
 from .config import DAILY_CAP, DISCOVER_POOL, MAX_CHARS, MIN_WORDS
 
 
@@ -154,6 +154,7 @@ def add_word(body: WordIn, later: BackgroundTasks, user=Depends(auth.current_use
         con.commit()
         if lexicon_id:  # save first, write later: the examples after the reply (none to write: no model call)
             later.add_task(_write_examples, lexicon_id, user["id"], user["day"])
+            later.add_task(_write_anatomy, lexicon_id, user["id"], user["day"])
         return with_cards(con, [row])[0]
     finally:
         con.close()
@@ -167,6 +168,16 @@ def _write_examples(lexicon_id: int, user_id: str, day: str) -> None:
         headword = con.execute("SELECT headword FROM lexicon WHERE id=?", (lexicon_id,)).fetchone()[0]
         calls = dictionary.write_examples(con, lexicon_id, headword, engine.model_env())
         db.record_calls(con, user_id, None, calls, engine.PRICES, day=day)
+        con.commit()
+    finally:
+        con.close()
+
+
+def _write_anatomy(lexicon_id: int, user_id: str, day: str) -> None:
+    """How the saved word is built (D103), written after the save replied; once per card, shared."""
+    con = db.connect()
+    try:
+        db.record_calls(con, user_id, None, anatomy.write(con, lexicon_id, engine.model_env()), engine.PRICES, day=day)
         con.commit()
     finally:
         con.close()

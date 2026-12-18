@@ -52,6 +52,12 @@ struct WordCardView: View {
     }
 
     private var shownCard: Card? { filled ?? word.card }
+    /// Shown only when its parts spell the headword on screen (a card cached under another form shows the plain word).
+    private var anatomy: Anatomy? {
+        guard let c = shownCard, let a = c.anatomy, a.parts.map(\.text).joined().lowercased() == c.headword.lowercased()
+        else { return nil }
+        return a
+    }
 
     /// A word just added is saved before the model writes its examples (they follow within seconds). If the
     /// card opens without them, it asks for them: the server writes them now, or returns them if they've landed.
@@ -101,13 +107,18 @@ struct WordCardView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .serif).bold()).foregroundStyle(Color.ink)   // D100
+                if let a = anatomy {
+                    AnatomyHeadword(anatomy: a)   // D103: how the word is built
+                } else {
+                    Text(shownCard?.headword ?? word.word).font(.system(.largeTitle, design: .serif).bold()).foregroundStyle(Color.ink)   // D100
+                }
                 if word.typed == nil, let h = shownCard?.headword, h != word.word {
                     Text("from “\(word.word)”").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Text(Word.statusLabel(word.status)).chip()
             }
+            if let a = anatomy { AnatomyHeadword.literal(a).padding(.top, 4) }
             if let t = word.typed {   // D96: saved as the real word; own line, so a long word keeps its width
                 Text("you typed “\(t)”").font(.subheadline).foregroundStyle(.secondary)
             }

@@ -75,11 +75,21 @@ struct Card: Codable, Hashable {
     let sourceUrl: String?
     let senses: [Sense]
     var rarity: Rarity? = nil     // D61; nil on cards cached before it
+    var anatomy: Anatomy? = nil   // D103: how the word is built; nil = nothing to show, not written yet, or cached before it
     struct Pronunciation: Codable, Hashable { let ipa: String; let tags: [String] }
     struct Sense: Codable, Hashable {
         let pos: String?; let gloss: String; let tags: [String]; let examples: [String]
         var synonyms: [String]? = nil   // D89: up to 3 editor-written Wiktionary synonyms, most common first; nil on cards cached before it
     }
+}
+
+/// How a word is built (D103, UX-38): its spelling in consecutive parts that join back to the headword, each
+/// with a kind and a short gloss (nil for an everyday word or an ending that only marks the word type), and a
+/// literal line reading the parts together. Written once per card by src/service/anatomy.py.
+struct Anatomy: Codable, Hashable {
+    let parts: [Part]
+    let literal: String
+    struct Part: Codable, Hashable { let text: String; let kind: String; let gloss: String? }
 }
 
 /// How common a word is (D61): wordfreq's Zipf score of the word family (src/service/rarity.py),

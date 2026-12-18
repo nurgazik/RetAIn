@@ -473,13 +473,13 @@ def first_gloss(con, lexicon_id: int) -> str:
 
 def cards(con, lexicon_ids: set) -> dict:
     """{lexicon_id: card} for the API, in two queries."""
-    from . import rarity
+    from . import anatomy, rarity
     ids = [i for i in lexicon_ids if i]
     if not ids:
         return {}
     marks = ",".join("?" * len(ids))
     out = {r["id"]: {"headword": r["headword"], "source": r["source"], "ipa": json.loads(r["ipa"] or "[]"),
-                     "source_url": r["source_url"], "senses": [],
+                     "source_url": r["source_url"], "senses": [], "anatomy": anatomy.for_card(r["anatomy"]),
                      "rarity": {"zipf": r["zipf"], "band": rarity.band(r["zipf"])} if r["zipf"] is not None else None}
            for r in con.execute(f"SELECT * FROM lexicon WHERE id IN ({marks})", ids)}
     for s in con.execute(f"SELECT * FROM senses WHERE lexicon_id IN ({marks}) ORDER BY lexicon_id, ord", ids):
