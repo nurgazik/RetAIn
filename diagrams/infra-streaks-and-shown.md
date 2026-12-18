@@ -1,6 +1,6 @@
 # Streaks and "shown": what gets recorded, and how stats come out of it
 
-Decision: PRD D74 (2026-11-15). Research: `docs/streaks-stats-research.md`. Built 2026-11-15:
+Decision: PRD D74 (2026-11-15); the daily greeting D104 (2026-12-18). Research: `docs/streaks-stats-research.md`. Built 2026-11-15:
 `src/service/stats.py`, `EventQueue.swift`, the reader's visibility script (`PieceHTML.swift`).
 
 Two kinds of fact, stored as they happen and never changed; every stat is worked out from them when
@@ -30,7 +30,8 @@ flowchart TD
     EV --> ST{{"Worked out on request"}}
     PA --> ST
     WL --> ST
-    ST --> U["GET /v1/stats<br/>streak · best · total days · today"]
+    ST --> U["GET /v1/stats<br/>streak · best · total days · today ·<br/>days that counted"]
+    U --> G["Daily greeting (D104): first open of each day,<br/>once something has counted:<br/>flame + month calendar → Practice"]
     ST --> W["GET /v1/words/{id}/stats<br/>shown in reading / practice · taps ·<br/>answers · box history · retained, relearned"]
 ```
 

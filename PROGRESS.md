@@ -22,6 +22,7 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-18 (D104): a daily streak greeting.** The first open of each day (after 4 am) shows the flame with your streak, one line on what today needs ("Practise to make it 13." / "Start a new streak today."), and the month: streak days yellow on a band with a coral flame on each, missed days grey, today dashed; arrows back through earlier months; **Let's go** → Practice. Skipped until something has ever counted. `/v1/stats` adds `active_days`. Merged and pushed; first real morning check on the phone 12-19.
 **2026-12-18 (D103): word anatomy on the word card.** The big word shows how it's built: a coloured bar under each part, a short gloss under it, *literally "…"* below (equ·anim·ity, "even mind"). Facts from Etymikon (CC BY-SA); DeepSeek v4.1 Flash lines them up and glosses them, once per word after a save, or says none; chosen on a 65-word eval of 5 models (46 good, 2 misleading; Gemma 20 and 5). 144 of 271 cards show it; the rest stay plain (86 have no parts in Etymikon, e.g. foist). On the phone, founder: "works well"; merged, not pushed. **Open:** ~3 in 65 still mislead (supplant); the Etymikon credit (AD-9). A Wiktionary fallback for the 86 plain words: declined by the founder (12-18).
 **2026-12-17 → 18 (D102): clue cards and a wrong try you can learn from.** Fill in the word: MEANING and YOUR NOTE as labelled rows under a hairline in the sentence card. Hangman: the same clue card under the tiles, **your note from the start** (it was part of the hint); the hint adds only the sentence (still −2 XP). A wrong fill-in try: the word on a light red highlighter, a **Not quite** card with the wrong word's meaning, **Try again** instead of Next; Check kept above the keyboard. All three picked as "B" from Figma sketches (retain-031, -032, -033). On the phone, merged and pushed. **Open:** the founder hasn't yet seen Check above the keyboard or Hangman's note row (the simulator's words have no notes and it wouldn't show its keyboard).
 **2026-12-14 → 15 (D101): the day is 5 of each; XP only inside it; perfect days.** Practice home: Today's shuffle card (XP, best-day medal), tiles with a highlighter stroke out of their 5 and a tick once it's in (D101 amended 12-15); inside an exercise the XP chip became today's XP and the medal at the end of the stroke (D98 amended); a single exercise is titled with its name. Hangman polish from the founder's Figma notes (You got it!, dusty blanks in the hint, errors as a box with Try again, done-for-today checkpoint). **How design works now:** the founder's local Figma bridge (`~/Developer/figma-bridge`, scripts `retain-0NN-*.js`, no Figma MCP cap); he pulls a script, picks a variant, the assistant builds it.
@@ -304,6 +305,27 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-18 — Daily streak greeting (D104, UX-25)
+
+- **Idea (founder):** greet the reader with the streak on their first open of the day, from his 6 Dec notebook-look draft
+  (flame with the number, month calendar, one button). Spec agreed: once per day (4 am, D51); opening doesn't count
+  (D74, his question "so our streak is opening the app?" answered: no, practise or read); a lost streak is still greeted,
+  kindly; the celebration when the streak extends waits for the D87/D88 end-screen slice.
+- **Figma:** retain-035 (six states in the v2 look); founder edited the copy by hand ("Practise to make it 13.") and chose
+  to skip the first-ever open. After the first build he disliked the tiny flame under the date (read as a dot, pushed the
+  date up): retain-036 drew four ways; he picked **B, a coral flame on each streak day's corner**. Streak drawing moved to
+  the bridge's `lib/retain-streak.js`.
+- **Built:** server `stats.user_stats` adds `active_days` (test added; pytest 182 pass). App `StreakGreeting.swift`
+  (flame, calendar with bands, month arrows from the first month that counted, `StreakGreetingGate` once per server day
+  after the event queue flushes); simulator greets only with `-streakGreeting` / `-streakDemo`. UI test
+  `StreakGreetingScreenTests` (3 pass); `PointsScreenTests` and `WordAnatomyScreenTests` still pass.
+- **Assistant's calls (founder can object):** full stops on every line; "You practised today…" when today counted by
+  practice rather than a read; week start follows the phone's region; "skip until something has ever counted" rather than
+  only the first open.
+- Delivered direct; founder: "it worked" (then the flame change), "screenshot looks good". Merged to `main` and pushed.
+- **Open:** the real once-a-day greeting not yet seen on the phone after the flame change (it already showed today);
+  check on the first open after 4 am, 12-19.
 
 ### 2026-12-18 — Word anatomy on the word card (D103, UX-38)
 

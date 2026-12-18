@@ -322,8 +322,9 @@ Server-decided changes have their own logs; everything the phone reports goes in
 - `POST /v1/events {events: [...]}` → `{kept, duplicates, rejected: [{id, reason}]}`. Checked one by one
   (a bad event never blocks the batch); dated from `at` in the user's timezone; rejected when more than
   10 minutes in the future or 3 days old, or the piece / word isn't the user's.
-- `GET /v1/stats` → `{day, streak: {current, best, today_counts, total_days}, today: {answers,
-  words_practised, pieces_read, words_shown}}`.
+- `GET /v1/stats` → `{day, streak: {current, best, today_counts, total_days}, active_days, today: {answers,
+  words_practised, pieces_read, words_shown}}`. `active_days`: every day that counted, oldest first (the daily
+  greeting's calendar, D104).
 - `GET /v1/words/{id}/stats` → added, box, shown `{reader, practice}`, taps, answers per exercise,
   first/last practised, history (each answer with box before/after), changes (word_log),
   retained_on, times_relearned; and (added 2026-11-15) tap_rate (taps ÷ times shown in reading, both once
@@ -351,6 +352,14 @@ batches of 200, 2 s after the last event and whenever the app comes to the front
 401 keeps the files, any other 4xx drops the batch. Reader: an IntersectionObserver (≥ 50% for a
 continuous second) posts `seen`; the piece counts as read after 10 s on screen. Practice: an exercise
 appearing posts `shown` and starts the answer clock.
+
+**Daily streak greeting (D104), built 2026-12-18:** `App/StreakGreeting.swift`. `RootView` asks
+`StreakGreetingGate` each time the app comes to the front, after flushing the event queue (so a read from Safari
+already counts): it fetches `/v1/stats` and shows the greeting full screen when `active_days` isn't empty and the
+server's `day` differs from the one saved under `streakGreetedDay` in the app group's defaults (saved when shown).
+Days are the server's `yyyy-MM-dd` strings, computed in UTC on the phone; the week starts as the phone's region has
+it. The simulator greets only when launched with `-streakGreeting`, or `-streakDemo normal|one|lost|counted` (made-up
+stats), so other UI tests never meet it.
 
 **Not in this build:** stats screens (UX later), points and streak saves, account deletion with enforced
 foreign keys (TD-26), duplicate practice answers on retry (TD-27).
