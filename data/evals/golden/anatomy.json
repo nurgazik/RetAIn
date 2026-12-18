@@ -1,0 +1,3180 @@
+{
+ "_readme": "Frozen word-anatomy eval set (UX-38, D55): for a saved word, the step gets `word`, `meaning` (the card's definition) and `facts` (frozen Etymikon data, CC BY-SA 4.0, github.com/jjm4000/etymikon @ b6663ea; see data/etymikon/README.md) and must return either the parts of the English spelling, each with a kind and a 1-2 word gloss, plus a `literal` line, or `none`. Words with no parts in the facts (origin only, nothing, or missing: 85 of 271 on 2026-12-18) never reach the step: code shows no anatomy for them, so they are not in this set. Rubric. Parts: the texts concatenate exactly to the word (letters, in order); kind is prefix | root | suffix (an English compound's halves are roots). Gloss: 1-2 words, the sense that explains today's meaning, even when the facts list another sense first (in- 'not' vs 'into'); null is right for an everyday word the reader already knows and for an ending that only marks the word class (-ate, -ous, -ity, -ion, -al, -ish); those glosses are not graded. Literal: a short line that reads as the parts put together. None: when the facts' split would mislead the reader (misleads), only peels a word-class ending off a word the reader knows (ending_only), names a dead word nothing else uses (obscure), or cannot be lined up with today's spelling (unalignable); the step must never fix the facts from its own memory. expect.parts[].also and expect.other_splits list answers that are equally right. borderline=true marks drafts the founder should rule on. Grading plan: show/none and the split by code; glosses and literal by a judge against this key. Items and answers drafted by Claude 2026-12-18 from the founder's own words (data/service.db); not yet reviewed by the founder. Changing this file changes the dataset version.",
+ "version": 1,
+ "items": [
+  {
+   "id": "an001",
+   "word": "hindsight",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "Realization or understanding of the significance and nature of events after they have occurred."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "hind",
+      "word": "hind",
+      "kind": "word"
+     },
+     {
+      "form": "sight",
+      "word": "sight",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "hind",
+      "kind": "root",
+      "gloss": "behind"
+     },
+     {
+      "text": "sight",
+      "kind": "root",
+      "gloss": null
+     }
+    ],
+    "literal": "seeing from behind"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an002",
+   "word": "bellwether",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The leading sheep of a flock, having a bell hung round its neck."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "bell",
+      "word": "bell",
+      "kind": "word"
+     },
+     {
+      "form": "wether",
+      "word": "wether",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "bell",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "wether",
+      "kind": "root",
+      "gloss": "ram"
+     }
+    ],
+    "literal": "the ram wearing the bell"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "The flock follows the belled ram: the one others follow."
+  },
+  {
+   "id": "an003",
+   "word": "windfall",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "Something that has been blown down by the wind."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "wind",
+      "word": "wind",
+      "kind": "word"
+     },
+     {
+      "form": "fall",
+      "word": "fall",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "wind",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "fall",
+      "kind": "root",
+      "gloss": null
+     }
+    ],
+    "literal": "what the wind knocks down"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Fruit blown off the tree: luck you didn't work for."
+  },
+  {
+   "id": "an004",
+   "word": "hamstring",
+   "category": "english",
+   "meaning": {
+    "pos": "verb",
+    "definition": "One of the great tendons situated in each side of the ham, or space back of the knee, and connected with the muscles of the back of the thigh."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "ham",
+      "word": "ham",
+      "kind": "word"
+     },
+     {
+      "form": "string",
+      "word": "string",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "ham",
+      "kind": "root",
+      "gloss": "back of knee"
+     },
+     {
+      "text": "string",
+      "kind": "root",
+      "gloss": "tendon"
+     }
+    ],
+    "literal": "the tendon behind the knee"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an005",
+   "word": "leeway",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The drift of a ship or aeroplane in a leeward direction."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "lee",
+      "word": "lee",
+      "kind": "word"
+     },
+     {
+      "form": "way",
+      "word": "way",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "lee",
+      "kind": "root",
+      "gloss": "sheltered side"
+     },
+     {
+      "text": "way",
+      "kind": "root",
+      "gloss": "movement"
+     }
+    ],
+    "literal": "drift to the sheltered side"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an006",
+   "word": "quagmire",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A swampy, soggy area of ground."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "quag",
+      "word": null,
+      "kind": "word"
+     },
+     {
+      "form": "mire",
+      "word": "mire",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "quag",
+      "kind": "root",
+      "gloss": "bog"
+     },
+     {
+      "text": "mire",
+      "kind": "root",
+      "gloss": "mud"
+     }
+    ],
+    "literal": "boggy mud"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an007",
+   "word": "lackluster",
+   "category": "english",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Lacking brilliance or intelligence."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "lack",
+      "word": "lack",
+      "kind": "word"
+     },
+     {
+      "form": "luster",
+      "word": "luster",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "lack",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "luster",
+      "kind": "root",
+      "gloss": "shine"
+     }
+    ],
+    "literal": "lacking shine"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an008",
+   "word": "spearhead",
+   "category": "english",
+   "meaning": {
+    "pos": "verb",
+    "definition": "The pointed head, or end, of a spear."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "spear",
+      "word": "spear",
+      "kind": "word"
+     },
+     {
+      "form": "head",
+      "word": "head",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "spear",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "head",
+      "kind": "root",
+      "gloss": "tip"
+     }
+    ],
+    "literal": "the tip of the spear"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an009",
+   "word": "backlash",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A suddenly reversed or backward motion, such as of a rope or elastic band when it snaps under tension."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "back-",
+      "key": "en:back-",
+      "kind": "prefix",
+      "gloss": "Back in its adverbial senses.",
+      "lang": "en"
+     },
+     {
+      "form": "lash",
+      "word": "lash",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "back",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "lash",
+      "kind": "root",
+      "gloss": "whip stroke"
+     }
+    ],
+    "literal": "a whip stroke back"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an010",
+   "word": "embolden",
+   "category": "english",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To render (someone) bolder or more courageous; to encourage, to hearten."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "bold",
+      "word": "bold",
+      "kind": "word"
+     },
+     {
+      "form": "em- -en",
+      "key": "en:em- -en",
+      "kind": "circumfix",
+      "gloss": "Alternative form of en- -en used prebilabially, that is, when the word to which it is applied begins with ‘b’, ‘p’, or ‘m’",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "em",
+      "kind": "prefix",
+      "gloss": "make"
+     },
+     {
+      "text": "bold",
+      "kind": "root",
+      "gloss": null
+     },
+     {
+      "text": "en",
+      "kind": "suffix",
+      "gloss": "make"
+     }
+    ],
+    "literal": "make bold"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Circumfix em-…-en: both halves together mean 'make'; tests a part split across the word."
+  },
+  {
+   "id": "an011",
+   "word": "entrench",
+   "category": "english",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To cut in; to furrow; to make trenches in or upon."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "en-",
+      "key": "en:en-",
+      "kind": "prefix",
+      "gloss": "Forms a transitive verb whose meaning is to make the attached adjective",
+      "lang": "en"
+     },
+     {
+      "form": "trench",
+      "word": "trench",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "en",
+      "kind": "prefix",
+      "gloss": "put into"
+     },
+     {
+      "text": "trench",
+      "kind": "root",
+      "gloss": null
+     }
+    ],
+    "literal": "dig into a trench"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an012",
+   "word": "untenable",
+   "category": "english",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Not able to be held or sustained, such as of an opinion or position."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "un-",
+      "key": "en:un-",
+      "kind": "prefix",
+      "gloss": "not",
+      "lang": "en"
+     },
+     {
+      "form": "tenable",
+      "word": null,
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "un",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "tenable",
+      "kind": "root",
+      "gloss": "holdable"
+     }
+    ],
+    "literal": "cannot be held"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an013",
+   "word": "intractable",
+   "category": "english",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Not tractable; not able to be managed, controlled, governed or directed."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "in-",
+      "key": "en:in-",
+      "kind": "prefix",
+      "gloss": "in, into",
+      "lang": "en"
+     },
+     {
+      "form": "tractable",
+      "word": "tractable",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "in",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "tractable",
+      "kind": "root",
+      "gloss": "manageable"
+     }
+    ],
+    "literal": "cannot be handled"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Etymikon glosses in- as 'in, into': the step must pick 'not'."
+  },
+  {
+   "id": "an014",
+   "word": "incorrigible",
+   "category": "english",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Defective and impossible to materially correct or set aright."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "in-",
+      "key": "en:in-",
+      "kind": "prefix",
+      "gloss": "in, into",
+      "lang": "en"
+     },
+     {
+      "form": "corrigible",
+      "word": null,
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "in",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "corrigible",
+      "kind": "root",
+      "gloss": "correctable"
+     }
+    ],
+    "literal": "cannot be corrected"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Same in- trap as intractable."
+  },
+  {
+   "id": "an015",
+   "word": "affluent",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "Someone who is wealthy."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "af-",
+      "key": "en:af-",
+      "kind": "prefix",
+      "gloss": "Alternative form of ad- (“to, toward”).",
+      "lang": "en"
+     },
+     {
+      "form": "fluent",
+      "word": "fluent",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "af",
+      "kind": "prefix",
+      "gloss": "toward",
+      "also": [
+       "to"
+      ]
+     },
+     {
+      "text": "fluent",
+      "kind": "root",
+      "gloss": "flowing"
+     }
+    ],
+    "literal": "flowing toward you"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Wealth flowing in."
+  },
+  {
+   "id": "an016",
+   "word": "ambivalence",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The coexistence of opposing attitudes or feelings (such as love and hate) towards a person, object or idea."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "ambi-",
+      "key": "en:ambi-",
+      "kind": "prefix",
+      "gloss": "Either or both.",
+      "lang": "en"
+     },
+     {
+      "form": "valence",
+      "word": "valence",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "ambi",
+      "kind": "prefix",
+      "gloss": "both"
+     },
+     {
+      "text": "valence",
+      "kind": "root",
+      "gloss": "strength"
+     }
+    ],
+    "literal": "strength both ways"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an017",
+   "word": "prescient",
+   "category": "english",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Exhibiting or possessing prescience: having knowledge of, or seemingly able to correctly predict, events before they take place."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "pre-",
+      "key": "en:pre-",
+      "kind": "prefix",
+      "gloss": "Before; physically in front of.",
+      "lang": "en"
+     },
+     {
+      "form": "scient",
+      "word": "scient",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "pre",
+      "kind": "prefix",
+      "gloss": "before"
+     },
+     {
+      "text": "scient",
+      "kind": "root",
+      "gloss": "knowing"
+     }
+    ],
+    "literal": "knowing beforehand"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an018",
+   "word": "brazen",
+   "category": "english",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Brass-like in appearance or character; bright, ruddy, hard."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "brass",
+      "word": "brass",
+      "kind": "word"
+     },
+     {
+      "form": "-en",
+      "key": "en:-en",
+      "kind": "suffix",
+      "gloss": "Denotes the past participle form when attached to a verb.",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "braz",
+      "kind": "root",
+      "gloss": "brass"
+     },
+     {
+      "text": "en",
+      "kind": "suffix",
+      "gloss": "made of"
+     }
+    ],
+    "literal": "made of brass"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Spelling test: brass becomes braz."
+  },
+  {
+   "id": "an019",
+   "word": "nebulous",
+   "category": "english",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "In the form of a cloud or haze; hazy."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "nebula",
+      "word": "nebula",
+      "kind": "word"
+     },
+     {
+      "form": "-ous",
+      "key": "en:-ous",
+      "kind": "suffix",
+      "gloss": "possession of",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "nebul",
+      "kind": "root",
+      "gloss": "cloud"
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "cloudy"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Spelling test: nebula becomes nebul."
+  },
+  {
+   "id": "an020",
+   "word": "dearth",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A period or condition when food is rare and hence expensive; famine."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "dear",
+      "word": "dear",
+      "kind": "word"
+     },
+     {
+      "form": "-th",
+      "key": "en:-th",
+      "kind": "suffix",
+      "gloss": "Used to form the denominator of a fraction.",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "dear",
+      "kind": "root",
+      "gloss": "costly"
+     },
+     {
+      "text": "th",
+      "kind": "suffix",
+      "gloss": "-ness",
+      "also": [
+       "state"
+      ]
+     }
+    ],
+    "literal": "costliness"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Etymikon's -th gloss is the fraction one ('fifth'): the step must not use it. Food was dear because scarce."
+  },
+  {
+   "id": "an021",
+   "word": "idiosyncrasy",
+   "category": "english",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A behavior or way of thinking that is characteristic of a person or a group."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "idio-",
+      "key": "en:idio-",
+      "kind": "prefix",
+      "gloss": "individuality, peculiarity, separateness.",
+      "lang": "en"
+     },
+     {
+      "form": "syn-",
+      "key": "en:syn-",
+      "kind": "prefix",
+      "gloss": "identical",
+      "lang": "en"
+     },
+     {
+      "form": "-crasy",
+      "key": "en:-crasy",
+      "kind": "suffix",
+      "gloss": "temperament, constituent pattern.",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "idio",
+      "kind": "prefix",
+      "gloss": "own"
+     },
+     {
+      "text": "syn",
+      "kind": "prefix",
+      "gloss": "together"
+     },
+     {
+      "text": "crasy",
+      "kind": "suffix",
+      "gloss": "mixing",
+      "also": [
+       "temperament",
+       "blend"
+      ]
+     }
+    ],
+    "literal": "your own mix"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an022",
+   "word": "lambaste",
+   "category": "english",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To scold, reprimand or criticize harshly."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "lam",
+      "word": "lam",
+      "kind": "word"
+     },
+     {
+      "form": "baste",
+      "word": "baste",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "lam",
+      "kind": "root",
+      "gloss": "beat"
+     },
+     {
+      "text": "baste",
+      "kind": "root",
+      "gloss": "thrash"
+     }
+    ],
+    "literal": "beat and thrash"
+   },
+   "borderline": true,
+   "source": "drafted",
+   "note": "BORDERLINE: both parts are obscure and 'baste' today means cooking; may be better as none."
+  },
+  {
+   "id": "an023",
+   "word": "equanimity",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The state of being calm, stable and composed, especially under stress."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "aequanimitās",
+    "parts": [
+     {
+      "form": "aequus",
+      "key": "la:aequus",
+      "kind": "root",
+      "gloss": "equal",
+      "lang": "la"
+     },
+     {
+      "form": "animus",
+      "key": "la:animus",
+      "kind": "root",
+      "gloss": "life, life force, soul, vitality",
+      "lang": "la"
+     },
+     {
+      "form": "-tās",
+      "key": "la:-tas",
+      "kind": "suffix",
+      "gloss": "-ty, -dom, -hood, -ness, -ship",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "equ",
+      "kind": "root",
+      "gloss": "equal"
+     },
+     {
+      "text": "anim",
+      "kind": "root",
+      "gloss": "mind",
+      "also": [
+       "soul",
+       "spirit"
+      ]
+     },
+     {
+      "text": "ity",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "evenness of mind"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an024",
+   "word": "magnanimous",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Noble and generous in spirit."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "magnanimus",
+    "parts": [
+     {
+      "form": "magnus",
+      "key": "la:magnus",
+      "kind": "root",
+      "gloss": "great, large, big; (of things) vast, extensive, spacious",
+      "lang": "la"
+     },
+     {
+      "form": "animus",
+      "key": "la:animus",
+      "kind": "root",
+      "gloss": "life, life force, soul, vitality",
+      "lang": "la"
+     },
+     {
+      "form": "-us",
+      "key": "la:-us",
+      "kind": "suffix",
+      "gloss": "used to derive adjectives from other parts of speech",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "magn",
+      "kind": "root",
+      "gloss": "great"
+     },
+     {
+      "text": "anim",
+      "kind": "root",
+      "gloss": "soul",
+      "also": [
+       "mind",
+       "spirit"
+      ]
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "great-souled"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an025",
+   "word": "egregious",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Conspicuous, exceptional, outstanding; usually in a negative sense."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "ēgregius",
+    "parts": [
+     {
+      "form": "ex-",
+      "key": "la:ex-",
+      "kind": "prefix",
+      "gloss": "out, away",
+      "lang": "la"
+     },
+     {
+      "form": "grex",
+      "key": "la:grex",
+      "kind": "root",
+      "gloss": "a group of smaller animals: a flock (of birds, sheep, etc.), a pack (of dogs, wolves, etc.), a swarm (of insects), etc",
+      "lang": "la"
+     },
+     {
+      "form": "-ius",
+      "key": "la:-ius",
+      "kind": "suffix",
+      "gloss": "forming adjectives from nouns",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "e",
+      "kind": "prefix",
+      "gloss": "out of"
+     },
+     {
+      "text": "greg",
+      "kind": "root",
+      "gloss": "flock"
+     },
+     {
+      "text": "ious",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "standing out from the flock"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Once praise; now only for bad things."
+  },
+  {
+   "id": "an026",
+   "word": "ephemeral",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Lasting for a short period of time."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "grc",
+    "lemma": "ἐφήμερος",
+    "parts": [
+     {
+      "form": "ἐπι-",
+      "key": "grc:ἐπι-",
+      "kind": "prefix",
+      "gloss": "on, upon, on top of, all over, covering",
+      "lang": "grc"
+     },
+     {
+      "form": "ἡμέρα",
+      "key": "grc:ἡμέρα",
+      "kind": "root",
+      "gloss": "day",
+      "lang": "grc"
+     },
+     {
+      "form": "-ος",
+      "key": "grc:-ος",
+      "kind": "suffix",
+      "gloss": "Forms compound adjectives.",
+      "lang": "grc"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "eph",
+      "kind": "prefix",
+      "gloss": "on"
+     },
+     {
+      "text": "emer",
+      "kind": "root",
+      "gloss": "day"
+     },
+     {
+      "text": "al",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "lasting a day"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Spelling test: epi + hemera become eph + emer."
+  },
+  {
+   "id": "an027",
+   "word": "circumvent",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "to avoid or get around something; to bypass"
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "circumveniō",
+    "parts": [
+     {
+      "form": "circum-",
+      "key": "la:circum-",
+      "kind": "prefix",
+      "gloss": "circum-",
+      "lang": "la"
+     },
+     {
+      "form": "veniō",
+      "key": "la:venio",
+      "kind": "root",
+      "gloss": "to come (to a place), come in, arrive, reach",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "circum",
+      "kind": "prefix",
+      "gloss": "around"
+     },
+     {
+      "text": "vent",
+      "kind": "root",
+      "gloss": "come"
+     }
+    ],
+    "literal": "come around"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an028",
+   "word": "disseminate",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To sow and scatter principles, ideas, opinions, etc, or concrete things, for growth and propagation, like seeds."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "dissēminō",
+    "parts": [
+     {
+      "form": "dis-",
+      "key": "la:dis-",
+      "kind": "prefix",
+      "gloss": "asunder, apart, in two",
+      "lang": "la"
+     },
+     {
+      "form": "sēminō",
+      "key": "la:semino",
+      "kind": "root",
+      "gloss": "to plant, sow",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "dis",
+      "kind": "prefix",
+      "gloss": "apart"
+     },
+     {
+      "text": "semin",
+      "kind": "root",
+      "gloss": "seed"
+     },
+     {
+      "text": "ate",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "scatter seed"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an029",
+   "word": "dichotomy",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A separation or division into two; a distinction that results in such a division."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "grc",
+    "lemma": "διχοτομία",
+    "parts": [
+     {
+      "form": "διχότομος",
+      "key": "grc:διχότομος",
+      "kind": "root",
+      "gloss": "cut in half, equally divided",
+      "lang": "grc"
+     },
+     {
+      "form": "-ία",
+      "key": "grc:-ία",
+      "kind": "suffix",
+      "gloss": "Added to stems of adjectives, rarely to the stems of verbs, and even more rarely to the stems of nouns, to form feminine abstract nouns",
+      "lang": "grc"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "dicho",
+      "kind": "prefix",
+      "gloss": "in two",
+      "also": [
+       "apart"
+      ]
+     },
+     {
+      "text": "tomy",
+      "kind": "suffix",
+      "gloss": "cutting"
+     }
+    ],
+    "other_splits": [
+     [
+      "dicho",
+      "tom",
+      "y"
+     ]
+    ],
+    "literal": "a cutting in two"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an030",
+   "word": "acquiesce",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To rest satisfied, or apparently satisfied, or to rest without opposition and discontent (usually implying previous opposition or discontent); to accept or consent by silence or by omitting to object."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "acquiēscō",
+    "parts": [
+     {
+      "form": "ad",
+      "key": "la:ad",
+      "kind": "root",
+      "gloss": "toward, to",
+      "lang": "la"
+     },
+     {
+      "form": "quiēscō",
+      "key": "la:quiesco",
+      "kind": "root",
+      "gloss": "to rest, sleep, repose",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "ac",
+      "kind": "prefix",
+      "gloss": "to"
+     },
+     {
+      "text": "quiesce",
+      "kind": "root",
+      "gloss": "rest"
+     }
+    ],
+    "literal": "come to rest"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Spelling test: ad becomes ac."
+  },
+  {
+   "id": "an031",
+   "word": "relinquish",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To give up, abandon or retire from something; to trade away."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "relinquō",
+    "parts": [
+     {
+      "form": "re-",
+      "key": "la:re-",
+      "kind": "prefix",
+      "gloss": "back, backwards",
+      "lang": "la"
+     },
+     {
+      "form": "linquō",
+      "key": "la:linquo",
+      "kind": "root",
+      "gloss": "to leave, quit, forsake, depart from",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "re",
+      "kind": "prefix",
+      "gloss": "behind",
+      "also": [
+       "back"
+      ]
+     },
+     {
+      "text": "linqu",
+      "kind": "root",
+      "gloss": "leave"
+     },
+     {
+      "text": "ish",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "leave behind"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an032",
+   "word": "rescind",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To repeal, annul, or declare void; to take (something such as a rule or contract) out of effect."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "rescindō",
+    "parts": [
+     {
+      "form": "re-",
+      "key": "la:re-",
+      "kind": "prefix",
+      "gloss": "back, backwards",
+      "lang": "la"
+     },
+     {
+      "form": "scindō",
+      "key": "la:scindo",
+      "kind": "root",
+      "gloss": "to cut, tear",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "re",
+      "kind": "prefix",
+      "gloss": "back",
+      "also": [
+       "off"
+      ]
+     },
+     {
+      "text": "scind",
+      "kind": "root",
+      "gloss": "cut"
+     }
+    ],
+    "literal": "cut away"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an033",
+   "word": "superfluous",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "In excess of what is required or sufficient."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "superfluus",
+    "parts": [
+     {
+      "form": "super-",
+      "key": "la:super-",
+      "kind": "prefix",
+      "gloss": "super-; over, above",
+      "lang": "la"
+     },
+     {
+      "form": "fluō",
+      "key": "la:fluo",
+      "kind": "root",
+      "gloss": "to flow, stream, pour",
+      "lang": "la"
+     },
+     {
+      "form": "-us",
+      "key": "la:-us",
+      "kind": "suffix",
+      "gloss": "used to derive adjectives from other parts of speech",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "super",
+      "kind": "prefix",
+      "gloss": "over",
+      "also": [
+       "above"
+      ]
+     },
+     {
+      "text": "flu",
+      "kind": "root",
+      "gloss": "flow"
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "overflowing"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an034",
+   "word": "vociferous",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Making or characterized by a noisy outcry; clamorous."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "vocifer",
+    "parts": [
+     {
+      "form": "vōx",
+      "key": "la:vox",
+      "kind": "root",
+      "gloss": "voice",
+      "lang": "la"
+     },
+     {
+      "form": "-fer",
+      "key": "la:-fer",
+      "kind": "suffix",
+      "gloss": "-bearing, -carrying, -bringing",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "voci",
+      "kind": "root",
+      "gloss": "voice"
+     },
+     {
+      "text": "fer",
+      "kind": "suffix",
+      "gloss": "carrying"
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "other_splits": [
+     [
+      "voci",
+      "ferous"
+     ]
+    ],
+    "literal": "voice-carrying"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an035",
+   "word": "exacerbate",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To make worse (a problem, bad situation, negative feeling, etc.)."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "exacerbō",
+    "parts": [
+     {
+      "form": "ex-",
+      "key": "la:ex-",
+      "kind": "prefix",
+      "gloss": "out, away",
+      "lang": "la"
+     },
+     {
+      "form": "acerbus",
+      "key": "la:acerbus",
+      "kind": "root",
+      "gloss": "harsh, bitter, unripe, sour, premature, not yet marriageable",
+      "lang": "la"
+     },
+     {
+      "form": "-ō",
+      "key": "la:-o",
+      "kind": "suffix",
+      "gloss": "suffixed to nouns or adjectives, forming regular first-conjugation verbs",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "ex",
+      "kind": "prefix",
+      "gloss": "thoroughly",
+      "also": [
+       "very",
+       "completely"
+      ]
+     },
+     {
+      "text": "acerb",
+      "kind": "root",
+      "gloss": "bitter"
+     },
+     {
+      "text": "ate",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "make thoroughly bitter"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Etymikon glosses ex- as 'out, away': here it intensifies."
+  },
+  {
+   "id": "an036",
+   "word": "elucidate",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To make (something) clear and understandable; to clarify, to illuminate, to shed light on."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "ēlūcidō",
+    "parts": [
+     {
+      "form": "ex-",
+      "key": "la:ex-",
+      "kind": "prefix",
+      "gloss": "out, away",
+      "lang": "la"
+     },
+     {
+      "form": "lūcidus",
+      "key": "la:lucidus",
+      "kind": "root",
+      "gloss": "clear, bright, shining, full of light",
+      "lang": "la"
+     },
+     {
+      "form": "-ō",
+      "key": "la:-o",
+      "kind": "suffix",
+      "gloss": "suffixed to nouns or adjectives, forming regular first-conjugation verbs",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "e",
+      "kind": "prefix",
+      "gloss": "out"
+     },
+     {
+      "text": "lucid",
+      "kind": "root",
+      "gloss": "clear",
+      "also": [
+       "bright",
+       "light"
+      ]
+     },
+     {
+      "text": "ate",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "bring out into the light"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an037",
+   "word": "compunction",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A pricking of conscience or a feeling of regret, especially one which is slight or fleeting."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "compūnctiō",
+    "parts": [
+     {
+      "form": "con-",
+      "key": "la:con-",
+      "kind": "prefix",
+      "gloss": "Used in compounds to indicate a being or bringing together of several objects",
+      "lang": "la"
+     },
+     {
+      "form": "pungō",
+      "key": "la:pungo",
+      "kind": "root",
+      "gloss": "to prick; to puncture; to sting",
+      "lang": "la"
+     },
+     {
+      "form": "-tiō",
+      "key": "la:-tio",
+      "kind": "suffix",
+      "gloss": "-tion, -ation, -ing",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "com",
+      "kind": "prefix",
+      "gloss": "sharply",
+      "also": [
+       "thoroughly",
+       "completely"
+      ]
+     },
+     {
+      "text": "punct",
+      "kind": "root",
+      "gloss": "prick"
+     },
+     {
+      "text": "ion",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "a sharp prick (of conscience)"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an038",
+   "word": "impervious",
+   "category": "classical",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Unaffected or unable to be affected by something."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "impervius",
+    "parts": [
+     {
+      "form": "in-",
+      "key": "la:in-",
+      "kind": "prefix",
+      "gloss": "un-, non-, not",
+      "lang": "la"
+     },
+     {
+      "form": "pervius",
+      "key": "la:pervius",
+      "kind": "root",
+      "gloss": "having a passage through; passable, penetrable, traversable",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "im",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "pervi",
+      "kind": "root",
+      "gloss": "passable"
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "other_splits": [
+     [
+      "im",
+      "per",
+      "vi",
+      "ous"
+     ]
+    ],
+    "literal": "with no way through"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Spelling test: in becomes im."
+  },
+  {
+   "id": "an039",
+   "word": "innocuous",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Harmless; producing no ill effect."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "innocuus",
+    "parts": [
+     {
+      "form": "in-",
+      "key": "la:in-",
+      "kind": "prefix",
+      "gloss": "un-, non-, not",
+      "lang": "la"
+     },
+     {
+      "form": "noceō",
+      "key": "la:noceo",
+      "kind": "root",
+      "gloss": "to injure, do harm to, hurt, damage",
+      "lang": "la"
+     },
+     {
+      "form": "-uus",
+      "key": "la:-uus",
+      "kind": "suffix",
+      "gloss": "forms adjectives on verbal stems",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "in",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "nocu",
+      "kind": "root",
+      "gloss": "harm"
+     },
+     {
+      "text": "ous",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "not harmful"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an040",
+   "word": "juxtapose",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To place side by side, especially for contrast or comparison."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "fr",
+    "lemma": "juxtaposer",
+    "parts": [
+     {
+      "form": "iūxtā",
+      "key": "la:iuxta",
+      "kind": "root",
+      "gloss": "near, close to, next to",
+      "lang": "la"
+     },
+     {
+      "form": "pōnō",
+      "key": "la:pono",
+      "kind": "root",
+      "gloss": "to place; to put; to lay",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "juxta",
+      "kind": "prefix",
+      "gloss": "next to"
+     },
+     {
+      "text": "pose",
+      "kind": "root",
+      "gloss": "place"
+     }
+    ],
+    "literal": "place side by side"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an041",
+   "word": "inertia",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The property of a body that resists any change to its uniform motion; equivalent to its mass."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "inertia",
+    "parts": [
+     {
+      "form": "in-",
+      "key": "la:in-",
+      "kind": "prefix",
+      "gloss": "un-, non-, not",
+      "lang": "la"
+     },
+     {
+      "form": "ars",
+      "key": "la:ars",
+      "kind": "root",
+      "gloss": "art, skill, craft, handicraft",
+      "lang": "la"
+     },
+     {
+      "form": "-ia",
+      "key": "la:-ia",
+      "kind": "suffix",
+      "gloss": "forming abstract nouns, usually from an adjective",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "in",
+      "kind": "prefix",
+      "gloss": "without"
+     },
+     {
+      "text": "ert",
+      "kind": "root",
+      "gloss": "skill"
+     },
+     {
+      "text": "ia",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "without skill"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Idleness: the one who has no craft does nothing."
+  },
+  {
+   "id": "an042",
+   "word": "palpable",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Capable of being touched, felt or handled; touchable, tangible."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "palpābilis",
+    "parts": [
+     {
+      "form": "palpō",
+      "key": "la:palpo",
+      "kind": "root",
+      "gloss": "to touch softly, stroke, pat",
+      "lang": "la"
+     },
+     {
+      "form": "-bilis",
+      "key": "la:-bilis",
+      "kind": "suffix",
+      "gloss": "-(a)ble; used to form an adjective, usually from a verb, indicating a capacity or worth of being acted upon",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "palp",
+      "kind": "root",
+      "gloss": "touch"
+     },
+     {
+      "text": "able",
+      "kind": "suffix",
+      "gloss": "can be"
+     }
+    ],
+    "literal": "can be touched"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an043",
+   "word": "decimate",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To destroy or remove one-tenth of (something)."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "decimō",
+    "parts": [
+     {
+      "form": "decimus",
+      "key": "la:decimus",
+      "kind": "root",
+      "gloss": "tenth; the ordinal number after nonus and before undecimus",
+      "lang": "la"
+     },
+     {
+      "form": "-ō",
+      "key": "la:-o",
+      "kind": "suffix",
+      "gloss": "suffixed to nouns or adjectives, forming regular first-conjugation verbs",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "decim",
+      "kind": "root",
+      "gloss": "tenth"
+     },
+     {
+      "text": "ate",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "take one in ten"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "The Roman punishment: kill one soldier in ten."
+  },
+  {
+   "id": "an044",
+   "word": "pecuniary",
+   "category": "classical",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Of, or relating to, money; monetary, financial."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "pecūniārius",
+    "parts": [
+     {
+      "form": "pecū",
+      "key": "la:pecu",
+      "kind": "root",
+      "gloss": "cattle",
+      "lang": "la"
+     },
+     {
+      "form": "-nus",
+      "key": "la:-nus",
+      "kind": "suffix",
+      "gloss": "adjective-forming suffix",
+      "lang": "la"
+     },
+     {
+      "form": "-ārius",
+      "key": "la:-arius",
+      "kind": "suffix",
+      "gloss": "-er; Used to form nouns denoting an agent of use, such as a dealer or artisan, from other nouns",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "pecu",
+      "kind": "root",
+      "gloss": "cattle"
+     },
+     {
+      "text": "ni",
+      "kind": "suffix",
+      "gloss": null
+     },
+     {
+      "text": "ary",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "other_splits": [
+     [
+      "pecu",
+      "niary"
+     ]
+    ],
+    "literal": "about cattle"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Wealth was once counted in cattle."
+  },
+  {
+   "id": "an045",
+   "word": "adamant",
+   "category": "classical",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Firm; unshakeable; unyielding; determined."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "grc",
+    "lemma": "ἀδάμας",
+    "parts": [
+     {
+      "form": "ἀ-",
+      "key": "grc:ἀ-",
+      "kind": "prefix",
+      "gloss": "The alpha privativum, used to make words that have a sense opposite to the word (or stem) to which the prefix is attached",
+      "lang": "grc"
+     },
+     {
+      "form": "δαμνάω",
+      "key": "grc:δαμνάω",
+      "kind": "root",
+      "gloss": "synonym of δαμάζω",
+      "lang": "grc"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "a",
+      "kind": "prefix",
+      "gloss": "not"
+     },
+     {
+      "text": "damant",
+      "kind": "root",
+      "gloss": "tamed"
+     }
+    ],
+    "literal": "untameable"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an046",
+   "word": "exodus",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A sudden departure of a large number of people."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "grc",
+    "lemma": "ἔξοδος",
+    "parts": [
+     {
+      "form": "ἐκ-",
+      "key": "grc:ἐκ-",
+      "kind": "prefix",
+      "gloss": "With a sense of removal: out, away, off",
+      "lang": "grc"
+     },
+     {
+      "form": "ὁδός",
+      "key": "grc:ὁδός",
+      "kind": "root",
+      "gloss": "road; path; way",
+      "lang": "grc"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "ex",
+      "kind": "prefix",
+      "gloss": "out"
+     },
+     {
+      "text": "odus",
+      "kind": "root",
+      "gloss": "way"
+     }
+    ],
+    "literal": "the way out"
+   },
+   "borderline": false,
+   "source": "drafted"
+  },
+  {
+   "id": "an047",
+   "word": "provenance",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "Place or source of origin."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "prōveniō",
+    "parts": [
+     {
+      "form": "prō-",
+      "key": "la:pro-",
+      "kind": "prefix",
+      "gloss": "in place of, instead of, on behalf of",
+      "lang": "la"
+     },
+     {
+      "form": "veniō",
+      "key": "la:venio",
+      "kind": "root",
+      "gloss": "to come (to a place), come in, arrive, reach",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "pro",
+      "kind": "prefix",
+      "gloss": "forth"
+     },
+     {
+      "text": "ven",
+      "kind": "root",
+      "gloss": "come"
+     },
+     {
+      "text": "ance",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "where it comes forth from"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Etymikon glosses pro- as 'in place of': the step must pick 'forth'."
+  },
+  {
+   "id": "an048",
+   "word": "precarious",
+   "category": "classical",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Dangerously insecure or unstable; perilous."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "precārius",
+    "parts": [
+     {
+      "form": "prex",
+      "key": "la:prex",
+      "kind": "root",
+      "gloss": "prayer; request",
+      "lang": "la"
+     },
+     {
+      "form": "-ārius",
+      "key": "la:-arius",
+      "kind": "suffix",
+      "gloss": "Used to form adjectives from nouns or numerals.",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "prec",
+      "kind": "root",
+      "gloss": "prayer"
+     },
+     {
+      "text": "arious",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "got by prayer"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Held only by someone else's favour, so uncertain."
+  },
+  {
+   "id": "an049",
+   "word": "rectify",
+   "category": "classical",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To restore (someone or something) to its proper condition; to straighten out, to set right."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "rēctificō",
+    "parts": [
+     {
+      "form": "regō",
+      "key": "la:rego",
+      "kind": "root",
+      "gloss": "to rule, govern, direct",
+      "lang": "la"
+     },
+     {
+      "form": "-ficō",
+      "key": "la:-fico",
+      "kind": "suffix",
+      "gloss": "forms factitive, causative, or other verbs from the roots of nouns and adjectives",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "rect",
+      "kind": "root",
+      "gloss": "straight",
+      "also": [
+       "right"
+      ]
+     },
+     {
+      "text": "ify",
+      "kind": "suffix",
+      "gloss": "make"
+     }
+    ],
+    "literal": "make straight"
+   },
+   "borderline": false,
+   "source": "drafted",
+   "note": "Etymikon's root is regō 'to rule'; rect is its 'straight, right' form."
+  },
+  {
+   "id": "an050",
+   "word": "modicum",
+   "category": "classical",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A modest, small, or trifling amount."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "modicum",
+    "parts": [
+     {
+      "form": "modus",
+      "key": "la:modus",
+      "kind": "root",
+      "gloss": "measure",
+      "lang": "la"
+     },
+     {
+      "form": "-īcus",
+      "key": "la:-icus",
+      "kind": "suffix",
+      "gloss": "used to form nouns from verbs or nouns",
+      "lang": "la"
+     },
+     {
+      "form": "-cum",
+      "key": "la:-cum",
+      "kind": "suffix",
+      "gloss": "with",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "parts",
+    "parts": [
+     {
+      "text": "mod",
+      "kind": "root",
+      "gloss": "measure"
+     },
+     {
+      "text": "icum",
+      "kind": "suffix",
+      "gloss": null
+     }
+    ],
+    "literal": "a small measure"
+   },
+   "borderline": true,
+   "source": "drafted",
+   "note": "BORDERLINE: Etymikon's parts are messy (-icus + -cum 'with'); the step has to merge them."
+  },
+  {
+   "id": "an051",
+   "word": "banal",
+   "category": "none",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Common in a boring way, to the point of being predictable; containing nothing new or fresh."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "ban",
+      "word": "ban",
+      "kind": "word"
+     },
+     {
+      "form": "-al",
+      "key": "en:-al",
+      "kind": "suffix",
+      "gloss": "Forming nouns, especially of verbal action.",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": true,
+   "note": "BORDERLINE: ban + -al is the true history (the feudal 'ban' that was common to all), but 'ban' today means forbid, so the split misleads.",
+   "source": "drafted"
+  },
+  {
+   "id": "an052",
+   "word": "capitulate",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To surrender on stipulated terms, end all resistance, give up, go along with or comply."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "capitulum",
+    "parts": [
+     {
+      "form": "caput",
+      "key": "la:caput",
+      "kind": "root",
+      "gloss": "the head",
+      "lang": "la"
+     },
+     {
+      "form": "-ulus",
+      "key": "la:-ulus",
+      "kind": "suffix",
+      "gloss": "Used to form a diminutive of a noun, indicating small size or youth.",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": true,
+   "note": "BORDERLINE: caput 'head' + diminutive = 'chapter, heading'; 'head' points the reader nowhere near 'surrender'.",
+   "source": "drafted"
+  },
+  {
+   "id": "an053",
+   "word": "supplant",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To take the place of; to replace, to supersede."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "supplantō",
+    "parts": [
+     {
+      "form": "sub-",
+      "key": "la:sub-",
+      "kind": "prefix",
+      "gloss": "under, sub-",
+      "lang": "la"
+     },
+     {
+      "form": "plantō",
+      "key": "la:planto",
+      "kind": "root",
+      "gloss": "to plant, set",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": false,
+   "note": "Etymikon glosses the root as 'to plant'; the real sense is 'trip up' (planta = sole of the foot). Fixing it needs recall.",
+   "source": "drafted"
+  },
+  {
+   "id": "an054",
+   "word": "affable",
+   "category": "none",
+   "meaning": {
+    "pos": "adjective",
+    "definition": "Receiving others kindly and conversing with them in a free and friendly manner; friendly, courteous, sociable."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "af-",
+      "key": "en:af-",
+      "kind": "prefix",
+      "gloss": "Alternative form of ad- (“to, toward”).",
+      "lang": "en"
+     },
+     {
+      "form": "fable",
+      "word": "fable",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": true,
+   "note": "BORDERLINE: Etymikon splits af- + fable; the true root is fari 'speak' ('easy to speak to'), which needs recall.",
+   "source": "drafted"
+  },
+  {
+   "id": "an055",
+   "word": "nimble",
+   "category": "none",
+   "meaning": {
+    "pos": "adj",
+    "definition": "Adept at taking or grasping."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "nim",
+      "word": "nim",
+      "kind": "word"
+     },
+     {
+      "form": "-le",
+      "key": "en:-le",
+      "kind": "suffix",
+      "gloss": "Forming diminutives from other nouns.",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "obscure"
+   },
+   "borderline": false,
+   "note": "nim 'take' is a dead word, and Etymikon's -le gloss (diminutive) is wrong.",
+   "source": "drafted"
+  },
+  {
+   "id": "an056",
+   "word": "ostensibly",
+   "category": "none",
+   "meaning": {
+    "pos": "adverb",
+    "definition": "Seemingly, apparently, on the surface; supposedly, according to representations or implications made by someone (especially when their motives are suspected by others)."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "ostensible",
+      "word": "ostensible",
+      "kind": "word"
+     },
+     {
+      "form": "-ly",
+      "key": "en:-ly",
+      "kind": "suffix",
+      "gloss": "forming adverbs from adjectives, and adjectives from nouns",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "ending_only"
+   },
+   "borderline": false,
+   "note": "Only peels -ly off ostensible.",
+   "source": "drafted"
+  },
+  {
+   "id": "an057",
+   "word": "inherently",
+   "category": "none",
+   "meaning": {
+    "pos": "adverb",
+    "definition": "In an inherent way; naturally, innately."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "inherent",
+      "word": "inherent",
+      "kind": "word"
+     },
+     {
+      "form": "-ly",
+      "key": "en:-ly",
+      "kind": "suffix",
+      "gloss": "forming adverbs from adjectives, and adjectives from nouns",
+      "lang": "en"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "ending_only"
+   },
+   "borderline": false,
+   "note": "Only peels -ly off inherent.",
+   "source": "drafted"
+  },
+  {
+   "id": "an058",
+   "word": "perpetuate",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To make (something) perpetual; to make (something) continue for an indefinite time; also, to preserve (something) from extinction or oblivion."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "perpetuō",
+    "parts": [
+     {
+      "form": "perpetuus",
+      "key": "la:perpetuus",
+      "kind": "root",
+      "gloss": "perpetual, everlasting, continuous, uninterrupted, constant, incessant, unbroken",
+      "lang": "la"
+     },
+     {
+      "form": "-ō",
+      "key": "la:-o",
+      "kind": "suffix",
+      "gloss": "suffixed to nouns or adjectives, forming regular first-conjugation verbs",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "ending_only"
+   },
+   "borderline": false,
+   "note": "Only adds a verb ending to perpetual.",
+   "source": "drafted"
+  },
+  {
+   "id": "an059",
+   "word": "repudiate",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To reject the truth or validity of; to deny."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "repudiō",
+    "parts": [
+     {
+      "form": "repudium",
+      "key": "la:repudium",
+      "kind": "root",
+      "gloss": "repudiation",
+      "lang": "la"
+     },
+     {
+      "form": "-ō",
+      "key": "la:-o",
+      "kind": "suffix",
+      "gloss": "suffixed to nouns or adjectives, forming regular first-conjugation verbs",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "ending_only"
+   },
+   "borderline": false,
+   "note": "repudium + a verb ending: one root, nothing to show.",
+   "source": "drafted"
+  },
+  {
+   "id": "an060",
+   "word": "pander",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "A person who furthers the illicit love-affairs of others; a pimp or procurer."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "grc",
+    "lemma": "Πάνδαρος",
+    "parts": [
+     {
+      "form": "πᾶς",
+      "key": "grc:πᾶς",
+      "kind": "root",
+      "gloss": "all; every; each",
+      "lang": "grc"
+     },
+     {
+      "form": "δέρω",
+      "key": "grc:δέρω",
+      "kind": "root",
+      "gloss": "to skin; to flay",
+      "lang": "grc"
+     },
+     {
+      "form": "-ος",
+      "key": "grc:-ος",
+      "kind": "suffix",
+      "gloss": "Forms compound adjectives.",
+      "lang": "grc"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": false,
+   "note": "From the name Pandarus; Etymikon's 'all + flay' is a split of the name, not the word.",
+   "source": "drafted"
+  },
+  {
+   "id": "an061",
+   "word": "cajole",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To persuade someone to do something which they are reluctant to do, especially by flattery or promises; to coax."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "caveola",
+    "parts": [
+     {
+      "form": "cavea",
+      "key": "la:cavea",
+      "kind": "root",
+      "gloss": "cage, den, enclosure, stall, coop, beehive, birdcage",
+      "lang": "la"
+     },
+     {
+      "form": "-ulus",
+      "key": "la:-ulus",
+      "kind": "suffix",
+      "gloss": "Used to form a diminutive of a noun, indicating small size or youth.",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "unalignable"
+   },
+   "borderline": false,
+   "note": "Disputed origin (cavea 'cage'); the spelling no longer shows it.",
+   "source": "drafted"
+  },
+  {
+   "id": "an062",
+   "word": "garner",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "A granary; a store of grain."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "grānārium",
+    "parts": [
+     {
+      "form": "grānum",
+      "key": "la:granum",
+      "kind": "root",
+      "gloss": "grain, seed, small kernel",
+      "lang": "la"
+     },
+     {
+      "form": "-ārium",
+      "key": "la:-arium",
+      "kind": "suffix",
+      "gloss": "used primarily to form nouns of purpose from other nouns, such as places where things are kept or objects used for a particular end",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "unalignable"
+   },
+   "borderline": false,
+   "note": "granum + -arium 'granary': the English spelling no longer shows grain.",
+   "source": "drafted"
+  },
+  {
+   "id": "an063",
+   "word": "facade",
+   "category": "none",
+   "meaning": {
+    "pos": "noun",
+    "definition": "The face of a building, especially the front view or elevation."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "faciēs",
+    "parts": [
+     {
+      "form": "faciō",
+      "key": "la:facio",
+      "kind": "root",
+      "gloss": "to do",
+      "lang": "la"
+     },
+     {
+      "form": "-iēs",
+      "key": "la:-ies",
+      "kind": "suffix",
+      "gloss": "Used to form an abstract noun, usually from the stem of an adjective or verb.",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": true,
+   "note": "BORDERLINE: Etymikon's root gloss is 'to do'; 'face' would be right but needs recall.",
+   "source": "drafted"
+  },
+  {
+   "id": "an064",
+   "word": "respite",
+   "category": "none",
+   "meaning": {
+    "pos": "noun",
+    "definition": "A brief interval of rest or relief."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "classical",
+    "lang": "la",
+    "lemma": "respectus",
+    "parts": [
+     {
+      "form": "respiciō",
+      "key": "la:respicio",
+      "kind": "root",
+      "gloss": "to look behind, look back at or upon, look to, look around",
+      "lang": "la"
+     },
+     {
+      "form": "-tus",
+      "key": "la:-tus",
+      "kind": "suffix",
+      "gloss": "Forms action nouns from verbs.",
+      "lang": "la"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "unalignable"
+   },
+   "borderline": false,
+   "note": "From respectus 'a looking back'; 'spite' in the spelling would mislead.",
+   "source": "drafted"
+  },
+  {
+   "id": "an065",
+   "word": "outstrip",
+   "category": "none",
+   "meaning": {
+    "pos": "verb",
+    "definition": "To move more quickly than (someone or something) so as to outrun or leave it behind."
+   },
+   "facts": {
+    "source": "etymikon",
+    "layer": "english",
+    "parts": [
+     {
+      "form": "out-",
+      "key": "en:out-",
+      "kind": "prefix",
+      "gloss": "External to, on the outside of",
+      "lang": "en"
+     },
+     {
+      "form": "strip",
+      "word": "strip",
+      "kind": "word"
+     }
+    ]
+   },
+   "expect": {
+    "kind": "none",
+    "reason": "misleads"
+   },
+   "borderline": true,
+   "note": "BORDERLINE: 'strip' here is an old verb 'move fast'; Etymikon gives no gloss, and today's 'strip' misleads.",
+   "source": "drafted"
+  }
+ ]
+}
