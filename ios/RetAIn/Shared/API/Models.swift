@@ -235,10 +235,14 @@ struct Points: Codable, Hashable {
     var perfectDays: Int? = nil
 }
 
-/// The streak and days practised (D74): GET /v1/stats (only the part the Profile shows).
-struct UserStats: Codable {
+/// The streak and days practised (D74): GET /v1/stats (the parts the Profile and the daily greeting show).
+struct UserStats: Codable, Identifiable {
     struct Streak: Codable { let current: Int; let best: Int; let todayCounts: Bool; let totalDays: Int }
     let day: String; let streak: Streak
+    let activeDays: [String]?   // every day that counted, oldest first (D104: the greeting's calendar)
+    struct Today: Codable { let answers: Int; let piecesRead: Int }
+    let today: Today?
+    var id: String { day }
 }
 
 /// One word's stats (D74), worked out by the server from its logs: GET /v1/words/{id}/stats.

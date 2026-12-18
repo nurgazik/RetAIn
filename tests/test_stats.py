@@ -77,6 +77,15 @@ def test_a_late_event_lands_on_the_day_it_happened(client):
     assert s["current"] == 1 and s["today_counts"] is False      # yesterday's read keeps the streak alive
 
 
+def test_stats_list_the_days_that_counted(client):
+    assert client.get("/v1/stats").json()["active_days"] == []   # a new user: the app skips the greeting
+    pid = piece(client)
+    yesterday = datetime.now(timezone.utc) - timedelta(days=1)
+    client.post("/v1/events", json={"events": [ev("open", at=yesterday, surface="reader", piece_id=pid)]})
+    u = client.get("/v1/stats").json()
+    assert len(u["active_days"]) == 1 and u["active_days"][0] < u["day"]
+
+
 # ---------------------------------------------------------------- answers: the review log
 
 def test_an_answer_records_the_box_before_and_after_and_its_time(client, stubs):

@@ -149,7 +149,10 @@ def streak(days: list, today: str) -> dict:
 def user_stats(con, user: dict) -> dict:
     uid, day = user["id"], user["day"]
     one = lambda sql: con.execute(sql, (uid, day)).fetchone()[0]
-    return {"day": day, "streak": streak(active_days(con, uid), day),
+    days = active_days(con, uid)
+    return {"day": day, "streak": streak(days, day),
+            "active_days": days,   # every day that counted, oldest first: the daily greeting's calendar
+
             "today": {"answers": one("SELECT COUNT(*) FROM practice_attempts WHERE user_id=? AND day=?"),
                       "words_practised": one("SELECT COUNT(DISTINCT word_id) FROM practice_attempts "
                                              "WHERE user_id=? AND day=?"),

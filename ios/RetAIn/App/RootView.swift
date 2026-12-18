@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "practice"   // D64: no paste tab; reading happens from the other app's share sheet
     @State private var openWordId: Int?
+    @State private var greeting: UserStats?   // D104: the daily streak greeting, first open of the day
     var body: some View {
         if session.signedIn {
             TabView(selection: $tab) {
@@ -24,7 +25,13 @@ struct RootView: View {
             .onChange(of: scenePhase, initial: true) { _, phase in
                 guard phase == .active else { return }
                 Task { await cacheWords() }
-                Task { await EventQueue.shared.flush() }  // D74: anything queued offline or by an extension
+                Task {
+                    await EventQueue.shared.flush()  // D74: anything queued offline or by an extension
+                    if greeting == nil, let s = await StreakGreetingGate.greeting() { greeting = s }   // after the flush: a read from Safari counts
+                }
+            }
+            .fullScreenCover(item: $greeting) { s in
+                StreakGreetingView(stats: s) { greeting = nil; tab = "practice" }
             }
         } else {
             SignInView()
