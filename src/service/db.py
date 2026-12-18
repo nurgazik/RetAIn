@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS events (
     at          TEXT NOT NULL,       -- when it happened (the phone's clock, checked)
     day         TEXT NOT NULL DEFAULT '',   -- the user's day it happened in
     received_at TEXT,                -- when the server got it
-    detail      TEXT                 -- hint: what it showed (fill: the options; hangman: sentence | sentence+note)
+    detail      TEXT                 -- hint: what it showed (fill: the options; hangman: sentence; sentence+note before 2026-12-18, D102)
 );
 CREATE TABLE IF NOT EXISTS diagnostics (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
