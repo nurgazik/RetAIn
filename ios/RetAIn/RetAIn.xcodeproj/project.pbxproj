@@ -356,7 +356,7 @@
 		F5A04F84CBDF61829F0288DC /* RetAInUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RetAInUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FD249C58E4F455185FAFB480 /* PieceHTML.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PieceHTML.swift; sourceTree = "<group>"; };
 		FEDEB1CC464E6132202198C4 /* EventQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventQueueTests.swift; sourceTree = "<group>"; };
-		"TEMP_F0FD4E1C-AE1C-4B68-8B0A-7B82EBB718CC" /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		"TEMP_EB7D0649-2422-4FD5-BED3-59E5249C770B" /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -595,10 +595,10 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		"TEMP_403F5120-D1D3-408E-90B3-D1954FA4B3C0" /* RetAIn */ = {
+		"TEMP_7BC987B3-2B2C-4590-BA13-4B83F838D693" /* RetAIn */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_F0FD4E1C-AE1C-4B68-8B0A-7B82EBB718CC" /* Base.xcconfig */,
+				"TEMP_EB7D0649-2422-4FD5-BED3-59E5249C770B" /* Base.xcconfig */,
 			);
 			path = RetAIn;
 			sourceTree = "<group>";
@@ -1074,7 +1074,7 @@
 		};
 		09C1681F46E958641D991B45 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_F0FD4E1C-AE1C-4B68-8B0A-7B82EBB718CC" /* Base.xcconfig */;
+			baseConfigurationReference = "TEMP_EB7D0649-2422-4FD5-BED3-59E5249C770B" /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -1252,7 +1252,7 @@
 		};
 		98D7666F39E44B5DBE7D630F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_F0FD4E1C-AE1C-4B68-8B0A-7B82EBB718CC" /* Base.xcconfig */;
+			baseConfigurationReference = "TEMP_EB7D0649-2422-4FD5-BED3-59E5249C770B" /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
