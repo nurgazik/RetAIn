@@ -1,5 +1,5 @@
 {
- "_readme": "Frozen word-anatomy eval set (UX-38, D55): for a saved word, the step gets `word`, `meaning` (the card's definition) and `facts` (frozen Etymikon data, CC BY-SA 4.0, github.com/jjm4000/etymikon @ b6663ea; see data/etymikon/README.md) and must return either the parts of the English spelling, each with a kind and a 1-2 word gloss, plus a `literal` line, or `none`. Words with no parts in the facts (origin only, nothing, or missing: 85 of 271 on 2026-12-18) never reach the step: code shows no anatomy for them, so they are not in this set. Rubric. Parts: the texts concatenate exactly to the word (letters, in order); kind is prefix | root | suffix (an English compound's halves are roots). Gloss: 1-2 words, the sense that explains today's meaning, even when the facts list another sense first (in- 'not' vs 'into'); null is right for an everyday word the reader already knows and for an ending that only marks the word class (-ate, -ous, -ity, -ion, -al, -ish); those glosses are not graded. Literal: a short line that reads as the parts put together. None: when the facts' split would mislead the reader (misleads), only peels a word-class ending off a word the reader knows (ending_only), names a dead word nothing else uses (obscure), or cannot be lined up with today's spelling (unalignable); the step must never fix the facts from its own memory. expect.parts[].also and expect.other_splits list answers that are equally right. borderline=true marks drafts the founder should rule on. Grading plan: show/none and the split by code; glosses and literal by a judge against this key. Items and answers drafted by Claude 2026-12-18 from the founder's own words (data/service.db). Reviewed by Claude 2026-12-18 at the founder's request (he delegated the call, as an ESL speaker): the test was whether the literal line helps a reader remember today's meaning; 7 borderline items ruled (lambaste, modicum kept as parts; banal, capitulate, affable, facade, outstrip kept as none), leeway reglossed. Changing this file changes the dataset version.",
+ "_readme": "Frozen word-anatomy eval set (UX-38, D55): for a saved word, the step gets `word`, `meaning` (the card's definition) and `facts` (frozen Etymikon data, CC BY-SA 4.0, github.com/jjm4000/etymikon @ b6663ea; see data/etymikon/README.md) and must return either the parts of the English spelling, each with a kind and a 1-2 word gloss, plus a `literal` line, or `none`. Words with no parts in the facts (origin only, nothing, or missing: 85 of 271 on 2026-12-18) never reach the step: code shows no anatomy for them, so they are not in this set. Rubric. Parts: the texts concatenate exactly to the word (letters, in order); kind is prefix | root | suffix (an English compound's halves are roots). Gloss: 1-2 words, the sense that explains today's meaning, even when the facts list another sense first (in- 'not' vs 'into'); null is right for an everyday word the reader already knows and for an ending that only marks the word class (-ate, -ous, -ity, -ion, -al, -ish); those glosses are not graded. Literal: a short line that reads as the parts put together. None: when the facts' split would mislead the reader (misleads), only peels a word-class ending off a word the reader knows (ending_only), names a dead word nothing else uses (obscure), or cannot be lined up with today's spelling (unalignable); the step uses the facts first and corrects them only when certain (2026-12-18, D103: the blind grades showed true corrections were good and the misleading answers came from trusting a wrong facts gloss). expect.either=true: none is right, and so is a shown answer graded good. expect.parts[].also and expect.other_splits list answers that are equally right. borderline=true marks drafts the founder should rule on. Grading plan: show/none and the split by code; glosses and literal by a judge against this key. Items and answers drafted by Claude 2026-12-18 from the founder's own words (data/service.db). Reviewed by Claude 2026-12-18 at the founder's request (he delegated the call, as an ESL speaker): the test was whether the literal line helps a reader remember today's meaning; 7 borderline items ruled (lambaste, modicum kept as parts; banal, capitulate, affable, facade, outstrip kept as none), leeway reglossed. Changing this file changes the dataset version.",
  "version": 1,
  "items": [
   {
@@ -2689,10 +2689,11 @@
    },
    "expect": {
     "kind": "none",
-    "reason": "misleads"
+    "reason": "misleads",
+    "either": true
    },
    "borderline": false,
-   "note": "Kept none (reviewed 2026-12-18): caput 'head' + diminutive = 'chapter, heading'; 'head' points the reader nowhere near 'surrender'.",
+   "note": "Kept none (reviewed 2026-12-18): caput 'head' + diminutive = 'chapter, heading'; 'head' points the reader nowhere near 'surrender'. Either (2026-12-18, after the blind grades): showing is fine when the answer is good: 'draw up terms under headings' is true; 'head' alone misleads.",
    "source": "drafted"
   },
   {
@@ -2761,10 +2762,11 @@
    },
    "expect": {
     "kind": "none",
-    "reason": "misleads"
+    "reason": "misleads",
+    "either": true
    },
    "borderline": false,
-   "note": "Kept none (reviewed 2026-12-18): Etymikon splits af- + fable; the true root is fari 'speak' ('easy to speak to'), which needs recall.",
+   "note": "Kept none (reviewed 2026-12-18): Etymikon splits af- + fable; the true root is fari 'speak' ('easy to speak to'), which needs recall. Either (2026-12-18, after the blind grades): showing is fine when the answer is good: true 'easy to speak to' (fari) needs correcting the facts.",
    "source": "drafted"
   },
   {
@@ -2901,10 +2903,11 @@
    },
    "expect": {
     "kind": "none",
-    "reason": "ending_only"
+    "reason": "ending_only",
+    "either": true
    },
    "borderline": false,
-   "note": "Only adds a verb ending to perpetual.",
+   "note": "Only adds a verb ending to perpetual. Either (2026-12-18, after the blind grades): showing is fine when the answer is good: 'make perpetual' is true, if thin.",
    "source": "drafted"
   },
   {
@@ -3060,10 +3063,11 @@
    },
    "expect": {
     "kind": "none",
-    "reason": "unalignable"
+    "reason": "unalignable",
+    "either": true
    },
    "borderline": false,
-   "note": "granum + -arium 'granary': the English spelling no longer shows grain.",
+   "note": "granum + -arium 'granary': the English spelling no longer shows grain. Either (2026-12-18, after the blind grades): showing is fine when the answer is good: 'garn (grain)' is a fair line-up of granary.",
    "source": "drafted"
   },
   {
@@ -3098,10 +3102,11 @@
    },
    "expect": {
     "kind": "none",
-    "reason": "misleads"
+    "reason": "misleads",
+    "either": true
    },
    "borderline": false,
-   "note": "Kept none (reviewed 2026-12-18): Etymikon's root gloss is 'to do'; 'face' would be right but needs recall.",
+   "note": "Kept none (reviewed 2026-12-18): Etymikon's root gloss is 'to do'; 'face' would be right but needs recall. Either (2026-12-18, after the blind grades): showing is fine when the answer is good: 'fac (face)' is true; the facts gloss 'to do'.",
    "source": "drafted"
   },
   {

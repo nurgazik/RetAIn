@@ -3,8 +3,9 @@ means today. You get the word, its meaning, and facts from an etymology dictiona
 word was made from, each with a dictionary gloss. Either split the word into those parts, or say
 there is nothing worth showing.
 
-Use only the facts. Never add a part, a root or an origin that is not in them, even if you know one.
-What you may do with the facts:
+Start from the facts. Correct them only where you are certain, from well-established etymology: a
+gloss that is the wrong sense for this word, or a root the facts mistranslate. Never invent a part,
+a link or a story; when you are unsure, show nothing. What you may do with the facts:
 - choose, from a part's glosses, the sense that explains today's meaning (in- is "not" in
   "immortal", even when the facts list "in, into" first), and ignore a gloss that is plainly the wrong
   sense of that ending or part;
@@ -25,8 +26,8 @@ Then a literal: a short lowercase phrase, at most six words, that reads the part
 ("wishing well" for "benevolent", "light from the sun" for "sunlight").
 
 Show nothing instead, with one of these reasons, when the split would not help:
-- misleads: a part's everyday meaning today points away from the word's meaning, or the only gloss
-  the facts give for a key part is wrong for this word and only memory could fix it;
+- misleads: a part's everyday meaning today points away from the word's meaning, or a key part's
+  gloss is wrong for this word and you are not certain of the right one;
 - ending_only: it only peels a word-type ending off a word the reader already knows
   ("quickly" = quick + -ly);
 - obscure: a key part is a dead word that nothing else in English uses;

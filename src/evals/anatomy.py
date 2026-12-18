@@ -3,7 +3,8 @@ the literal line best, and knows when to show nothing. Golden set: data/evals/go
 founder's words, frozen facts). Models get production's prompt (prompts/anatomy.md) and message
 (service.anatomy.message); an answer service.anatomy.parse rejects counts as failed (production shows nothing).
 
-Scored by code: show/none decision, false shows (expected none: the risky direction, a split that misleads), misses,
+Scored by code: show/none decision (expect.either: none or a shown answer graded good), false shows (expected none:
+the risky direction), misses,
 exact split, kinds, gloss matches (a lower bound: free text). Then a blind packet of every shown answer is graded
 good / misleading (export → grades.json → import), since glosses and the literal line are free text."""
 import hashlib
@@ -119,16 +120,17 @@ def score(con, run_id: int) -> dict:
         a = json.loads(r["answer"]) if r and r["ok"] else {"none": "failed"}
         s["failed"] += not (r and r["ok"])
         shown, want = "parts" in a, it["expect"]["kind"] == "parts"
-        s["right_call"] += shown == want
-        s["false_show"] += shown and not want
+        either = it["expect"].get("either", False)  # none is right, and so is a shown answer graded good
+        g = grades.get(it["id"]) if shown else None
+        s["right_call"] += shown == want or (either and (not shown or bool(g and g["good"])))
+        s["false_show"] += shown and not want and not either
         s["missed"] += want and not shown
         if shown:
             s["shown"] += 1
-            g = grades.get(it["id"])
             if g:
                 s["graded"] += 1
-                s["good"] += bool(g["good"]) and want
-                s["misleading"] += bool(g["misleading"]) or not want
+                s["good"] += bool(g["good"])
+                s["misleading"] += bool(g["misleading"])
         if not (shown and want):
             continue
         texts = [p["text"].lower() for p in a["parts"]]
@@ -153,7 +155,7 @@ def line(s: dict) -> str:
            f"missed {s['missed']}/{s['n_parts']} · exact split {s['split']}/{s['n_parts']} · kinds {s['kinds']} · "
            f"gloss matches {s['gloss_hit']}/{s['gloss_n']} · failed {s['failed']}")
     if s["graded"]:
-        out += f" · graded {s['graded']}/{s['shown']}: good {s['good']} · misleading shows {s['misleading']}"
+        out += f" · graded {s['graded']}/{s['shown']}: good {s['good']} · misleading {s['misleading']}"
     return out + f" · ${s['usd_per_1k']:.3f}/1k · p50 {s['p50_s']:.1f}s"
 
 
