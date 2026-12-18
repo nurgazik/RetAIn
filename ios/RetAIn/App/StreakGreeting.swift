@@ -119,7 +119,7 @@ struct FlameShape: Shape {
     }
 }
 
-/// The month: the current streak's days yellow with a small flame and joined by a band, other days that counted
+/// The month: the current streak's days yellow, joined by a band, a flame on each one's corner; other days that counted
 /// plain yellow, missed days grey, today a dashed circle, the days ahead empty circles; days before the first day that
 /// ever counted are bare numbers (not "missed"). The arrows browse from that first month to this one.
 private struct StreakCalendar: View {
