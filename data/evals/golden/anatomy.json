@@ -1,5 +1,5 @@
 {
- "_readme": "Frozen word-anatomy eval set (UX-38, D55): for a saved word, the step gets `word`, `meaning` (the card's definition) and `facts` (frozen Etymikon data, CC BY-SA 4.0, github.com/jjm4000/etymikon @ b6663ea; see data/etymikon/README.md) and must return either the parts of the English spelling, each with a kind and a 1-2 word gloss, plus a `literal` line, or `none`. Words with no parts in the facts (origin only, nothing, or missing: 85 of 271 on 2026-12-18) never reach the step: code shows no anatomy for them, so they are not in this set. Rubric. Parts: the texts concatenate exactly to the word (letters, in order); kind is prefix | root | suffix (an English compound's halves are roots). Gloss: 1-2 words, the sense that explains today's meaning, even when the facts list another sense first (in- 'not' vs 'into'); null is right for an everyday word the reader already knows and for an ending that only marks the word class (-ate, -ous, -ity, -ion, -al, -ish); those glosses are not graded. Literal: a short line that reads as the parts put together. None: when the facts' split would mislead the reader (misleads), only peels a word-class ending off a word the reader knows (ending_only), names a dead word nothing else uses (obscure), or cannot be lined up with today's spelling (unalignable); the step must never fix the facts from its own memory. expect.parts[].also and expect.other_splits list answers that are equally right. borderline=true marks drafts the founder should rule on. Grading plan: show/none and the split by code; glosses and literal by a judge against this key. Items and answers drafted by Claude 2026-12-18 from the founder's own words (data/service.db); not yet reviewed by the founder. Changing this file changes the dataset version.",
+ "_readme": "Frozen word-anatomy eval set (UX-38, D55): for a saved word, the step gets `word`, `meaning` (the card's definition) and `facts` (frozen Etymikon data, CC BY-SA 4.0, github.com/jjm4000/etymikon @ b6663ea; see data/etymikon/README.md) and must return either the parts of the English spelling, each with a kind and a 1-2 word gloss, plus a `literal` line, or `none`. Words with no parts in the facts (origin only, nothing, or missing: 85 of 271 on 2026-12-18) never reach the step: code shows no anatomy for them, so they are not in this set. Rubric. Parts: the texts concatenate exactly to the word (letters, in order); kind is prefix | root | suffix (an English compound's halves are roots). Gloss: 1-2 words, the sense that explains today's meaning, even when the facts list another sense first (in- 'not' vs 'into'); null is right for an everyday word the reader already knows and for an ending that only marks the word class (-ate, -ous, -ity, -ion, -al, -ish); those glosses are not graded. Literal: a short line that reads as the parts put together. None: when the facts' split would mislead the reader (misleads), only peels a word-class ending off a word the reader knows (ending_only), names a dead word nothing else uses (obscure), or cannot be lined up with today's spelling (unalignable); the step must never fix the facts from its own memory. expect.parts[].also and expect.other_splits list answers that are equally right. borderline=true marks drafts the founder should rule on. Grading plan: show/none and the split by code; glosses and literal by a judge against this key. Items and answers drafted by Claude 2026-12-18 from the founder's own words (data/service.db). Reviewed by Claude 2026-12-18 at the founder's request (he delegated the call, as an ESL speaker): the test was whether the literal line helps a reader remember today's meaning; 7 borderline items ruled (lambaste, modicum kept as parts; banal, capitulate, affable, facade, outstrip kept as none), leeway reglossed. Changing this file changes the dataset version.",
  "version": 1,
  "items": [
   {
@@ -206,7 +206,7 @@
      {
       "text": "lee",
       "kind": "root",
-      "gloss": "sheltered side"
+      "gloss": "downwind side"
      },
      {
       "text": "way",
@@ -214,7 +214,7 @@
       "gloss": "movement"
      }
     ],
-    "literal": "drift to the sheltered side"
+    "literal": "drift downwind"
    },
    "borderline": false,
    "source": "drafted"
@@ -1009,9 +1009,9 @@
     ],
     "literal": "beat and thrash"
    },
-   "borderline": true,
+   "borderline": false,
    "source": "drafted",
-   "note": "BORDERLINE: both parts are obscure and 'baste' today means cooking; may be better as none."
+   "note": "Kept (reviewed 2026-12-18): beat and thrash pictures the harsh scolding; the gloss steers away from cooking's baste."
   },
   {
    "id": "an023",
@@ -2619,9 +2619,9 @@
     ],
     "literal": "a small measure"
    },
-   "borderline": true,
+   "borderline": false,
    "source": "drafted",
-   "note": "BORDERLINE: Etymikon's parts are messy (-icus + -cum 'with'); the step has to merge them."
+   "note": "Kept (reviewed 2026-12-18): mod as in moderate; Etymikon's parts are messy (-icus + -cum 'with'), so the step has to merge them."
   },
   {
    "id": "an051",
@@ -2653,8 +2653,8 @@
     "kind": "none",
     "reason": "misleads"
    },
-   "borderline": true,
-   "note": "BORDERLINE: ban + -al is the true history (the feudal 'ban' that was common to all), but 'ban' today means forbid, so the split misleads.",
+   "borderline": false,
+   "note": "Kept none (reviewed 2026-12-18): ban + -al is the true history (the feudal 'ban' that was common to all), but 'ban' today means forbid, so the split misleads.",
    "source": "drafted"
   },
   {
@@ -2691,8 +2691,8 @@
     "kind": "none",
     "reason": "misleads"
    },
-   "borderline": true,
-   "note": "BORDERLINE: caput 'head' + diminutive = 'chapter, heading'; 'head' points the reader nowhere near 'surrender'.",
+   "borderline": false,
+   "note": "Kept none (reviewed 2026-12-18): caput 'head' + diminutive = 'chapter, heading'; 'head' points the reader nowhere near 'surrender'.",
    "source": "drafted"
   },
   {
@@ -2763,8 +2763,8 @@
     "kind": "none",
     "reason": "misleads"
    },
-   "borderline": true,
-   "note": "BORDERLINE: Etymikon splits af- + fable; the true root is fari 'speak' ('easy to speak to'), which needs recall.",
+   "borderline": false,
+   "note": "Kept none (reviewed 2026-12-18): Etymikon splits af- + fable; the true root is fari 'speak' ('easy to speak to'), which needs recall.",
    "source": "drafted"
   },
   {
@@ -3100,8 +3100,8 @@
     "kind": "none",
     "reason": "misleads"
    },
-   "borderline": true,
-   "note": "BORDERLINE: Etymikon's root gloss is 'to do'; 'face' would be right but needs recall.",
+   "borderline": false,
+   "note": "Kept none (reviewed 2026-12-18): Etymikon's root gloss is 'to do'; 'face' would be right but needs recall.",
    "source": "drafted"
   },
   {
@@ -3172,8 +3172,8 @@
     "kind": "none",
     "reason": "misleads"
    },
-   "borderline": true,
-   "note": "BORDERLINE: 'strip' here is an old verb 'move fast'; Etymikon gives no gloss, and today's 'strip' misleads.",
+   "borderline": false,
+   "note": "Kept none (reviewed 2026-12-18): 'strip' here is an old verb 'move fast'; Etymikon gives no gloss, and today's 'strip' misleads.",
    "source": "drafted"
   }
  ]
