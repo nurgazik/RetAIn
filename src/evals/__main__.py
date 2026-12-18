@@ -55,6 +55,13 @@ Discover-deck order (D97): hidden-words test of the embedding recommender (src/e
   .venv/bin/python src/evals recommend embed <openrouter-model>   embed the pool once (data/discover/emb/)
   .venv/bin/python src/evals recommend run <user_id> [model ...]  rank the pool, report recall of hidden words
 
+Word anatomy (UX-38; prompts/anatomy.md; data/evals/golden/anatomy.json):
+  .venv/bin/python src/evals anatomy judge <name>   a registry model over the golden set
+  .venv/bin/python src/evals anatomy answers <run>  that run's answers next to the key
+  .venv/bin/python src/evals anatomy export <run> [run ...]   blind packet (good / misleading)
+  .venv/bin/python src/evals anatomy import <folder> <grader>
+  .venv/bin/python src/evals anatomy report
+
 Spelling judge for words Wiktionary lacks (D96; data/evals/golden/spelling.json):
   .venv/bin/python src/evals spelling judge <name>  a registry model (Jev or an LLM) over the judged items
   .venv/bin/python src/evals spelling report        per model + Jev thresholds (headline: wrong corrections)
@@ -69,7 +76,7 @@ import sys
 SRC = pathlib.Path(__file__).resolve().parent.parent
 sys.path[0] = str(SRC)  # import siblings as evals.*, never shadow src/ modules
 
-from evals import dataset, fillin, grade, judge, label, lookalike, meanings, recommend, report, results, run, sentences, spelling  # noqa: E402
+from evals import anatomy, dataset, fillin, grade, judge, label, lookalike, meanings, recommend, report, results, run, sentences, spelling  # noqa: E402
 
 
 def main(argv: list) -> None:
@@ -160,6 +167,16 @@ def main(argv: list) -> None:
         recommend.embed_pool(args[1])
     elif cmd == "recommend" and args[:1] == ["run"]:
         recommend.run(args[1], args[2:])
+    elif cmd == "anatomy" and args[:1] == ["judge"]:
+        anatomy.judge(args[1])
+    elif cmd == "anatomy" and args[:1] == ["answers"]:
+        print("\n".join(anatomy.answers(int(args[1]))))
+    elif cmd == "anatomy" and args[:1] == ["export"]:
+        anatomy.export([int(a) for a in args[1:]])
+    elif cmd == "anatomy" and args[:1] == ["import"]:
+        anatomy.import_grades(args[1], args[2])
+    elif cmd == "anatomy" and args[:1] == ["report"]:
+        print("\n".join(anatomy.report()))
     elif cmd == "spelling" and args[:1] == ["judge"]:
         spelling.judge(args[1])
     elif cmd == "spelling" and args[:1] == ["report"]:
