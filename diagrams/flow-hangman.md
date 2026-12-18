@@ -6,8 +6,8 @@
 ```mermaid
 flowchart TD
     Q["Code: the one prioritised list (D66)<br/>its own rounds of 5, words no exercise has had today first (D79) · any word, any length<br/>its own shuffled order inside the round (D72)"]:::code --> S
-    S([You see the word's tiles in stardust (D65)<br/>its meaning · 6 lives as stars]) --> G([You tap a letter on the A–Z keys])
-    S -.-> H([Stuck? Show a sentence:<br/>the word's fill-in sentence, blanked · from the bank, no model])
+    S([You see the word's tiles in stardust (D65)<br/>a clue card: its meaning, your note (blanked) (D102) · 6 lives as stars]) --> G([You tap a letter on the A–Z keys])
+    S -.-> H([Stuck? Hint (−2 XP): the clue card adds the word's fill-in sentence,<br/>blanked · from the bank, no model])
     H -.-> G
     G --> C{"Phone: in the word?"}:::code
     C -- yes --> R["Every place it occurs condenses out of the dust"]:::code --> W{"Every letter shown?"}:::code
@@ -24,8 +24,8 @@ flowchart TD
     classDef code stroke:#718096,stroke-dasharray:4 3
 ```
 
-- **No model, no eval.** The clue is the card's meaning; the hint reuses the banked fill-in sentence (a word without
-  one shows no hint button).
+- **No model, no eval.** The clue is the meaning and your note, from the start (D102, 2026-12-18; the note was part of
+  the hint before); the hint adds the banked fill-in sentence (a word without one shows no hint button).
 - **6 lives for every word** (classic hangman), not tied to length: long words are the easier ones, and fixed rules
   keep scores comparable for future leaderboards.
 - **Exercises stay independent (D57):** a word can come up in hangman after fill-in or the sentence exercise, once

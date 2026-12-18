@@ -25,8 +25,9 @@ flowchart TD
     H2 -- "you tap one: same as typing it" --> Z
     Y --> Z{"Code: is it the word, in any form?<br/>(the blanked form, the lemma, or an inflection of it)"}:::code
     Z -- yes --> OK([Correct])
-    Z -- no --> NO(["Not quite: your word goes in the gap, red, struck through in pencil (D88),<br/>tap it for its meaning (dictionary, no model) · try again"])
-    NO --> Y
+    Z -- no --> NO(["Not quite (D102): your word in the gap on a light red highlighter;<br/>under the card, its meaning (dictionary, no model) or 'No dictionary meaning for this word'"])
+    NO -- "Try again: the gap empties, the keyboard comes back" --> Y
+    NO -- "with the 4 pills open: tap another (no Try again)" --> H2
     NO --> H
     OK --> S["Code: record every try; the sentence is now seen (never shown to you again);<br/>schedule from the FIRST try · due or new: right first → up a gap, wrong first → tomorrow<br/>not due yet: wrong first → tomorrow, right → no change"]:::code
     NO --> S

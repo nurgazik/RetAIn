@@ -17,10 +17,10 @@ choosing (a live quality gate), dashed grey boxes plain code.
 |---|---|---|---|---|
 | [flow-share-an-article.md](flow-share-an-article.md) | Shares or pastes something they're reading, reads it back with their words | writer · word checker · fact checker | D40, D41 | live |
 | [flow-save-a-word.md](flow-save-a-word.md) | Saves a word (share sheet, Siri, word list) and gets its card | example writer · spelling check (Gemma + Jev) · card writer | D48, D50 | live |
-| [flow-fill-in-the-word.md](flow-fill-in-the-word.md) | Fills the blank in a sentence | sentence writer (only when the user has answered every banked sentence for the word); the answer is checked by code | D53, D56, D60, D73 | built |
-| [flow-hangman.md](flow-hangman.md) | Guesses a word letter by letter from its meaning | none (code only) | D69 | built |
+| [flow-fill-in-the-word.md](flow-fill-in-the-word.md) | Fills the blank in a sentence | sentence writer (only when the user has answered every banked sentence for the word); the answer is checked by code | D53, D56, D60, D73, D102 | built |
+| [flow-hangman.md](flow-hangman.md) | Guesses a word letter by letter from its meaning | none (code only) | D69, D102 | built |
 | [flow-use-it-or-explain-it.md](flow-use-it-or-explain-it.md) | Sees a word alone; uses it in a sentence or explains what it means, gets a verdict | sentence judge · feedback writer · meaning judge | D53, D78 | built |
-| [flow-daily-session.md](flow-daily-session.md) | Opens Practice and does today's 15: the exercise least done today first, so fill-in → hangman → use it when level; an end screen, then Keep going in threes | none of its own (each card is one of the exercises above); one exercise alone from its card below (D98) | D85, D86, D98, D99 | built |
+| [flow-daily-session.md](flow-daily-session.md) | Opens Practice and does today's 5 of each: the exercise with the shortest stroke first, so fill-in → hangman → use it when level; an end screen, then Keep going in threes | none of its own (each card is one of the exercises above); one exercise alone from its card below (D98) | D85, D86, D98, D99, D101 | built |
 | [flow-discover-words.md](flow-discover-words.md) | Swipes through word cards: right to retain, left to skip, "I know it" button; taste and horizon cards 1:1 | BGE embeddings of your words (once each; eval `src/evals recommend`); pool labelled once; Retain runs save-a-word | D97 | built |
 | [flow-see-it-in-action.md](flow-see-it-in-action.md) | Opens a word's card and watches it in film and TV clips (PlayPhrase.me) | none (a link out) | D75 | built |
 
@@ -52,4 +52,4 @@ choice or score step also gets a Jev run (D54).
 | [infra-phone-build-loop.md](infra-phone-build-loop.md) | How a feature goes from the founder's phone (Remote Control) to his iPhone: simulator check, then direct install at home or a tailnet-only install link away | CLAUDE.md "Phone-driven loop" |
 | [infra-practice-day.md](infra-practice-day.md) | What starts the daily practice, how rounds are prepared, and what carries over to the next day | D56, D57, D60, D66, D72, D79 |
 | [infra-streaks-and-shown.md](infra-streaks-and-shown.md) | What the phone and server record (events, answers, word history) and how streaks and word stats are worked out from it | D74 |
-| [infra-points.md](infra-points.md) | How XP is worked out from stored answers, games and reads, where it shows, and where the future currency ledger and leaderboards attach | D76 |
+| [infra-points.md](infra-points.md) | How XP is worked out from stored answers, games and reads, where it shows, and where the future currency ledger and leaderboards attach | D76, D101 |

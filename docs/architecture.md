@@ -334,7 +334,7 @@ Server-decided changes have their own logs; everything the phone reports goes in
   not "shown" and not a streak day). Added 2026-11-16: hangman (games, won, avg_wrong, hints, from
   hangman_games; hangman time comes from there too); hint_requests and seconds_to_hint per exercise from
   event kind `hint` (practice, fill | hangman | write; `events.detail` = what it showed: the fill options as JSON,
-  `sentence` | `sentence+note` for hangman, `meaning` | `note` for write since D78), recorded when asked, answered
+  `sentence` for hangman (`sentence+note` before 2026-12-18, when the note moved out of the hint, D102), `meaning` | `note` for write since D78), recorded when asked, answered
   or not.
 - `POST /v1/practice/fill` and `/write` accept `seconds`. `POST /v1/pieces/{id}/taps` stays for older
   builds (dated on arrival).
@@ -376,25 +376,27 @@ because XP can't be spent (see the currency below).
   rows) marked them `hint` "meaning", so they score as hinted sentences.
 - **Hangman:** the word's first game of the day, from `hangman_games`: 6 − 1 per wrong letter − 2 for the
   hint, never below 0; a lost game is 0.
-- **Halving:** within one exercise on one day, words are ordered by their first try; from the **6th word** each
-  pays half (rounded up). Each exercise has its own five.
-- **Read:** 5 the first day a piece has an `open` event (the reader's 10-second read, from the app, the share
-  sheet or the Safari action). Once per piece, ever.
-- **Daily bonus:** 10 on every streak day (`stats.active_days`: a read or an answer; opening the app isn't one).
+- **The cap (D101):** within one exercise on one day, words are ordered by their first try; only the first
+  `FULL_WORDS` (5) pay, the rest are free practice at 0. Each exercise has its own five, so a day earns at most 165.
+- **Perfect day (D101):** the day's XP reaches `PERFECT_DAY` (5 × (12 + 6 + 15) = 165): every one of the goal's
+  answers at its exercise's top score.
+- **Reads and the day's first activity earn nothing** (D101; they still count for the streak, D74).
 
 Because each word scores once per exercise per day on its first try, a lost reply sent again changes nothing.
 Answers don't need a phone-made id for XP (that gap, TD-27, still matters for the stats and the schedule).
 
 **API**
-- `GET /v1/points` → `{day, today, best: {day, xp} | null, week, total}`. `best` is the highest day,
+- `GET /v1/points` → `{day, today, best: {day, xp} | null, week, total, perfect, perfect_days}`. `best` is the highest day,
   the earliest one on a tie; `week` runs Monday → today in the user's day (D51).
 - `POST /v1/practice/fill`, `/write`, `/hangman`: each reply also carries `points` (the same object), so the
   counter updates without a second request.
 
-**App:** `PointsChip` (top right of Practice, on the chooser and inside every exercise) shows "today XP · best"
-and flashes "+N" for 2 s from the difference between two replies; a tap opens Profile. `ProfileView` (the tab
-that replaced Settings) shows XP (today, best day, this week, all time) and the streak, with Settings pushed
-from it. Reads earn XP on the server only; the reader shows no number.
+**App** (`App/PracticeView.swift`): on the Practice home, Today's shuffle card shows today's XP (`TodayXP`) and
+the best day as a medal (`RecordMedal`; "new best" on a record day; "A perfect day!" on one). Inside an exercise,
+`ExerciseScore` sits at the end of the highlighter stroke (`HighlighterProgress`): today's XP, the medal, and "+N"
+rising after each answer from the difference between two replies; a tap opens Profile. `ProfileView` (the tab
+that replaced Settings) shows XP (today, best day, this week, all time), perfect days and the streak, with
+Settings pushed from it. The reader shows no number.
 
 **Not in this build:** leaderboards, friend challenges, a spendable currency, streak saves.
 

@@ -2,11 +2,11 @@
 
 Catch-up file for founder and assistant alike. **Convention: update the "Now / Next"
 block and append a dated entry at the end of every working session.** Newest entries
-first. Decisions live in PRD.md's log (D1–D96); this file is the narrative timeline.
+first. Decisions live in PRD.md's log (D1–D102); this file is the narrative timeline.
 
 ---
 
-## NOW (as of 2026-12-13)
+## NOW (as of 2026-12-18)
 
 **Phase: MVP build (Phase 2) — M1–M6 built and verified on the founder's phone; Sign in
 with Apple live; membership active; M8 (monetization) and M9 (TestFlight) remain.**
@@ -22,6 +22,8 @@ usage). Code schedules the words; the list stays unlimited; the user marks retai
 scan done (docs/poc2-transform.md §10): AI-graded sentences already ship elsewhere (VORCA,
 ReadUnbound), so the combination with the transform is the differentiator.
 **Next up: TD-20 (sentence-judge eval) → UX-16 (exercise screens).** Founder to-do: try ReadUnbound.
+**2026-12-17 → 18 (D102): clue cards and a wrong try you can learn from.** Fill in the word: MEANING and YOUR NOTE as labelled rows under a hairline in the sentence card. Hangman: the same clue card under the tiles, **your note from the start** (it was part of the hint); the hint adds only the sentence (still −2 XP). A wrong fill-in try: the word on a light red highlighter, a **Not quite** card with the wrong word's meaning, **Try again** instead of Next; Check kept above the keyboard. All three picked as "B" from Figma sketches (retain-031, -032, -033). On the phone, merged and pushed. **Open:** the founder hasn't yet seen Check above the keyboard or Hangman's note row (the simulator's words have no notes and it wouldn't show its keyboard).
+**2026-12-14 → 15 (D101): the day is 5 of each; XP only inside it; perfect days.** Practice home: Today's shuffle card (XP, best-day medal), tiles with a highlighter stroke out of their 5 and a tick once it's in (D101 amended 12-15); inside an exercise the XP chip became today's XP and the medal at the end of the stroke (D98 amended); a single exercise is titled with its name. Hangman polish from the founder's Figma notes (You got it!, dusty blanks in the hint, errors as a box with Try again, done-for-today checkpoint). **How design works now:** the founder's local Figma bridge (`~/Developer/figma-bridge`, scripts `retain-0NN-*.js`, no Figma MCP cap); he pulls a script, picks a variant, the assistant builds it.
 **2026-12-13 (D100, slice 2): the v2 look on every other screen.** Words, word card, My Reads, Profile, sign-in, the share sheet's wait, Explore's last card, and Practice's inner screens (exercise headers, verdicts, Round done, the end screen as sketched) now use New York, flat cards, plain-text secondary actions and drawings; 8 new drawings in the same grammar (stand-ins, like slice 1's). Visual only. Still open in D100: tab bar in practice, feedback as a sheet, rarity card, dark mode (drawings have no dark versions), where final drawings come from. Branch `feat/look-v2`.
 **2026-12-12 (D100): look and feel v2, calm and illustration-led (reference: Balance).** Research and direction in docs/visual-design-research.md; a four-screen sketch (Practice, a right answer, Done for today, word card) approved: "Direction holds". New York + SF Pro, flat white cards, one ink-blue button, concept illustrations in one grammar (ink line, highlighter fill, pastel circle; no people). **Figma:** section "v2 direction · calm & illustrated" (below Claude's drafts) has the foundations (22 colours, 20 text styles, 3 shadows) and 8 illustration components; **the UI components and 4 screens are not built**: the Starter plan's 20 Figma MCP calls a month ran out mid-build (founder to choose: wait for the reset, upgrade, or run the build as a local Figma plugin). The failed components script was likely rolled back (an earlier failure was), not verified. Sketch: tailnet page /design-sketch-20261212/. Nothing in the app yet.
 **2026-12-12 (D98 layout): the Practice tab is one goal with two ways to reach it.** TODAY heading (goal + bar), then **Mixed practice** (the session), then **Or pick one** (three rows, each with its count today). On the phone; founder: "good for now". Pushed.
@@ -301,6 +303,28 @@ all needed for TestFlight and none waits on a decision.**
 vacation coding ends). Home Mac: clone normally with personal credentials; recreate
 `.env.local` (4 API keys — gitignored, never on GitHub) and `data/retain.db` refills
 itself via the fetchers.
+
+### 2026-12-14 → 18 — Practice: 5 of each (D101), the score at the end of the stroke, clue cards and the wrong try (D102)
+
+- **D101 (12-14, founder):** today's goal is 5 of each exercise; XP only for each exercise's first 5 words a day (at
+  most 165); no XP for reads or the day's first activity; a perfect day is every goal answer at its top score
+  (`points.PERFECT_DAY`), counted on Profile. History rescored. Practice home redrawn from the founder's Figma V2.
+- **D98 amended (12-14):** the XP chip left the exercises; today's XP and the best-day medal sit at the end of the
+  exercise's highlighter stroke (`ExerciseScore`), "+N" rising after an answer; a tap still opens Profile.
+- **12-15, founder's Figma notes:** Hangman polish (retain-029); an exercise tile gets its tick once its share is in
+  (D101 (7) amended), sized to the Figma tick (12 pt heavy in a 16 pt box).
+- **12-17 → 18 (D102), three Figma rounds, "B" each time:** fill-in clues as labelled rows (retain-031); Hangman's clue
+  card with the note from the start, the hint = the sentence (retain-032); a wrong fill-in try as a Not quite verdict
+  with the wrong word's meaning and Try again, the word on a light red highlighter (retain-033). The tap-to-see popover
+  and the red pencil strike are gone (`PencilStrike` removed). Data model unchanged (checked: every try is a row in
+  `practice_attempts`, XP reads the first try and any hint).
+- **Tests:** UI `PracticeScreenTests` (now walks Not quite → Try again), `SingleExerciseScreenTests`,
+  `DailySessionScreenTests` pass. `HangmanNoteScreenTests` fails on the simulator account: none of its 240 words has a
+  note (the founder's account has 43), so the note row is unverified in the simulator.
+- **Bridge scripts** (in `~/Developer/figma-bridge`, committed there only): retain-030 (fill-in, every state), 031, 032,
+  033; Hangman and practice pieces moved into `scripts/lib/`. The bridge logged no run for retain-030 and -032, though
+  the founder reviewed both in Figma.
+- Merged and pushed to `main` (52a67bc).
 
 ### 2026-12-13 — Look v2 (D100) on the other screens, slice 2
 
